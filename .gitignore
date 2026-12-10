@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+coverage/
+*.tsbuildinfo
+
+# Prisma generated client (rebuilt by `npm run db:generate`)
+server/src/generated/
+
+# Environment files: secrets never go into Git
+.env
+.env.*
+!.env.example
+
+# Logs and OS clutter
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Editor folders
+.vscode/*
+!.vscode/extensions.json
+.idea/

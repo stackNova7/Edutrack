@@ -1,0 +1,27 @@
+# Local development services. The credentials below are for this machine only;
+# production uses the hosting platform's managed Postgres and its own secrets.
+name: edutrack
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: edutrack
+      POSTGRES_PASSWORD: edutrack
+      POSTGRES_DB: edutrack
+    ports:
+      # Bound to localhost so the database is not reachable from the network.
+      - '127.0.0.1:5432:5432'
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      # Runs once, on first start: creates the separate test database.
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U edutrack -d edutrack']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  db-data:
