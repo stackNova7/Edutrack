@@ -1,0 +1,127 @@
+# EduTrack — Implementation Plan
+
+Source: EduTrack Full-Stack Project Blueprint (14 pages).
+Goal: a polished personal productivity workspace for students that answers four questions —
+**What do I need to do today? What is due next? How am I progressing? What should I focus on now?**
+
+Order of work: **Backend MVP → Frontend MVP (user directs the UI) → later phases on both sides.**
+
+---
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Frontend | React + TypeScript (Vite), React Router, TanStack Query |
+| UI | Tailwind CSS + shadcn/ui (via the shadcn MCP server), lucide icons, Motion for subtle animation |
+| Charts | Recharts (shadcn chart wrappers) |
+| Kanban / calendar | dnd-kit for drag-and-drop; calendar built on shadcn primitives |
+| Backend | Node.js + Express + TypeScript, Zod validation |
+| Database | PostgreSQL in Docker + Prisma ORM and migrations |
+| Auth | Argon2 password hashing, JWT in secure HTTP-only cookies, refresh token, rate limiting |
+| Later | Redis + BullMQ (recurring tasks, reminders), Socket.IO (only if collaboration), Cloudinary (attachments) |
+| Testing | Vitest + Supertest (API), Playwright (end-to-end) |
+| CI/CD / Deploy | GitHub Actions; Vercel (client) + Render/Railway (API + Postgres) |
+
+Installed locally: Node 25, npm 11, Docker 29, Git. No local Postgres — it runs in Docker.
+
+## Tools, MCP servers and plugins for the UI
+
+- **shadcn/ui MCP** — pull components (sidebar, data table, dialog, sheet, command palette, calendar, chart, tabs, badge, progress) and apply a tweakcn theme.
+- **Superdesign** — design screens on a canvas and compare variants before coding.
+- **frontend-design** — pick a deliberate visual direction (type, colour, layout) so it doesn't look like a template.
+- **VectorLab UX skills** — spacing, typography, colour, anti-slop, forms, empty states, loaders, motion, reduced motion, keyboard, viewports; `ux-audit` before each screen is called done.
+- **design-taste-frontend (Taste Skill)** — installed user-wide 2026-12-11; built for marketing/landing pages, so use it for the EduTrack landing page. When invoked it adds a Stop hook that runs its browser "gate" (Node + headless Chrome) before a turn can end.
+- **antislop 4.1.0** (`antislop`, `-ui`, `-human`, `-layoutmobile`, `-copywriting`) — installed user-wide 2026-12-11. Rule sets for UI, accessibility with a contrast checker, responsive layout, and copy. On first UI work in a session it asks DURING (apply while building) or AFTER (audit at the end) unless a default is saved with `npx antislop-ai --mode during`.
+- **dataviz** — consistent, accessible analytics charts.
+- **Built-in browser** — preview every screen at 375px (mobile) and 1280px (desktop).
+- **code-review / security-review** — before launch.
+
+---
+
+## Part A — Backend MVP
+
+### Phase 0 · Project setup ✅ (2026-12-11, branch `phase-0/setup`)
+- [x] npm-workspaces monorepo with `client/`, `server/`, `docker-compose.yml`, `README.md` (blueprint §16)
+- [x] Postgres 17 container on 127.0.0.1:5432 with separate `edutrack` and `edutrack_test` databases; `.env.example`, secrets kept out of Git
+- [x] Express 5 + TS skeleton: validated env, one error shape, Pino request logs (credentials redacted), Helmet, CORS, `/api/health`
+- [x] Prisma 7 (pg driver adapter); ESLint (type-aware) + Prettier; Vitest + Supertest (4 tests)
+- [x] Vite + React 19 client with `/api` proxy; template page left as-is until the frontend phase
+
+Notes: Prisma pinned to stable 7.10.1 (its CLI `latest` tag is an 8.0 RC); TypeScript 6.0 (typescript-eslint doesn't support 7 yet); `effect` overridden to 3.22.6 for a ReDoS advisory in Prisma's CLI; dev server uses `node --watch --import tsx` because `tsx watch` stalls under `concurrently` on Windows.
+
+### Phase 1 · Foundation (auth + users)
+- [ ] Prisma models: User (with preferences JSON: study days, time zone, notifications), Category, Subject
+- [ ] Sign up / sign in / sign out / refresh / me — Argon2, HTTP-only cookies, rate-limited auth routes
+- [ ] `requireAuth` middleware; every query scoped to `userId`
+- [ ] Onboarding endpoint: preferences + default categories (College, Personal, Coding, Exams, Health/Routine)
+- [ ] Profile update + change password
+
+### Phase 2 · Core tasks
+- [ ] Models: Task, Subtask (status To Do / In Progress / Completed, priority, dueAt, completedAt, archivedAt, recurrence rule)
+- [ ] CRUD + archive; subtasks with ordering
+- [ ] Filter / sort / search / paginate (due date, priority, category, status)
+- [ ] Views: today, upcoming, overdue
+- [ ] Status-transition rules (sets/clears `completedAt`), indexes on `userId + dueAt/status`
+
+### Phase 3 · Academics + calendar
+- [ ] Models: AcademicItem (assignment, exam, project, lab record, practical) linked to Subject
+- [ ] Subject CRUD; academic item CRUD with instructions, notes, submission status, link attachments
+- [ ] Calendar feed: one date-range endpoint merging tasks, academic deadlines and (later) schedule blocks
+- [ ] Dashboard summary endpoint: today's tasks, next deadlines, overdue count, weekly completion
+
+### Phase A tests
+- [ ] Unit: status rules, due-date maths, time-zone handling
+- [ ] Integration: auth flow, task CRUD, permission checks (user A can't read user B), filters
+
+---
+
+## Part B — Frontend MVP  *(user gives direction when we get here)*
+
+**Visual direction (user's pick, 2026-12-11): look like https://www.tasteskill.dev/** — its visual language, not its branding or copy.
+Tokens measured from the site:
+- Palette: warm cream page `#f8f4ee`, white cards, sunk panels `#f3eee7`; espresso ink text `#1a0e08`; one orange accent `#ff5b14` (hot `#ff7a2e`, peach `#ffc9a3`, rust `#7a2306`); focus ring `#c2410c`
+- Hero: dark espresso → orange glow gradient with cream headline text, fine grain
+- Type: one rounded geometric sans (Google Sans Flex) for everything, semibold headlines with tight tracking (−0.04em), monospace for code/numbers
+- Shape: big soft cards (26px radius), hairline ring + long soft warm shadow, floating pill nav with blur
+- Motion: expo ease-out, 0.14–0.2s on hover, ~0.9s staggered entrance on landing only
+- Product UI shown inside cards (lists, status chips) — fits EduTrack's task and deadline widgets
+
+Where it applies: a marketing landing page (taste skill fits here), and the same palette/type/cards carried into the app shell. App screens stay calm and dense: no hero gradient inside the app.
+
+- [ ] Turn the tokens above into the Tailwind/shadcn theme (light first, espresso dark mode)
+- [ ] App shell: left sidebar on desktop, bottom/drawer nav on mobile, global "New Task" (button + `N` shortcut), command palette
+- [ ] Auth pages + first-time onboarding (preferences, categories, subjects)
+- [ ] Dashboard: greeting, today's focus, task summary, upcoming deadlines, quick add, weekly progress
+- [ ] My Tasks: list ⇄ Kanban toggle, filters, search, priority and due-date badges, subtask checklist in a side sheet
+- [ ] Academics: subjects, assignments/exams/projects/labs, submission status
+- [ ] Calendar: month / week / day with tasks and deadlines
+- [ ] Settings: profile, password, preferences, notifications
+- [ ] Empty states, skeleton loaders, error toasts, keyboard access, dark mode, responsive check, `ux-audit`
+
+---
+
+## Part C — After the MVP (backend + frontend together)
+
+### Phase 4 · Daily productivity
+- [ ] Daily Planner: ScheduleBlock time blocks, timeline view, planned vs completed, link block → task
+- [ ] Habits: Habit + HabitCheckIn, current/best streak, weekly consistency, month heatmap (neutral tone for missed days)
+- [ ] Goals: semester/monthly goals, milestones, progress bars
+
+### Phase 5 · Insights
+- [ ] TimeEntry + focus timer (start/stop, linked to task)
+- [ ] Analytics: completed in period, pending/overdue, completion rate, weekly activity, category split, planned vs tracked time, habit + goal progress — all from real data; demo data clearly labelled
+- [ ] Weekly review page
+
+### Phase 6 · Automation
+- [ ] Redis + BullMQ worker container
+- [ ] Recurring tasks (generate next instance; idempotent jobs, no duplicates)
+- [ ] Reminders: Notification model, in-app notification centre, email later
+
+### Phase 7 · Quality & launch
+- [ ] Playwright E2E: sign up → add assignment → see it on calendar → complete it
+- [ ] Security review, accessibility pass, load check on big task lists
+- [ ] GitHub Actions (lint + test on PR), deploy, README with screenshots, backups
+
+### Later releases (blueprint §4)
+Pomodoro mode, notes manager, priority matrix, resource library, calendar sync, study groups, teacher/institution workspaces.

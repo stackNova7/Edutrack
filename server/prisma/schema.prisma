@@ -1,0 +1,14 @@
+// EduTrack data model. Models arrive phase by phase (users and auth in Phase 1).
+// Docs: https://www.prisma.io/docs/orm/prisma-schema
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  // Node ESM needs explicit extensions in the compiled output.
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}

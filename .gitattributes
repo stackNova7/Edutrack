@@ -1,0 +1,7 @@
+# Keep LF line endings in the repository and in working copies on every OS,
+# matching .editorconfig and Prettier.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.ico binary
