@@ -4,13 +4,27 @@ import { z } from 'zod'
 // Values already set in the environment (by the host or by Vitest) win over .env.
 config({ quiet: true })
 
-const EnvSchema = z.object({
-  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
-  PORT: z.coerce.number().int().min(1).max(65535).default(4000),
-  LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
-  DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
-  CLIENT_ORIGIN: z.url().default('http://localhost:5173'),
-})
+/** The placeholder in .env.example. Fine on a laptop, refused in production. */
+const EXAMPLE_JWT_SECRET = 'dev-only-secret-replace-me-before-deploying-0000'
+
+const EnvSchema = z
+  .object({
+    NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+    PORT: z.coerce.number().int().min(1).max(65535).default(4000),
+    LOG_LEVEL: z
+      .enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])
+      .default('info'),
+    DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
+    CLIENT_ORIGIN: z.url().default('http://localhost:5173'),
+    JWT_SECRET: z.string().min(32, 'JWT_SECRET must be at least 32 characters long.'),
+    // Proxies between the internet and this server (0 locally, usually 1 behind a host's load
+    // balancer). Rate limits read the client IP from X-Forwarded-For only through these hops.
+    TRUST_PROXY: z.coerce.number().int().min(0).max(10).default(0),
+  })
+  .refine((env) => env.NODE_ENV !== 'production' || env.JWT_SECRET !== EXAMPLE_JWT_SECRET, {
+    path: ['JWT_SECRET'],
+    message: 'JWT_SECRET is still the example value. Generate a new one before deploying.',
+  })
 
 const parsed = EnvSchema.safeParse(process.env)
 

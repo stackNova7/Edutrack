@@ -50,12 +50,15 @@ Installed locally: Node 25, npm 11, Docker 29, Git. No local Postgres — it run
 
 Notes: Prisma pinned to stable 7.10.1 (its CLI `latest` tag is an 8.0 RC); TypeScript 6.0 (typescript-eslint doesn't support 7 yet); `effect` overridden to 3.22.6 for a ReDoS advisory in Prisma's CLI; dev server uses `node --watch --import tsx` because `tsx watch` stalls under `concurrently` on Windows.
 
-### Phase 1 · Foundation (auth + users)
-- [ ] Prisma models: User (with preferences JSON: study days, time zone, notifications), Category, Subject
-- [ ] Sign up / sign in / sign out / refresh / me — Argon2, HTTP-only cookies, rate-limited auth routes
-- [ ] `requireAuth` middleware; every query scoped to `userId`
-- [ ] Onboarding endpoint: preferences + default categories (College, Personal, Coding, Exams, Health/Routine)
-- [ ] Profile update + change password
+### Phase 1 · Foundation (auth + users) ✅ (2026-12-11, branch `phase-1/auth`)
+- [x] Prisma models: User (time zone; preferences JSON: study days, week start, notifications), Session, Category, Subject
+- [x] Sign up / sign in / sign out / refresh / me — Argon2id, HTTP-only SameSite=Strict cookies, rate-limited auth routes
+- [x] `requireAuth` middleware (checks the session is still live); every query scoped to `userId`
+- [x] Onboarding endpoint: preferences + default categories (College, Personal, Coding, Exams, Health/Routine) + subjects, once
+- [x] Profile update (email change needs the current password) + change password (signs out other devices)
+- [x] Origin check on data-changing requests; `Cache-Control: no-store` on the API; 40 new tests (44 in all)
+
+Notes: 15-minute access JWT plus a refresh token that is replaced on every use; replaying an old one after a 30-second grace window ends the session. Rate limits live in memory (one server instance); a shared store such as Redis comes with scaling. Expired sessions are cleaned up at each sign-in; a scheduled cleanup arrives with the jobs phase. Category and subject editing (CRUD) arrives in Phases 2–3.
 
 ### Phase 2 · Core tasks
 - [ ] Models: Task, Subtask (status To Do / In Progress / Completed, priority, dueAt, completedAt, archivedAt, recurrence rule)

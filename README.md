@@ -2,7 +2,7 @@
 
 A workspace for students to plan their day, manage tasks and coursework, keep track of deadlines, build habits and see how they are progressing.
 
-Status: **Phase 0, project setup.** The API answers a health check; features arrive phase by phase (see [PLAN.md](PLAN.md)).
+Status: **Phase 1, accounts.** Through the API, people can sign up, sign in, set up their workspace and manage their profile. The client screens come in the frontend phase (see [PLAN.md](PLAN.md)).
 
 ## Stack
 
@@ -24,6 +24,7 @@ Status: **Phase 0, project setup.** The API answers a health check; features arr
 npm install
 Copy-Item server/.env.example server/.env
 npm run db:up
+npm run db:migrate
 npm run dev
 ```
 
@@ -32,22 +33,25 @@ npm run dev
 
 In development the client calls `/api/...` and Vite forwards those requests to the API.
 
+The `JWT_SECRET` in `.env.example` is fine on your own computer. The server refuses to start with it in production; `.env.example` shows how to generate a real one.
+
 ## Scripts
 
 Run from the repository root.
 
-| Command             | What it does                                                     |
-| ------------------- | ---------------------------------------------------------------- |
-| `npm run dev`       | Starts the API and the client together, reloading on changes     |
-| `npm run db:up`     | Starts Postgres in Docker and waits until it is ready            |
-| `npm run db:down`   | Stops Postgres (data is kept in the `db-data` volume)            |
-| `npm test`          | Runs the API tests against the separate `edutrack_test` database |
-| `npm run lint`      | Lints the client and the API                                     |
-| `npm run typecheck` | Type-checks the client and the API                               |
-| `npm run build`     | Builds both for production                                       |
-| `npm run format`    | Formats the code with Prettier                                   |
+| Command              | What it does                                                     |
+| -------------------- | ---------------------------------------------------------------- |
+| `npm run dev`        | Starts the API and the client together, reloading on changes     |
+| `npm run db:up`      | Starts Postgres in Docker and waits until it is ready            |
+| `npm run db:down`    | Stops Postgres (data is kept in the `db-data` volume)            |
+| `npm run db:migrate` | Applies new migrations to the local database                     |
+| `npm test`           | Runs the API tests against the separate `edutrack_test` database |
+| `npm run lint`       | Lints the client and the API                                     |
+| `npm run typecheck`  | Type-checks the client and the API                               |
+| `npm run build`      | Builds both for production                                       |
+| `npm run format`     | Formats the code with Prettier                                   |
 
-Database commands (run with `-w server`): `db:generate` rebuilds the Prisma client, `db:migrate` creates and applies a migration, `db:studio` opens Prisma Studio.
+Database commands (run with `-w server`): `db:generate` rebuilds the Prisma client, `db:migrate` creates a migration after a schema change and applies it, `db:studio` opens Prisma Studio. The tests apply migrations to the test database themselves.
 
 ## Layout
 
@@ -58,16 +62,43 @@ server/
   src/
     config/          environment variables, validated at startup
     lib/             logger and database client
-    middleware/      error handling
-    modules/         one folder per feature (health now; auth, tasks... next)
+    middleware/      error handling, cross-site request check
+    modules/         one folder per feature: health, auth, users (tasks next)
     utils/
   tests/             API tests
 docker/              Postgres init scripts (creates the test database)
 docker-compose.yml   local Postgres
 ```
 
+## API
+
+All routes are under `/api` and take and return JSON.
+
+| Route                 | Signed in | What it does                                                                |
+| --------------------- | --------- | --------------------------------------------------------------------------- |
+| `GET /health`         | no        | API and database status                                                     |
+| `POST /auth/signup`   | no        | `{ name, email, password, timeZone? }` → 201 `{ user }`, signed in          |
+| `POST /auth/signin`   | no        | `{ email, password }` → `{ user }`                                          |
+| `POST /auth/refresh`  | no        | Renews the cookies → `{ user }`; a 401 means sign in again                  |
+| `POST /auth/signout`  | no        | Ends this device's session → 204                                            |
+| `GET /me`             | yes       | `{ user }`                                                                  |
+| `PATCH /me`           | yes       | Any of `name`, `timeZone`, `preferences`, or `email` with `currentPassword` |
+| `POST /me/password`   | yes       | `{ currentPassword, newPassword }`; signs out every other device            |
+| `POST /me/onboarding` | yes       | `{ timeZone, preferences?, categories?, subjects? }`, once                  |
+
+How sign-in works, for the client:
+
+- The API sets two HTTP-only cookies, so the client never sees or stores a token. Send requests with `credentials: 'include'`.
+- The access cookie lasts 15 minutes. On a 401 `UNAUTHENTICATED`, call `POST /auth/refresh` once and retry. If that fails too, show the sign-in page.
+- A session ends after 30 days without use, or 90 days in total.
+- `user.onboarded` stays false until `POST /me/onboarding` runs, so send new accounts there first.
+- Onboarding without `categories` creates the defaults: College, Personal, Coding, Exams, Health/Routine.
+
 ## Conventions
 
-- Every API error has the same shape: `{ "error": { "code", "message", "details?" } }`.
+- Every API error has the same shape: `{ "error": { "code", "message", "details?" } }`. For form errors, `details` lists the messages for each field.
 - Secrets live in `server/.env`, which Git ignores. Only `.env.example` is committed.
 - The local database listens on `127.0.0.1:5432` only, with development-only credentials.
+- Every query for someone's data filters by the user id from their session, never one sent in the request.
+- Passwords are hashed with Argon2id. Refresh tokens are stored only as SHA-256 hashes and replaced each time they are used.
+- Sign-up, sign-in and current-password checks are rate-limited. Requests that change data must come from `CLIENT_ORIGIN`.

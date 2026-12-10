@@ -1,3 +1,4 @@
+import cookieParser from 'cookie-parser'
 import cors from 'cors'
 import express, { type Express, type Request } from 'express'
 import helmet from 'helmet'
@@ -6,14 +7,24 @@ import { pinoHttp } from 'pino-http'
 import { env } from './config/env.js'
 import { logger } from './lib/logger.js'
 import { errorHandler, notFound } from './middleware/error-handler.js'
+import { originCheck } from './middleware/origin-check.js'
+import { createAuthRouter } from './modules/auth/auth.routes.js'
+import { createRateLimiters } from './modules/auth/rate-limits.js'
 import { healthRouter } from './modules/health/health.routes.js'
+import { createMeRouter } from './modules/users/me.routes.js'
 
 // Mounted routers shorten req.url ("/api/health" becomes "/"); log the full path.
 const fullUrl = (req: IncomingMessage) => (req as Request).originalUrl ?? req.url
 
+export interface AppOptions {
+  /** On by default. Tests that sign up many accounts turn it off. */
+  rateLimits?: boolean
+}
+
 /** Builds the Express app without listening, so tests can drive it directly. */
-export function createApp(): Express {
+export function createApp({ rateLimits = true }: AppOptions = {}): Express {
   const app = express()
+  app.set('trust proxy', env.TRUST_PROXY)
 
   app.use(helmet())
   app.use(cors({ origin: env.CLIENT_ORIGIN, credentials: true }))
@@ -30,9 +41,19 @@ export function createApp(): Express {
       }),
     }),
   )
+  app.use(originCheck(env.CLIENT_ORIGIN))
+  app.use(cookieParser())
   app.use(express.json({ limit: '100kb' }))
+  // API answers are personal; no browser or proxy should keep a copy.
+  app.use('/api', (_req, res, next) => {
+    res.set('Cache-Control', 'no-store')
+    next()
+  })
 
+  const limits = createRateLimiters({ enabled: rateLimits })
   app.use('/api/health', healthRouter)
+  app.use('/api/auth', createAuthRouter(limits))
+  app.use('/api/me', createMeRouter(limits))
 
   app.use(notFound)
   app.use(errorHandler)

@@ -7,11 +7,18 @@ export default defineConfig({
   test: {
     environment: 'node',
     include: ['tests/**/*.test.ts'],
+    // Applies pending migrations to the test database before the first test.
+    globalSetup: ['tests/global-setup.ts'],
+    // Test files share one database, so they run one after another.
+    fileParallelism: false,
     // Tests always use the separate edutrack_test database, never development data.
     env: {
       NODE_ENV: 'test',
       LOG_LEVEL: 'silent',
       DATABASE_URL: process.env.TEST_DATABASE_URL ?? '',
+      JWT_SECRET: 'test-only-secret-that-is-at-least-32-characters',
+      CLIENT_ORIGIN: 'http://localhost:5173',
+      TRUST_PROXY: '0',
     },
   },
 })

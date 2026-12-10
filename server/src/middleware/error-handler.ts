@@ -23,11 +23,13 @@ export const errorHandler: ErrorRequestHandler = (err: unknown, req, res, _next)
   }
 
   if (err instanceof ZodError) {
+    // fieldErrors: one list per field for forms; formErrors: problems with the request as a whole.
+    const { formErrors, fieldErrors } = z.flattenError(err)
     res.status(400).json({
       error: {
         code: 'VALIDATION_ERROR',
-        message: 'Some fields need fixing before this can be saved.',
-        details: z.flattenError(err).fieldErrors,
+        message: formErrors[0] ?? 'Some fields need fixing before this can be saved.',
+        details: fieldErrors,
       },
     })
     return
