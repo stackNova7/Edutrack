@@ -9,6 +9,7 @@ import { SignInPage } from '@/features/auth/sign-in-page'
 import { SignUpPage } from '@/features/auth/sign-up-page'
 import { CalendarPage } from '@/features/calendar/calendar-page'
 import { DashboardPage } from '@/features/dashboard/dashboard-page'
+import { SettingsPage } from '@/features/settings/settings-page'
 import { SetupPage } from '@/features/setup/setup-page'
 import { TasksPage } from '@/features/tasks/tasks-page'
 
@@ -43,6 +44,7 @@ export const router = createBrowserRouter([
               { path: '/calendar', Component: CalendarPage },
               { path: '/academics', Component: AcademicsPage },
               { path: '/academics/subjects', Component: SubjectsPage },
+              { path: '/settings', Component: SettingsPage },
             ],
           },
         ],

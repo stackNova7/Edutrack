@@ -23,6 +23,9 @@ export const DEFAULT_CATEGORIES = [
   { name: 'Health/Routine', color: '#d97706' },
 ] as const
 
+/** Someone changing their email is signed in already, so "sign in instead" wouldn't help. */
+const emailInUse = () => emailTaken('Another account already uses this email.')
+
 const categorySelect = { id: true, name: true, color: true, position: true } as const
 const subjectSelect = { id: true, name: true, semester: true, courseLabel: true } as const
 
@@ -66,7 +69,7 @@ export function createMeRouter(limits: RateLimiters): Router {
         where: { email: input.email },
         select: { id: true },
       })
-      if (taken) throw emailTaken()
+      if (taken) throw emailInUse()
       data.email = input.email
     }
 
@@ -78,7 +81,7 @@ export function createMeRouter(limits: RateLimiters): Router {
         }
         return row
       })
-      .catch(rethrowAs({ unique: emailTaken }))
+      .catch(rethrowAs({ unique: emailInUse }))
     res.json({ user: toPublicUser(updated) })
   })
 

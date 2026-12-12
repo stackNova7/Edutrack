@@ -81,6 +81,31 @@ export const useSignOut = () =>
     onError: (error) => toast.error('You’re still signed in', { description: errorMessage(error) }),
   })
 
+interface UpdateMeInput extends Partial<Pick<User, 'name' | 'email' | 'timeZone'>> {
+  /** Needed only when the email changes. */
+  currentPassword?: string
+  preferences?: Partial<Preferences>
+}
+
+export function useUpdateMe() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (body: UpdateMeInput) => api<{ user: User }>('/me', { method: 'PATCH', body }),
+    onSuccess: ({ user }, { timeZone, preferences }) => {
+      client.setQueryData(SESSION_KEY, user)
+      if (!timeZone && !preferences) return
+      // Due dates, weeks and what counts as late all follow these.
+      void client.invalidateQueries({ predicate: ({ queryKey }) => queryKey[0] !== SESSION_KEY[0] })
+    },
+  })
+}
+
+export const useChangePassword = () =>
+  useMutation({
+    mutationFn: (body: { currentPassword: string; newPassword: string }) =>
+      api<{ otherSessionsEnded: number }>('/me/password', { method: 'POST', body }),
+  })
+
 // --- Reading ---
 
 export const useDashboard = () =>
@@ -192,6 +217,47 @@ export const useUpdateSubtask = (taskId: string) =>
 
 export const useDeleteSubtask = (taskId: string) =>
   useTaskMutation((id: string) => api(`/tasks/${taskId}/subtasks/${id}`, { method: 'DELETE' }))
+
+// A category's name and colour show on every task that has it.
+const useCategoryMutation = <Input, Output>(save: (input: Input) => Promise<Output>) =>
+  useChange(['categories', 'tasks', 'dashboard', 'calendar'], save)
+
+export const useCreateCategory = () =>
+  useCategoryMutation((body: Omit<CategoryRef, 'id'>) =>
+    api<{ category: Category }>('/categories', { method: 'POST', body }),
+  )
+
+export const useUpdateCategory = () =>
+  useCategoryMutation(({ id, ...body }: CategoryRef) =>
+    api<{ category: Category }>(`/categories/${id}`, { method: 'PATCH', body }),
+  )
+
+export const useDeleteCategory = () =>
+  useCategoryMutation((id: string) => api(`/categories/${id}`, { method: 'DELETE' }))
+
+/** Puts the categories in a new order, on screen first. */
+export function useOrderCategories() {
+  const client = useQueryClient()
+  const mutationKey = ['order-categories']
+  return useMutation({
+    mutationKey,
+    // One at a time, so quick presses reach the API in the order they were made.
+    scope: { id: 'order-categories' },
+    mutationFn: (categories: Category[]) =>
+      api('/categories/order', { method: 'PUT', body: { ids: categories.map(({ id }) => id) } }),
+    onMutate: async (categories) => {
+      await client.cancelQueries({ queryKey: ['categories'] })
+      client.setQueryData(['categories'], categories)
+    },
+    onError: (error) =>
+      toast.error('The new order wasn’t saved', { description: errorMessage(error) }),
+    onSettled: () => {
+      // Reloading between two presses would show the older order for a moment.
+      if (client.isMutating({ mutationKey }) > 1) return
+      return client.invalidateQueries({ queryKey: ['categories'] })
+    },
+  })
+}
 
 // Subjects show up inside coursework and the other way round, so both reload together.
 const useAcademicMutation = <Input, Output>(save: (input: Input) => Promise<Output>) =>
