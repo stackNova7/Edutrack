@@ -84,7 +84,7 @@ Notes: statuses are the task ones plus `submitted`, which counts as done. Exams 
 
 ---
 
-## Part B — Frontend MVP  *(user gives direction when we get here)*
+## Part B — Frontend MVP  *(in progress, one slice per branch)*
 
 **Visual direction (user's pick, 2026-12-11): look like https://www.tasteskill.dev/** — its visual language, not its branding or copy.
 Tokens measured from the site:
@@ -95,17 +95,28 @@ Tokens measured from the site:
 - Motion: expo ease-out, 0.14–0.2s on hover, ~0.9s staggered entrance on landing only
 - Product UI shown inside cards (lists, status chips) — fits EduTrack's task and deadline widgets
 
-Where it applies: a marketing landing page (taste skill fits here), and the same palette/type/cards carried into the app shell. App screens stay calm and dense: no hero gradient inside the app.
+Where it applies: a marketing landing page (taste skill fits here), and the same palette/type/cards carried into the app shell. The gradient belongs on the landing, sign-in and sign-up pages. App screens stay calm and dense: no gradient inside the app.
 
-- [ ] Turn the tokens above into the Tailwind/shadcn theme (light first, espresso dark mode)
-- [ ] App shell: left sidebar on desktop, bottom/drawer nav on mobile, global "New Task" (button + `N` shortcut), command palette
-- [ ] Auth pages + first-time onboarding (preferences, categories, subjects)
-- [ ] Dashboard: greeting, today's focus, task summary, upcoming deadlines, quick add, weekly progress
-- [ ] My Tasks: list ⇄ Kanban toggle, filters, search, priority and due-date badges, subtask checklist in a side sheet
+### Frontend 1 · Theme, shell, auth, dashboard, tasks ✅ (2026-12-12, branch `frontend/foundation`)
+- [x] Turn the tokens above into the Tailwind/shadcn theme (light and espresso dark mode, following the device unless changed)
+- [x] App shell: sidebar on desktop, narrow rail on tablets, bottom bar on phones, "New task" everywhere (button + `N` shortcut)
+- [x] Auth pages + first-time setup (study days, week start, time zone, categories, subjects)
+- [x] Dashboard: greeting, today's focus, quick add, next 7 days, weekly progress
+- [x] My Tasks: list with views, filters, search, priority and due dates, subtasks in a side sheet, undo after ticking
+- [x] For these screens: empty, loading and error states, keyboard access, both themes, 320px to desktop, `ux-audit`
+- [x] Client tests for dates, the API client and the task filters
+
+Notes: the motif is a week strip of seven planner tabs (sign-in, setup, dashboard). Orange marks the one main action, today, and done work. In the light theme that orange is `#f24e08`, a shade deeper than the measured `#ff5b14`, so buttons and chart bars keep 3:1 contrast on cream. Headings and text use three weights at most. The wordmark and favicon are plain-text placeholders until there is a real logo.
+
+### Still to build
 - [ ] Academics: subjects, assignments/exams/projects/labs, submission status
 - [ ] Calendar: month / week / day with tasks and deadlines
-- [ ] Settings: profile, password, preferences, notifications
-- [ ] Empty states, skeleton loaders, error toasts, keyboard access, dark mode, responsive check, `ux-audit`
+- [ ] Settings: profile, password, preferences, categories, notifications
+- [ ] My Tasks: Kanban view and the archive (the API supports archiving already)
+- [ ] Command palette
+- [ ] Landing page, Terms of Service and Privacy Policy
+- [ ] Load each page's code only when it is opened (everything is in one 197 kB gzipped file now)
+- [ ] The same states, keyboard, theme, size and `ux-audit` checks for each new screen
 
 ---
 

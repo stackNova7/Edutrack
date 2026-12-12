@@ -3,8 +3,26 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>client</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta
+      name="description"
+      content="EduTrack is a planner for students: tasks, due dates and coursework in one place."
+    />
+    <title>EduTrack</title>
+    <script>
+      // Picks the theme before the first paint, so a dark screen never flashes white.
+      // src/lib/device-settings.ts owns this setting.
+      ;(function () {
+        var theme = 'system'
+        try {
+          theme = localStorage.getItem('edutrack-theme') || 'system'
+        } catch (error) {}
+        var dark =
+          theme === 'dark' ||
+          (theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)
+        document.documentElement.classList.toggle('dark', dark)
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>

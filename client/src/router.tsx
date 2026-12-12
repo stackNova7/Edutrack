@@ -1,0 +1,47 @@
+import { createBrowserRouter } from 'react-router'
+import { AppLayout } from '@/app/app-layout'
+import { NotFoundPage, PageCrashed } from '@/app/fallback-pages'
+import { SessionGate } from '@/app/session-gate'
+import { AuthLayout } from '@/features/auth/auth-layout'
+import { SignInPage } from '@/features/auth/sign-in-page'
+import { SignUpPage } from '@/features/auth/sign-up-page'
+import { DashboardPage } from '@/features/dashboard/dashboard-page'
+import { SetupPage } from '@/features/setup/setup-page'
+import { TasksPage } from '@/features/tasks/tasks-page'
+
+export const router = createBrowserRouter([
+  {
+    ErrorBoundary: PageCrashed,
+    children: [
+      {
+        element: <SessionGate needs="signed-out" />,
+        children: [
+          {
+            Component: AuthLayout,
+            children: [
+              { path: '/signin', Component: SignInPage },
+              { path: '/signup', Component: SignUpPage },
+            ],
+          },
+        ],
+      },
+      {
+        element: <SessionGate needs="setup" />,
+        children: [{ path: '/setup', Component: SetupPage }],
+      },
+      {
+        element: <SessionGate needs="ready" />,
+        children: [
+          {
+            Component: AppLayout,
+            children: [
+              { path: '/', Component: DashboardPage },
+              { path: '/tasks', Component: TasksPage },
+            ],
+          },
+        ],
+      },
+      { path: '*', Component: NotFoundPage },
+    ],
+  },
+])
