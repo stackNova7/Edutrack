@@ -124,3 +124,42 @@ export async function listTasks(agent: Agent, query = ''): Promise<TaskListJson>
 }
 
 export const taskOf = (res: HttpResponse) => (res.body as { task: TaskJson }).task
+
+export interface SubjectJson {
+  id: string
+  name: string
+  semester: string | null
+  courseLabel: string | null
+  openItemCount: number
+}
+
+export interface AcademicItemJson {
+  id: string
+  type: 'assignment' | 'exam' | 'project' | 'lab_record' | 'practical'
+  title: string
+  instructions: string | null
+  notes: string | null
+  status: 'todo' | 'in_progress' | 'submitted' | 'completed'
+  subjectId: string | null
+  subject: { id: string; name: string } | null
+  due: { date: string; time: string | null; at: string } | null
+  isOverdue: boolean
+  submittedAt: string | null
+  completedAt: string | null
+  links: { id: string; title: string | null; url: string }[]
+}
+
+export async function createSubject(agent: Agent, name: string): Promise<SubjectJson> {
+  const res = await agent.post('/api/subjects').send({ name })
+  if (res.status !== 201) throw new Error(`Creating a subject failed: ${res.status} ${res.text}`)
+  return (res.body as { subject: SubjectJson }).subject
+}
+
+export const itemOf = (res: HttpResponse) => (res.body as { item: AcademicItemJson }).item
+
+/** Creates an assignment unless the input names another type. */
+export async function createItem(agent: Agent, input: Record<string, unknown>) {
+  const res = await agent.post('/api/academic-items').send({ type: 'assignment', ...input })
+  if (res.status !== 201) throw new Error(`Creating an item failed: ${res.status} ${res.text}`)
+  return itemOf(res)
+}

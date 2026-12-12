@@ -1,9 +1,12 @@
 import type { Prisma } from '../../generated/prisma/client.js'
-import { startOfDay } from '../../lib/time-zones.js'
+import { containsText, dueConditions, idConditions } from '../../utils/list-query.js'
 import type { TaskListQuery } from './tasks.schemas.js'
 
-/** LIKE treats % and _ as wildcards; a search for "100%" should match those characters. */
-const escapeLike = (text: string) => text.replace(/[\\%_]/g, (char) => `\\${char}`)
+/** Past due and not completed. */
+export const overdueTasks = (now: Date): Prisma.TaskWhereInput => ({
+  dueAt: { lt: now },
+  status: { not: 'completed' },
+})
 
 /** The tasks a list request asks for, always limited to the signed-in person's own. */
 export function taskWhere(
@@ -21,39 +24,13 @@ export function taskWhere(
   if (query.priority) and.push({ priority: { in: query.priority } })
 
   if (query.categoryId) {
-    const ids = query.categoryId.filter((id) => id !== 'none')
-    const either: Prisma.TaskWhereInput[] = []
-    if (ids.length > 0) either.push({ categoryId: { in: ids } })
-    if (query.categoryId.includes('none')) either.push({ categoryId: null })
-    and.push({ OR: either })
+    and.push({ OR: idConditions(query.categoryId).map((categoryId) => ({ categoryId })) })
   }
-
   if (query.q) {
-    const pattern = escapeLike(query.q)
-    and.push({
-      OR: [
-        { title: { contains: pattern, mode: 'insensitive' } },
-        { description: { contains: pattern, mode: 'insensitive' } },
-      ],
-    })
+    and.push({ OR: [{ title: containsText(query.q) }, { description: containsText(query.q) }] })
   }
-
-  switch (query.view) {
-    case 'today':
-      and.push({ dueAt: { gte: startOfDay(zone, now), lt: startOfDay(zone, now, 1) } })
-      break
-    case 'upcoming':
-      and.push({
-        dueAt: { gte: startOfDay(zone, now, 1), lt: startOfDay(zone, now, 1 + query.days) },
-      })
-      break
-    case 'overdue':
-      and.push({ dueAt: { lt: now }, status: { not: 'completed' } })
-      break
-  }
-
-  if (query.dueFrom) and.push({ dueAt: { gte: startOfDay(zone, query.dueFrom) } })
-  if (query.dueTo) and.push({ dueAt: { lt: startOfDay(zone, query.dueTo, 1) } })
+  for (const dueAt of dueConditions(query, zone, now)) and.push({ dueAt })
+  if (query.view === 'overdue') and.push(overdueTasks(now))
 
   return { AND: and }
 }

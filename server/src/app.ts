@@ -8,9 +8,13 @@ import { env } from './config/env.js'
 import { logger } from './lib/logger.js'
 import { errorHandler, notFound } from './middleware/error-handler.js'
 import { originCheck } from './middleware/origin-check.js'
+import { createAcademicItemsRouter } from './modules/academics/academic-items.routes.js'
+import { createSubjectsRouter } from './modules/academics/subjects.routes.js'
 import { createAuthRouter } from './modules/auth/auth.routes.js'
 import { createRateLimiters } from './modules/auth/rate-limits.js'
+import { createCalendarRouter } from './modules/calendar/calendar.routes.js'
 import { createCategoriesRouter } from './modules/categories/categories.routes.js'
+import { createDashboardRouter } from './modules/dashboard/dashboard.routes.js'
 import { healthRouter } from './modules/health/health.routes.js'
 import { createTasksRouter } from './modules/tasks/tasks.routes.js'
 import { createMeRouter } from './modules/users/me.routes.js'
@@ -58,6 +62,10 @@ export function createApp({ rateLimits = true }: AppOptions = {}): Express {
   app.use('/api/me', createMeRouter(limits))
   app.use('/api/categories', createCategoriesRouter())
   app.use('/api/tasks', createTasksRouter())
+  app.use('/api/subjects', createSubjectsRouter())
+  app.use('/api/academic-items', createAcademicItemsRouter())
+  app.use('/api/calendar', createCalendarRouter())
+  app.use('/api/dashboard', createDashboardRouter())
 
   app.use(notFound)
   app.use(errorHandler)

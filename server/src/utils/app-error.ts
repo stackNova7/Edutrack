@@ -15,3 +15,9 @@ export class AppError extends Error {
     this.details = details
   }
 }
+
+export const INVALID_FIELDS_MESSAGE = 'Some fields need fixing before this can be saved.'
+
+/** A 400 that names the fields to fix, in the same shape as a failed schema check. */
+export const invalidFields = (details: Record<string, string[]>) =>
+  new AppError(400, 'VALIDATION_ERROR', INVALID_FIELDS_MESSAGE, details)

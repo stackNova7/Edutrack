@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { AppError } from './app-error.js'
+import { AppError, invalidFields } from './app-error.js'
 
 const UuidSchema = z.uuid()
 
@@ -22,13 +22,8 @@ export function assertCompleteOrder(ids: string[], ownedIds: string[], things: s
   const owned = new Set(ownedIds)
   const complete = ids.length === owned.size && ids.every((id) => owned.has(id))
   if (!complete) {
-    throw new AppError(
-      400,
-      'VALIDATION_ERROR',
-      'Some fields need fixing before this can be saved.',
-      {
-        ids: [`Send every one of your ${things}, each once, in the new order.`],
-      },
-    )
+    throw invalidFields({
+      ids: [`Send every one of your ${things}, each once, in the new order.`],
+    })
   }
 }
