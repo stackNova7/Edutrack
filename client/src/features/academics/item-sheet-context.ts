@@ -1,9 +1,14 @@
 import { createContext, useContext } from 'react'
 import type { AcademicItem } from '@/lib/types'
 
+/** What new coursework starts with: the subject or the day being looked at. */
+export interface ItemStart {
+  subjectId?: string | undefined
+  date?: string | undefined
+}
+
 interface ItemSheetActions {
-  /** Opens an empty sheet, with the subject filled in when the list is showing only one. */
-  addItem: (subjectId?: string) => void
+  addItem: (start?: ItemStart) => void
   editItem: (item: AcademicItem) => void
 }
 

@@ -29,7 +29,7 @@ export function ViewTabs<View extends string>(props: ViewTabsProps<View>) {
       aria-label={props.label}
       className="-mx-4 mt-5 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0"
     >
-      <ul className="flex w-max gap-1 border-b sm:w-auto">
+      <ul className="flex w-max min-w-full gap-1 border-b">
         {(Object.keys(props.views) as View[]).map((view) => {
           const isCurrent = props.current === view
           return (

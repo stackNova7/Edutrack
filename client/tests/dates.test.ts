@@ -6,13 +6,17 @@ import {
   daysBetween,
   dueLabel,
   greeting,
+  isDate,
   momentLabel,
+  monthStart,
+  rangeLabel,
   timeZones,
   todayIn,
   weekdayName,
   weekdayOf,
   weekFrom,
   weekOf,
+  weeksOfMonth,
 } from '@/lib/dates'
 
 // Labels follow the reader's English, so pin one.
@@ -133,5 +137,59 @@ describe('momentLabel', () => {
     const moment = '2026-12-12T20:40:00Z'
     expect(momentLabel(moment, 'Asia/Kolkata', '2026-12-13')).toMatch(/^Today, 0?2:10$/)
     expect(momentLabel(moment, 'UTC', '2026-12-13')).toBe('Yesterday, 20:40')
+  })
+})
+
+describe('months', () => {
+  it('steps from any day to the first of a month', () => {
+    expect(monthStart('2026-12-31')).toBe('2026-12-01')
+    expect(monthStart('2026-12-31', 1)).toBe('2027-01-01')
+    expect(monthStart('2027-01-31', -1)).toBe('2026-12-01')
+    // A month on from the 31st must not skip February.
+    expect(monthStart('2027-01-31', 1)).toBe('2027-02-01')
+  })
+
+  it('covers every day of the month in whole weeks', () => {
+    const weeks = weeksOfMonth('2026-12-17', 'mon')
+    expect(weeks).toHaveLength(5)
+    expect(weeks[0]?.[0]).toBe('2026-11-30')
+    expect(weeks.at(-1)?.[6]).toBe('2027-01-03')
+  })
+
+  it('needs four to six weeks, depending on the month and the first day of the week', () => {
+    // February 2027 starts on a Monday and has 28 days.
+    expect(weeksOfMonth('2027-02-10', 'mon')).toHaveLength(4)
+    expect(weeksOfMonth('2027-02-10', 'sun')).toHaveLength(5)
+    // 1 August 2027 is a Sunday.
+    expect(weeksOfMonth('2027-08-10', 'mon')).toHaveLength(6)
+  })
+})
+
+describe('isDate', () => {
+  it('accepts real dates only', () => {
+    expect(isDate('2028-02-29')).toBe(true)
+    for (const text of [
+      '2027-02-29',
+      '2026-13-01',
+      '2026-1-1',
+      '',
+      'tomorrow',
+      '2026-12-31T10:00',
+    ]) {
+      expect(isDate(text), text).toBe(false)
+    }
+  })
+})
+
+describe('rangeLabel', () => {
+  it('leaves out what both ends share', () => {
+    expect(rangeLabel('2026-12-07', '2026-12-13')).toBe('7 to 13 Dec 2026')
+    expect(rangeLabel('2026-11-30', '2026-12-06')).toBe('30 Nov to 6 Dec 2026')
+    expect(rangeLabel('2026-12-28', '2027-01-03')).toBe('28 Dec 2026 to 3 Jan 2027')
+  })
+
+  it('reads the same way round in American English', () => {
+    vi.stubGlobal('navigator', { language: 'en-US' })
+    expect(rangeLabel('2026-12-07', '2026-12-13')).toBe('Dec 7 to 13, 2026')
   })
 })

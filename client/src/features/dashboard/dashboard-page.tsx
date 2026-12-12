@@ -15,7 +15,7 @@ import { addDays, dayLabel, formatDate, formatTime, greeting, longDate, todayIn 
 import { useAcademicItems, useCalendar, useCreateTask, useDashboard, useUser } from '@/lib/queries'
 import type { CalendarEntry, Dashboard } from '@/lib/types'
 import { useForm } from '@/lib/use-form'
-import { useOpenEntry } from './use-open-entry'
+import { useOpenEntry } from '@/features/calendar/use-open-entry'
 
 const COURSEWORK_TODAY = new URLSearchParams({ view: 'today', limit: '50' })
 
