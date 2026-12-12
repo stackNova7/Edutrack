@@ -1,4 +1,4 @@
-import { type FormEvent, useState } from 'react'
+import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { ApiError, errorMessage } from './api'
 
 type Rules<V> = { [K in keyof V]?: (value: V[K], values: V) => string | undefined }
@@ -35,6 +35,10 @@ export function useForm<V extends Record<string, unknown>>(initial: V, rules: Ru
   const [failure, setFailure] = useState<string>()
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [started] = useState(initial)
+  const latest = useRef(values)
+  useEffect(() => {
+    latest.current = values
+  }, [values])
 
   const check = <K extends keyof V>(name: K, current: V) => rules[name]?.(current[name], current)
 
@@ -61,8 +65,25 @@ export function useForm<V extends Record<string, unknown>>(initial: V, rules: Ru
 
     /** Checks a field when the person leaves it. An untouched field is left alone. */
     blur(name: keyof V) {
-      const error = values[name] === started[name] ? undefined : check(name, values)
-      if (error) afterClick(() => setErrors((current) => ({ ...current, [name]: error })))
+      if (values[name] === started[name]) return
+      afterClick(() => {
+        // The click may have changed the field, as a Cancel button does.
+        const error = check(name, latest.current)
+        if (error) setErrors((current) => ({ ...current, [name]: error }))
+      })
+    },
+
+    /** Checks some fields right away, before the form is sent. True when they are all fine. */
+    check(...names: (keyof V & string)[]) {
+      const found: Errors<V> = {}
+      for (const name of names) found[name] = check(name, values)
+      setErrors((current) => ({ ...current, ...found }))
+      return names.every((name) => !found[name])
+    },
+
+    /** Shows a problem on a field that its own rule can't know about. */
+    fail(name: keyof V, message: string) {
+      setErrors((current) => ({ ...current, [name]: message }))
     },
 
     submit:

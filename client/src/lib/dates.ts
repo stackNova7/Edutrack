@@ -75,6 +75,12 @@ export function dayLabel(date: string, today: string) {
   })
 }
 
+/** "in 5 days", for dates from two days to a month away. "Tomorrow" needs no counting. */
+export function countdown(date: string, today: string) {
+  const days = daysBetween(today, date)
+  return days >= 2 && days <= 31 ? `in ${days} days` : undefined
+}
+
 /** "18:30" the way the reader writes times. */
 export const formatTime = (time: string) =>
   new Intl.DateTimeFormat(locale(), {
@@ -82,6 +88,13 @@ export const formatTime = (time: string) =>
     minute: '2-digit',
     timeZone: 'UTC',
   }).format(new Date(`2027-01-04T${time}:00Z`))
+
+/** When a moment the API sent was, in the person's own time zone: "Yesterday, 18:30". */
+export function momentLabel(moment: string, timeZone: string, today: string) {
+  const time = new Intl.DateTimeFormat(locale(), { timeZone, hour: 'numeric', minute: '2-digit' })
+  const date = new Date(moment)
+  return `${dayLabel(todayIn(timeZone, date), today)}, ${time.format(date)}`
+}
 
 export const dueLabel = (due: Due, today: string) =>
   due.time ? `${dayLabel(due.date, today)}, ${formatTime(due.time)}` : dayLabel(due.date, today)

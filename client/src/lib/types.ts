@@ -75,7 +75,63 @@ export interface TaskInput {
   due: { date: string; time?: string } | null
 }
 
+export interface SubjectRef {
+  id: string
+  name: string
+}
+
+export interface Subject extends SubjectRef {
+  semester: string | null
+  courseLabel: string | null
+  openItemCount: number
+}
+
+export type SubjectInput = Pick<Subject, 'name' | 'semester' | 'courseLabel'>
+
 export type AcademicType = 'assignment' | 'exam' | 'project' | 'lab_record' | 'practical'
+/** Submitted work is handed in and waiting for its result. Exams are never submitted. */
+export type AcademicStatus = 'todo' | 'in_progress' | 'submitted' | 'completed'
+
+export interface AcademicLink {
+  title: string | null
+  url: string
+}
+
+/** An assignment, exam, project, lab record or practical: "coursework" on screen. */
+export interface AcademicItem {
+  id: string
+  type: AcademicType
+  title: string
+  instructions: string | null
+  notes: string | null
+  status: AcademicStatus
+  subjectId: string | null
+  subject: SubjectRef | null
+  due: Due | null
+  isOverdue: boolean
+  /** The moments it was handed in and completed, in UTC. */
+  submittedAt: string | null
+  completedAt: string | null
+  links: (AcademicLink & { id: string })[]
+}
+
+export interface AcademicPage {
+  items: AcademicItem[]
+  total: number
+  limit: number
+  offset: number
+}
+
+export interface AcademicInput {
+  type: AcademicType
+  title: string
+  subjectId: string | null
+  instructions: string | null
+  notes: string | null
+  status: AcademicStatus
+  due: { date: string; time?: string } | null
+  links: AcademicLink[]
+}
 
 interface EntryBase {
   id: string
@@ -89,7 +145,7 @@ export type CalendarEntry =
   | (EntryBase & {
       kind: 'academic'
       type: AcademicType
-      subject: { id: string; name: string } | null
+      subject: SubjectRef | null
     })
 
 export interface Dashboard {

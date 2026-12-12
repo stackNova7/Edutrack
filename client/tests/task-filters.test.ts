@@ -2,18 +2,21 @@ import { describe, expect, it } from 'vitest'
 import {
   filtersToQuery,
   filtersToSearch,
-  PAGE_SIZE,
   readFilters,
   type TaskFilters,
 } from '@/features/tasks/task-filters'
+import { PAGE_SIZE } from '@/lib/list-filters'
 
 const read = (address: string) => readFilters(new URLSearchParams(address))
+
+const COLLEGE = '01a26bfb-2d4a-7416-bb76-c2e90543fef0'
+const CODING = '01a26bfb-2d4a-7416-bb76-c2e90543fef1'
 
 const everything: TaskFilters = {
   view: 'week',
   text: 'lab & report',
   priorities: ['urgent', 'high'],
-  categoryIds: ['a', 'b'],
+  categoryIds: [COLLEGE, CODING],
   page: 3,
 }
 
@@ -32,7 +35,7 @@ describe('task filters in the page address', () => {
   })
 
   it('ignores anything it doesn’t know', () => {
-    expect(read('view=nonsense&priority=huge,high&page=-2')).toEqual({
+    expect(read('view=nonsense&priority=huge,high&category=bad&page=-2')).toEqual({
       view: 'open',
       text: '',
       priorities: ['high'],
@@ -61,7 +64,7 @@ describe('task filters sent to the API', () => {
       days: '7',
       q: 'lab',
       priority: 'urgent,high',
-      categoryId: 'a,b',
+      categoryId: `${COLLEGE},${CODING}`,
       limit: String(PAGE_SIZE),
       offset: String(2 * PAGE_SIZE),
     })

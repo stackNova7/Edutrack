@@ -106,16 +106,23 @@ Where it applies: a marketing landing page (taste skill fits here), and the same
 - [x] For these screens: empty, loading and error states, keyboard access, both themes, 320px to desktop, `ux-audit`
 - [x] Client tests for dates, the API client and the task filters
 
+### Frontend 2 · Coursework ✅ (2026-12-13, branch `frontend/coursework`)
+- [x] Academics: assignments, exams, projects, lab records and practicals in six views, with search and filters by type and subject
+- [x] Coursework sheet: subject, due date, status, instructions, links and the student's own notes
+- [x] Handing in, then completing: ticking hands work in, "Mark as completed" follows once the result is back, undo after both
+- [x] Subjects: add, edit and delete, with how much is open in each; in the sidebar on the Academics pages
+- [x] Dashboard: coursework due today, late coursework, and upcoming entries that open where you are
+- [x] The same states, keyboard, theme, size and `ux-audit` checks; tests for the filters, links and status rules
+
 Notes: the motif is a week strip of seven planner tabs (sign-in, setup, dashboard). Orange marks the one main action, today, and done work. In the light theme that orange is `#f24e08`, a shade deeper than the measured `#ff5b14`, so buttons and chart bars keep 3:1 contrast on cream. Headings and text use three weights at most. The wordmark and favicon are plain-text placeholders until there is a real logo.
 
 ### Still to build
-- [ ] Academics: subjects, assignments/exams/projects/labs, submission status
 - [ ] Calendar: month / week / day with tasks and deadlines
 - [ ] Settings: profile, password, preferences, categories, notifications
 - [ ] My Tasks: Kanban view and the archive (the API supports archiving already)
 - [ ] Command palette
 - [ ] Landing page, Terms of Service and Privacy Policy
-- [ ] Load each page's code only when it is opened (everything is in one 197 kB gzipped file now)
+- [ ] Load each page's code only when it is opened (everything is in one 207 kB gzipped file now)
 - [ ] The same states, keyboard, theme, size and `ux-audit` checks for each new screen
 
 ---

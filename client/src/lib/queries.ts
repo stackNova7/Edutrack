@@ -1,7 +1,7 @@
 import {
   keepPreviousData,
+  queryOptions,
   useMutation,
-  type UseMutationOptions,
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query'
@@ -9,11 +9,16 @@ import { toast } from 'sonner'
 import { api, errorMessage, isSignedOut } from './api'
 import { endLocalSession, SESSION_KEY } from './query-client'
 import type {
+  AcademicInput,
+  AcademicItem,
+  AcademicPage,
   CalendarEntry,
   Category,
   CategoryRef,
   Dashboard,
   Preferences,
+  Subject,
+  SubjectInput,
   Subtask,
   Task,
   TaskInput,
@@ -106,39 +111,61 @@ export const useTasks = (search: URLSearchParams) =>
     placeholderData: keepPreviousData,
   })
 
-/** One task, starting from the copy the list already has. */
-export const useTask = (task: Task) =>
-  useQuery({
-    queryKey: ['tasks', 'one', task.id],
-    queryFn: async ({ signal }) =>
-      (await api<{ task: Task }>(`/tasks/${task.id}`, { signal })).task,
-    initialData: task,
+export const taskQuery = (id: string) =>
+  queryOptions({
+    queryKey: ['tasks', 'one', id],
+    queryFn: async ({ signal }) => (await api<{ task: Task }>(`/tasks/${id}`, { signal })).task,
   })
 
-// --- Changing tasks ---
+/** One task, starting from the copy the list already has. */
+export const useTask = (task: Task) => useQuery({ ...taskQuery(task.id), initialData: task })
+
+export const useSubjects = () =>
+  useQuery({
+    queryKey: ['subjects'],
+    queryFn: async ({ signal }) =>
+      (await api<{ subjects: Subject[] }>('/subjects', { signal })).subjects,
+  })
+
+export const useAcademicItems = (search: URLSearchParams) =>
+  useQuery({
+    queryKey: ['academic-items', 'list', search.toString()],
+    queryFn: ({ signal }) => api<AcademicPage>(`/academic-items?${search.toString()}`, { signal }),
+    placeholderData: keepPreviousData,
+  })
+
+export const academicItemQuery = (id: string) =>
+  queryOptions({
+    queryKey: ['academic-items', 'one', id],
+    queryFn: async ({ signal }) =>
+      (await api<{ item: AcademicItem }>(`/academic-items/${id}`, { signal })).item,
+  })
+
+// --- Changing things ---
 
 /**
- * Every screen that shows tasks reloads after one changes. A change that worked counts as saved
- * once they have, so nothing flashes back to its old state. A failure is reported right away.
+ * Saves a change, then reloads everything on screen that shows it. A change that worked counts
+ * as saved once that has finished, so nothing flashes back to its old state. A failure is
+ * reported right away.
  */
-function useTaskMutation<Input, Output>(
+function useChange<Input, Output>(
+  shownIn: readonly string[],
   mutationFn: (input: Input) => Promise<Output>,
-  options: Pick<UseMutationOptions<Output, Error, Input>, 'onSuccess'> = {},
 ) {
   const client = useQueryClient()
   return useMutation({
     mutationFn,
-    ...options,
     onSettled: (_output, error) => {
       const reloaded = Promise.all(
-        ['tasks', 'dashboard', 'calendar', 'categories'].map((key) =>
-          client.invalidateQueries({ queryKey: [key] }),
-        ),
+        shownIn.map((key) => client.invalidateQueries({ queryKey: [key] })),
       )
       return error ? undefined : reloaded
     },
   })
 }
+
+const useTaskMutation = <Input, Output>(save: (input: Input) => Promise<Output>) =>
+  useChange(['tasks', 'dashboard', 'calendar', 'categories'], save)
 
 export const useCreateTask = () =>
   useTaskMutation((body: Partial<TaskInput> & { title: string; subtasks?: { title: string }[] }) =>
@@ -165,3 +192,33 @@ export const useUpdateSubtask = (taskId: string) =>
 
 export const useDeleteSubtask = (taskId: string) =>
   useTaskMutation((id: string) => api(`/tasks/${taskId}/subtasks/${id}`, { method: 'DELETE' }))
+
+// Subjects show up inside coursework and the other way round, so both reload together.
+const useAcademicMutation = <Input, Output>(save: (input: Input) => Promise<Output>) =>
+  useChange(['academic-items', 'subjects', 'dashboard', 'calendar'], save)
+
+export const useCreateAcademicItem = () =>
+  useAcademicMutation((body: AcademicInput) =>
+    api<{ item: AcademicItem }>('/academic-items', { method: 'POST', body }),
+  )
+
+export const useUpdateAcademicItem = () =>
+  useAcademicMutation(({ id, ...body }: Partial<AcademicInput> & { id: string }) =>
+    api<{ item: AcademicItem }>(`/academic-items/${id}`, { method: 'PATCH', body }),
+  )
+
+export const useDeleteAcademicItem = () =>
+  useAcademicMutation((id: string) => api(`/academic-items/${id}`, { method: 'DELETE' }))
+
+export const useCreateSubject = () =>
+  useAcademicMutation((body: SubjectInput) =>
+    api<{ subject: Subject }>('/subjects', { method: 'POST', body }),
+  )
+
+export const useUpdateSubject = () =>
+  useAcademicMutation(({ id, ...body }: SubjectInput & { id: string }) =>
+    api<{ subject: Subject }>(`/subjects/${id}`, { method: 'PATCH', body }),
+  )
+
+export const useDeleteSubject = () =>
+  useAcademicMutation((id: string) => api(`/subjects/${id}`, { method: 'DELETE' }))

@@ -2,7 +2,7 @@
 
 A workspace for students to plan their day, manage tasks and coursework, keep track of deadlines, build habits and see how they are progressing.
 
-Status: **the first screens are in place.** People can create an account, set up their planner, see their day on the dashboard and manage their tasks, on a phone or a computer, in a light or dark theme. The API for the first release is complete; the screens for coursework, the calendar and settings come next (see [PLAN.md](PLAN.md)).
+Status: **the first screens are in place.** People can create an account, set up their planner, see their day on the dashboard, manage their tasks and keep track of their coursework, on a phone or a computer, in a light or dark theme. The API for the first release is complete; the screens for the calendar and settings come next (see [PLAN.md](PLAN.md)).
 
 ## Stack
 
@@ -59,8 +59,9 @@ Database commands (run with `-w server`): `db:generate` rebuilds the Prisma clie
 client/
   src/
     app/             the frame around every page: navigation, session check, shortcuts
-    components/      shared parts; ui/ holds the buttons, fields, dialogs and menus
-    features/        one folder per area: auth, setup, dashboard, tasks
+    components/      shared parts, such as the list page and the side sheet with a form;
+                     ui/ holds the buttons, fields, dialogs and menus
+    features/        one folder per area: auth, setup, dashboard, tasks, academics
     lib/             API client, queries, dates, forms
     index.css        colours, type and shape for both themes
   tests/             client tests
@@ -148,6 +149,7 @@ How coursework, the calendar and the dashboard work, for the client:
 ## Conventions
 
 - In the client, orange (`primary`) marks the one main action on a screen, today, and finished work. Use the colour names from `index.css`, never a hex value, so both themes keep working.
+- Lists keep their view, search, filters and page in the address (`lib/list-filters.ts`), so links, reloads and the back button work.
 - Every API error has the same shape: `{ "error": { "code", "message", "details?" } }`. For form errors, `details` lists the messages for each field.
 - Secrets live in `server/.env`, which Git ignores. Only `.env.example` is committed.
 - The local database listens on `127.0.0.1:5432` only, with development-only credentials.
