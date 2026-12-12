@@ -6,6 +6,7 @@ import {
   NewPasswordSchema,
   TimeZoneSchema,
 } from '../auth/auth.schemas.js'
+import { CategoryColorSchema, CategoryNameSchema } from '../categories/categories.schemas.js'
 import { PreferencesPatchSchema } from './preferences.js'
 
 export const UpdateMeSchema = z
@@ -36,17 +37,8 @@ export const ChangePasswordSchema = z
 const hasUniqueNames = (items: { name: string }[]) =>
   new Set(items.map((item) => item.name.toLowerCase())).size === items.length
 
-const CategoryInputSchema = z.object({
-  name: z
-    .string({ error: 'Name each category.' })
-    .trim()
-    .min(1, 'Name each category.')
-    .max(40, 'Keep category names to 40 characters or fewer.'),
-  color: z
-    .string({ error: 'Pick a colour for each category.' })
-    .regex(/^#[0-9a-f]{6}$/i, 'Use a hex colour such as #2563eb.')
-    .transform((color) => color.toLowerCase()),
-})
+// Same rules as creating a category later in Settings.
+const CategoryInputSchema = z.object({ name: CategoryNameSchema, color: CategoryColorSchema })
 
 const SubjectInputSchema = z.object({
   name: z

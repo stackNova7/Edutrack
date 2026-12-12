@@ -58,14 +58,17 @@ Notes: Prisma pinned to stable 7.10.1 (its CLI `latest` tag is an 8.0 RC); TypeS
 - [x] Profile update (email change needs the current password) + change password (signs out other devices)
 - [x] Origin check on data-changing requests; `Cache-Control: no-store` on the API; 40 new tests (44 in all)
 
-Notes: 15-minute access JWT plus a refresh token that is replaced on every use; replaying an old one after a 30-second grace window ends the session. Rate limits live in memory (one server instance); a shared store such as Redis comes with scaling. Expired sessions are cleaned up at each sign-in; a scheduled cleanup arrives with the jobs phase. Category and subject editing (CRUD) arrives in Phases 2–3.
+Notes: 15-minute access JWT plus a refresh token that is replaced on every use; replaying an old one after a 30-second grace window ends the session. Rate limits live in memory (one server instance); a shared store such as Redis comes with scaling. Expired sessions are cleaned up at each sign-in; a scheduled cleanup arrives with the jobs phase. Category editing (CRUD) came in Phase 2; subject editing comes in Phase 3.
 
-### Phase 2 · Core tasks
-- [ ] Models: Task, Subtask (status To Do / In Progress / Completed, priority, dueAt, completedAt, archivedAt, recurrence rule)
-- [ ] CRUD + archive; subtasks with ordering
-- [ ] Filter / sort / search / paginate (due date, priority, category, status)
-- [ ] Views: today, upcoming, overdue
-- [ ] Status-transition rules (sets/clears `completedAt`), indexes on `userId + dueAt/status`
+### Phase 2 · Core tasks ✅ (2026-12-12, branch `phase-2/tasks`)
+- [x] Models: Task, Subtask (status To Do / In Progress / Completed, priority, dueAt, completedAt, archivedAt)
+- [x] Category CRUD with ordering and open-task counts (blueprint §11 puts categories here)
+- [x] Task CRUD + archive; subtasks with ordering
+- [x] Filter / sort / search / paginate (due date, priority, category, status)
+- [x] Views: today, upcoming, overdue, in the person's own time zone
+- [x] Status-transition rules (sets/clears `completedAt`), indexes on `userId + dueAt/status`
+
+Notes: a due date without a time is stored as the last moment of that local day, and is moved when the person changes time zone so it keeps its date; tasks with a time keep their exact moment. The recurrence rule moved to Phase 6, where the generator that uses it is built. Date maths uses Luxon.
 
 ### Phase 3 · Academics + calendar
 - [ ] Models: AcademicItem (assignment, exam, project, lab record, practical) linked to Subject
@@ -118,7 +121,7 @@ Where it applies: a marketing landing page (taste skill fits here), and the same
 
 ### Phase 6 · Automation
 - [ ] Redis + BullMQ worker container
-- [ ] Recurring tasks (generate next instance; idempotent jobs, no duplicates)
+- [ ] Recurring tasks: recurrence rule on Task, then generate the next instance (idempotent jobs, no duplicates)
 - [ ] Reminders: Notification model, in-app notification centre, email later
 
 ### Phase 7 · Quality & launch

@@ -2,7 +2,7 @@
 
 A workspace for students to plan their day, manage tasks and coursework, keep track of deadlines, build habits and see how they are progressing.
 
-Status: **Phase 1, accounts.** Through the API, people can sign up, sign in, set up their workspace and manage their profile. The client screens come in the frontend phase (see [PLAN.md](PLAN.md)).
+Status: **Phase 2, tasks.** Through the API, people can manage their account, categories, tasks and subtasks, with filters, search and today/upcoming/overdue views. The client screens come in the frontend phase (see [PLAN.md](PLAN.md)).
 
 ## Stack
 
@@ -63,7 +63,7 @@ server/
     config/          environment variables, validated at startup
     lib/             logger and database client
     middleware/      error handling, cross-site request check
-    modules/         one folder per feature: health, auth, users (tasks next)
+    modules/         one folder per feature: health, auth, users, categories, tasks
     utils/
   tests/             API tests
 docker/              Postgres init scripts (creates the test database)
@@ -74,17 +74,31 @@ docker-compose.yml   local Postgres
 
 All routes are under `/api` and take and return JSON.
 
-| Route                 | Signed in | What it does                                                                |
-| --------------------- | --------- | --------------------------------------------------------------------------- |
-| `GET /health`         | no        | API and database status                                                     |
-| `POST /auth/signup`   | no        | `{ name, email, password, timeZone? }` → 201 `{ user }`, signed in          |
-| `POST /auth/signin`   | no        | `{ email, password }` → `{ user }`                                          |
-| `POST /auth/refresh`  | no        | Renews the cookies → `{ user }`; a 401 means sign in again                  |
-| `POST /auth/signout`  | no        | Ends this device's session → 204                                            |
-| `GET /me`             | yes       | `{ user }`                                                                  |
-| `PATCH /me`           | yes       | Any of `name`, `timeZone`, `preferences`, or `email` with `currentPassword` |
-| `POST /me/password`   | yes       | `{ currentPassword, newPassword }`; signs out every other device            |
-| `POST /me/onboarding` | yes       | `{ timeZone, preferences?, categories?, subjects? }`, once                  |
+| Route                                   | Signed in | What it does                                                                             |
+| --------------------------------------- | --------- | ---------------------------------------------------------------------------------------- |
+| `GET /health`                           | no        | API and database status                                                                  |
+| `POST /auth/signup`                     | no        | `{ name, email, password, timeZone? }` → 201 `{ user }`, signed in                       |
+| `POST /auth/signin`                     | no        | `{ email, password }` → `{ user }`                                                       |
+| `POST /auth/refresh`                    | no        | Renews the cookies → `{ user }`; a 401 means sign in again                               |
+| `POST /auth/signout`                    | no        | Ends this device's session → 204                                                         |
+| `GET /me`                               | yes       | `{ user }`                                                                               |
+| `PATCH /me`                             | yes       | Any of `name`, `timeZone`, `preferences`, or `email` with `currentPassword`              |
+| `POST /me/password`                     | yes       | `{ currentPassword, newPassword }`; signs out every other device                         |
+| `POST /me/onboarding`                   | yes       | `{ timeZone, preferences?, categories?, subjects? }`, once                               |
+| `GET /categories`                       | yes       | Categories in order, each with its `openTaskCount`                                       |
+| `POST /categories`                      | yes       | `{ name, color }` → 201                                                                  |
+| `PATCH /categories/:id`                 | yes       | `name` and/or `color`                                                                    |
+| `PUT /categories/order`                 | yes       | `{ ids }`: every category id in its new order                                            |
+| `DELETE /categories/:id`                | yes       | Its tasks stay, without a category → 204                                                 |
+| `GET /tasks`                            | yes       | `{ tasks, total, limit, offset }`; filters below                                         |
+| `POST /tasks`                           | yes       | `title`, and optionally `description, status, priority, categoryId, due, subtasks` → 201 |
+| `GET /tasks/:id`                        | yes       | `{ task }`                                                                               |
+| `PATCH /tasks/:id`                      | yes       | Any task field, or `archived: true/false`; `null` clears a field                         |
+| `DELETE /tasks/:id`                     | yes       | Deletes the task and its subtasks for good → 204                                         |
+| `POST /tasks/:id/subtasks`              | yes       | `{ title }` → 201                                                                        |
+| `PATCH /tasks/:id/subtasks/:subtaskId`  | yes       | `title` and/or `isCompleted`                                                             |
+| `PUT /tasks/:id/subtasks/order`         | yes       | `{ ids }`: every subtask id in its new order                                             |
+| `DELETE /tasks/:id/subtasks/:subtaskId` | yes       | → 204                                                                                    |
 
 How sign-in works, for the client:
 
@@ -93,6 +107,14 @@ How sign-in works, for the client:
 - A session ends after 30 days without use, or 90 days in total.
 - `user.onboarded` stays false until `POST /me/onboarding` runs, so send new accounts there first.
 - Onboarding without `categories` creates the defaults: College, Personal, Coding, Exams, Health/Routine.
+
+How tasks work, for the client:
+
+- **Values:** `status` is `todo`, `in_progress` or `completed`; `priority` is `low`, `medium`, `high` or `urgent`.
+- **Due dates** are sent as `{ "date": "2026-12-31", "time": "18:30" }` in the person's own time zone. Leave out `time` for "any time that day"; the task turns overdue at midnight. Answers add `at`, the exact moment, so the client never does time zone maths.
+- **`GET /tasks` filters:** `view` (`today`, `upcoming` with `days`, `overdue`), `status`, `priority`, `categoryId` (or `none`), `dueFrom`, `dueTo`, `q`, `archived`. Separate several values with commas: `?status=todo,in_progress`.
+- **Sorting and paging:** `sort` (`due`, `priority`, `created`, `updated`), `order`, `limit` (up to 100) and `offset`.
+- **Limits:** 50 categories per person and 50 subtasks per task.
 
 ## Conventions
 
