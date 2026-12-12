@@ -19,7 +19,7 @@ Order of work: **Backend MVP → Frontend MVP (user directs the UI) → later ph
 | Backend | Node.js + Express + TypeScript, Zod validation |
 | Database | PostgreSQL in Docker + Prisma ORM and migrations |
 | Auth | Argon2 password hashing, JWT in secure HTTP-only cookies, refresh token, rate limiting |
-| Later | Redis + BullMQ (recurring tasks, reminders), Socket.IO (only if collaboration), Cloudinary (attachments) |
+| Later | Redis + BullMQ (recurring tasks, reminders), Socket.IO (only if collaboration), Cloudinary (attachments), an AI model API (assistant), reminders by message at the very end (Telegram and browser notifications, then WhatsApp) |
 | Testing | Vitest + Supertest (API), Playwright (end-to-end) |
 | CI/CD / Deploy | GitHub Actions; Vercel (client) + Render/Railway (API + Postgres) |
 
@@ -121,14 +121,24 @@ Where it applies: a marketing landing page (taste skill fits here), and the same
 - [x] The view, the day and what is hidden are in the page address, so links, reloads and the back button work
 - [x] The same states, keyboard, theme, size and `ux-audit` checks; tests for the dates, address and summaries
 
+### Frontend 4 · Settings ✅ (2026-12-13, branch `frontend/settings`)
+- [x] Profile: name and email; a new email asks for the current password
+- [x] Password: changing it signs out every other device and says how many
+- [x] Your week: study days, first day of the week and time zone, with the same fields as setup
+- [x] Categories: add, rename, recolour, reorder and delete, kept in step with the sidebar and the tasks
+- [x] On this device: the colour theme and the keyboard shortcuts
+- [x] Asks before another page, the back button or a reload drops unsaved changes
+- [x] The same states, keyboard, theme, size and `ux-audit` checks; tests for the category colours and order
+
+Left for later: notification settings come with the reminders in Phase 6, because nothing sends any yet. Study days are saved, but no screen uses them yet; the Daily Planner (Phase 4) is the first that can.
+
 Notes: the motif is a week strip of seven planner tabs (sign-in, setup, dashboard). Orange marks the one main action, today, and done work. In the light theme that orange is `#f24e08`, a shade deeper than the measured `#ff5b14`, so buttons and chart bars keep 3:1 contrast on cream. Headings and text use three weights at most. The wordmark and favicon are plain-text placeholders until there is a real logo.
 
 ### Still to build
-- [ ] Settings: profile, password, preferences, categories, notifications
 - [ ] My Tasks: Kanban view and the archive (the API supports archiving already)
 - [ ] Command palette
 - [ ] Landing page, Terms of Service and Privacy Policy
-- [ ] Load each page's code only when it is opened (everything is in one 213 kB gzipped file now)
+- [ ] Load each page's code only when it is opened (everything is in one 219 kB gzipped file now)
 - [ ] The same states, keyboard, theme, size and `ux-audit` checks for each new screen
 
 ---
@@ -148,12 +158,50 @@ Notes: the motif is a week strip of seven planner tabs (sign-in, setup, dashboar
 ### Phase 6 · Automation
 - [ ] Redis + BullMQ worker container
 - [ ] Recurring tasks: recurrence rule on Task, then generate the next instance (idempotent jobs, no duplicates)
-- [ ] Reminders: Notification model, in-app notification centre, email later
+- [ ] Reminders: Notification model, in-app notification centre, email later; their choices go in Settings
 
-### Phase 7 · Quality & launch
+### Phase 7 · AI assistant in the app (added 2026-12-13)
+- [ ] A chat that answers from the student's own planner: "What is due this week?", "What should I do first?"
+- [ ] It can add, change and complete tasks and coursework through the same rules as the API. It shows the change and waits for a yes, and it never deletes
+- [ ] Off until the student turns it on; only the planner data a question needs goes to the AI provider, and the Privacy Policy says so
+- [ ] Start with Groq's free plan, behind one small module so the provider can be swapped. The key stays on the server, and a daily limit per student keeps within the free limits
+- [ ] Tests: a set of sample questions with known answers, no access to another student's data, and text inside tasks is never followed as an instruction
+
+Free providers, checked on 2026-12-13 (check again before building):
+- Groq does not keep requests by default. Its page lists about 1,000 requests a day per model; confirm the free plan's limit in the account.
+- Gemini's free tier is for testing with made-up data only: Google may use and read what is sent, and its terms rule out personal information.
+
+### Phase 8 · Quality & launch
 - [ ] Playwright E2E: sign up → add assignment → see it on calendar → complete it
 - [ ] Security review, accessibility pass, load check on big task lists
 - [ ] GitHub Actions (lint + test on PR), deploy, README with screenshots, backups
+
+### Phase 9 · Reminders by message (last, after launch)
+
+Uses the reminder jobs from Phase 6. Free options first; WhatsApp reminders are paid.
+
+- [ ] One "send a reminder" step that each channel plugs into, so a new channel does not change the reminders themselves
+- [ ] "You have 3 tasks left today" at a time the student picks, and a reminder before a deadline; quiet hours, and no message when nothing is left
+- [ ] Browser notifications on phones and computers
+- [ ] Telegram bot: connect from Settings with a one-time link; stop in Settings or by sending /stop
+- [ ] Reply in Telegram to complete a task or ask the assistant about the planner
+- [ ] Incoming messages: check that they come from Telegram, ignore repeats, record failed deliveries
+
+Later, once there is a budget:
+- [ ] WhatsApp as one more channel, with the same reminders and replies. SMS only if WhatsApp does not work out
+
+What is free, checked on 2026-12-13 (check again before building):
+- Telegram bots message people at no cost, up to about 30 messages a second. Each student has to open the bot once first.
+- Browser notifications cost nothing. On an iPhone the site must be added to the home screen first.
+- Unofficial WhatsApp libraries are free but break WhatsApp's rules and can get the number banned, so they are not an option.
+
+WhatsApp's rules, from Meta's own pages on 2026-12-13:
+- It needs a Meta business account and a phone number to send from. Meta gives a test number for development.
+- EduTrack may only start a conversation with a message template Meta has approved. Free text is allowed for 24 hours after the student writes.
+- Reminder templates are paid per message, at a price that depends on the student's country. Since 1 October 2026, free-text replies are free for the first 1,000 a month per sending number, then paid.
+- A general chatbot is not allowed: AI has to support the product, not be the main thing offered. So the assistant on WhatsApp would answer about the planner only, and Meta decides what counts.
+- Students must agree to messages first, and automatic replies need a clear way to reach a person, such as a support email.
+- WhatsApp messages may not be used to train AI models in general use.
 
 ### Later releases (blueprint §4)
 Pomodoro mode, notes manager, priority matrix, resource library, calendar sync, study groups, teacher/institution workspaces.

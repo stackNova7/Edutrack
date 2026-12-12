@@ -1,16 +1,14 @@
 import { PlusIcon, TrashIcon } from '@phosphor-icons/react'
-import { cn } from 'cn'
 import { type FormEvent, useEffect, useRef, useState } from 'react'
-import { dayTab } from '@/components/day-tab'
 import { Button } from '@/components/ui/button'
-import { Field, FieldError } from '@/components/ui/field'
+import { FieldError } from '@/components/ui/field'
 import { IconButton } from '@/components/ui/icon-button'
-import { Input, Select } from '@/components/ui/input'
+import { Input } from '@/components/ui/input'
 import { Wordmark } from '@/components/wordmark'
+import { nextColor } from '@/features/settings/category-colors'
+import { StudyDays, TimeZoneField, WeekStart } from '@/features/settings/week-fields'
 import { errorMessage } from '@/lib/api'
-import { timeZones, weekdayName, weekFrom } from '@/lib/dates'
 import { useFinishSetup, useSignOut, useUser } from '@/lib/queries'
-import type { Weekday } from '@/lib/types'
 import { useLeaveWarning } from '@/lib/use-leave-warning'
 
 /** A row in an editable list. `key` keeps inputs steady while rows come and go. */
@@ -24,7 +22,7 @@ interface CategoryRow extends Row {
 
 const newKey = () => crypto.randomUUID()
 
-// The API's own defaults. New rows take the next colour that isn't used yet.
+// The API's own defaults.
 const STARTER_CATEGORIES = [
   { name: 'College', color: '#2563eb' },
   { name: 'Personal', color: '#9333ea' },
@@ -32,7 +30,6 @@ const STARTER_CATEGORIES = [
   { name: 'Exams', color: '#dc2626' },
   { name: 'Health/Routine', color: '#d97706' },
 ]
-const MORE_COLORS = ['#0891b2', '#db2777', '#65a30d', '#4f46e5', '#78716c']
 const MAX_CATEGORIES = 20
 const MAX_SUBJECTS = 30
 
@@ -129,42 +126,9 @@ export function SetupPage() {
         <form noValidate onSubmit={goOn} className="flex flex-1 flex-col">
           {step === 0 && (
             <StepBody heading={heading} title="When do you study?">
-              <StudyDays days={weekFrom(weekStartsOn)} chosen={studyDays} onChange={setStudyDays} />
-              <fieldset>
-                <legend className="text-sm font-semibold">My week starts on</legend>
-                <div className="mt-1 flex gap-6">
-                  {(['mon', 'sun'] as const).map((day) => (
-                    <label key={day} className="flex min-h-11 items-center gap-2.5">
-                      <input
-                        type="radio"
-                        name="weekStartsOn"
-                        className="size-5 accent-(--focus)"
-                        checked={weekStartsOn === day}
-                        onChange={() => setWeekStartsOn(day)}
-                      />
-                      {weekdayName(day)}
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
-              <Field
-                label="Time zone"
-                hint="Decides when a day ends and when something counts as late."
-              >
-                {(control) => (
-                  <Select
-                    {...control}
-                    value={timeZone}
-                    onChange={(event) => setTimeZone(event.target.value)}
-                  >
-                    {timeZones(timeZone).map((zone) => (
-                      <option key={zone} value={zone}>
-                        {zone.replaceAll('_', ' ')}
-                      </option>
-                    ))}
-                  </Select>
-                )}
-              </Field>
+              <StudyDays weekStartsOn={weekStartsOn} chosen={studyDays} onChange={setStudyDays} />
+              <WeekStart value={weekStartsOn} onChange={setWeekStartsOn} />
+              <TimeZoneField value={timeZone} onChange={setTimeZone} />
             </StepBody>
           )}
 
@@ -187,11 +151,7 @@ export function SetupPage() {
                 onAdd={
                   categories.length < MAX_CATEGORIES
                     ? (key) => {
-                        const used = new Set(categories.map((category) => category.color))
-                        const color =
-                          [...STARTER_CATEGORIES.map((c) => c.color), ...MORE_COLORS].find(
-                            (candidate) => !used.has(candidate),
-                          ) ?? '#78716c'
+                        const color = nextColor(categories.map((category) => category.color))
                         setCategories([...categories, { key, name: '', color }])
                       }
                     : undefined
@@ -290,46 +250,6 @@ function StepBody({
       {intro && <p className="mt-3 max-w-prose text-muted-foreground">{intro}</p>}
       <div className="mt-8 grid gap-8">{children}</div>
     </>
-  )
-}
-
-function StudyDays({
-  days,
-  chosen,
-  onChange,
-}: {
-  days: Weekday[]
-  chosen: Weekday[]
-  onChange: (days: Weekday[]) => void
-}) {
-  return (
-    <fieldset>
-      <legend className="text-sm font-semibold">My usual study days</legend>
-      <div className="mt-3 grid h-18 grid-cols-7 items-end gap-1 border-b border-input sm:gap-1.5">
-        {days.map((day) => (
-          <label
-            key={day}
-            className={cn(
-              dayTab,
-              'grid h-13 content-center justify-items-center border-input bg-card text-sm transition-colors duration-150 hover:bg-secondary has-checked:h-18 has-checked:border-primary has-checked:bg-primary has-checked:font-semibold has-checked:text-primary-foreground has-focus-visible:z-10 has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring',
-            )}
-          >
-            <input
-              type="checkbox"
-              className="sr-only"
-              checked={chosen.includes(day)}
-              onChange={(event) =>
-                onChange(
-                  event.target.checked ? [...chosen, day] : chosen.filter((other) => other !== day),
-                )
-              }
-            />
-            <span aria-hidden>{weekdayName(day, 'short')}</span>
-            <span className="sr-only">{weekdayName(day)}</span>
-          </label>
-        ))}
-      </div>
-    </fieldset>
   )
 }
 

@@ -9,9 +9,11 @@ export const unauthenticated = () =>
 export const invalidCredentials = () =>
   new AppError(401, 'INVALID_CREDENTIALS', 'That email and password do not match an account.')
 
-export const emailTaken = () =>
+export const emailTaken = (
+  message = 'An account with this email already exists. Try signing in instead.',
+) =>
   new AppError(409, 'EMAIL_TAKEN', 'An account with this email already exists.', {
-    email: ['An account with this email already exists. Try signing in instead.'],
+    email: [message],
   })
 
 /** A wrong current password, reported on the field so a form can show it in place. */

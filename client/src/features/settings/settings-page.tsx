@@ -1,0 +1,117 @@
+import { useEffect, useRef, useState } from 'react'
+import { Link, useBlocker, useLocation } from 'react-router'
+import { ConfirmDialog } from '@/components/ui/dialog'
+import { useLeaveWarning } from '@/lib/use-leave-warning'
+import { CategoriesEditor } from './categories-editor'
+import { DeviceSettingsForm } from './device-settings-form'
+import { PasswordForm } from './password-form'
+import { ProfileForm } from './profile-form'
+import { Section } from './section'
+import { WeekForm } from './week-form'
+
+const SECTIONS = {
+  profile: 'Profile',
+  password: 'Password',
+  week: 'Your week',
+  categories: 'Categories',
+  device: 'On this device',
+}
+
+export function SettingsPage() {
+  const [isProfileDirty, setIsProfileDirty] = useState(false)
+  const [isWeekDirty, setIsWeekDirty] = useState(false)
+  useOpenSection()
+
+  return (
+    <>
+      <title>Settings · EduTrack</title>
+      <h1 className="text-3xl md:text-4xl">Settings</h1>
+      <div className="mt-4 lg:mt-6 lg:grid lg:grid-cols-[10rem_minmax(0,1fr)] lg:gap-8">
+        <nav aria-label="Settings sections" className="lg:sticky lg:top-9 lg:self-start">
+          <ul className="-mx-3 flex flex-wrap lg:grid">
+            {Object.entries(SECTIONS).map(([id, title]) => (
+              <li key={id}>
+                <Link
+                  to={{ hash: id }}
+                  replace
+                  className="flex min-h-11 items-center rounded-md px-3 font-medium text-muted-foreground transition-colors duration-150 hover:bg-foreground/7 hover:text-foreground active:bg-foreground/12"
+                >
+                  {title}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div className="mt-4 grid grid-cols-1 gap-5 lg:mt-0">
+          <Section id="profile" title={SECTIONS.profile}>
+            <ProfileForm onDirtyChange={setIsProfileDirty} />
+          </Section>
+          <Section
+            id="password"
+            title={SECTIONS.password}
+            intro="Changing it signs you out on every other device."
+          >
+            <PasswordForm />
+          </Section>
+          <Section id="week" title={SECTIONS.week}>
+            <WeekForm onDirtyChange={setIsWeekDirty} />
+          </Section>
+          <Section
+            id="categories"
+            title={SECTIONS.categories}
+            intro="The groups you sort tasks into. Menus list them in this order."
+          >
+            <CategoriesEditor />
+          </Section>
+          <Section
+            id="device"
+            title={SECTIONS.device}
+            intro="These stay in this browser and change as you pick them."
+          >
+            <DeviceSettingsForm />
+          </Section>
+        </div>
+      </div>
+      <UnsavedChanges isDirty={isProfileDirty || isWeekDirty} />
+    </>
+  )
+}
+
+/** Goes to the section named in the page address, for the eyes and for the keyboard. */
+function useOpenSection() {
+  const { hash, key } = useLocation()
+  useEffect(() => {
+    const section = hash && document.getElementById(hash.slice(1))
+    if (!section) return
+    section.scrollIntoView()
+    section.focus({ preventScroll: true })
+  }, [hash, key])
+}
+
+/** Asks before another page, a reload or a closed tab drops changes nobody saved. */
+function UnsavedChanges({ isDirty }: { isDirty: boolean }) {
+  useLeaveWarning(isDirty)
+  const blocker = useBlocker(
+    ({ currentLocation, nextLocation }) =>
+      isDirty && currentLocation.pathname !== nextLocation.pathname,
+  )
+  // The dialog also closes after "Leave", and calling off the move then would undo it: going back
+  // in the browser's history takes a moment.
+  const isLeaving = useRef(false)
+  return (
+    <ConfirmDialog
+      open={blocker.state === 'blocked'}
+      onOpenChange={(isOpen) => {
+        if (!isOpen && !isLeaving.current) blocker.reset?.()
+      }}
+      title="Leave without saving?"
+      description="Your changes here will be lost."
+      cancelLabel="Keep editing"
+      confirmLabel="Leave without saving"
+      onConfirm={() => {
+        isLeaving.current = true
+        blocker.proceed?.()
+      }}
+    />
+  )
+}

@@ -51,6 +51,11 @@ const useSetting = <T extends string>(setting: DeviceSetting<T>) =>
 
 const THEMES = ['system', 'light', 'dark'] as const
 export type Theme = (typeof THEMES)[number]
+export const THEME_LABELS: Record<Theme, string> = {
+  system: 'Same as this device',
+  light: 'Light',
+  dark: 'Dark',
+}
 
 const deviceIsDark = window.matchMedia('(prefers-color-scheme: dark)')
 const applyTheme = (theme: Theme) => {

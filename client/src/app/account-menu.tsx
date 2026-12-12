@@ -1,5 +1,6 @@
-import { SignOutIcon } from '@phosphor-icons/react'
+import { GearSixIcon, SignOutIcon } from '@phosphor-icons/react'
 import { cn } from 'cn'
+import { Link } from 'react-router'
 import {
   Menu,
   MenuCheckboxItem,
@@ -11,14 +12,8 @@ import {
   MenuSeparator,
   MenuTrigger,
 } from '@/components/ui/menu'
-import { type Theme, useShortcutSetting, useTheme } from '@/lib/device-settings'
+import { type Theme, THEME_LABELS, useShortcutSetting, useTheme } from '@/lib/device-settings'
 import { useSignOut, useUser } from '@/lib/queries'
-
-const THEME_LABELS: Record<Theme, string> = {
-  system: 'Same as this device',
-  light: 'Light',
-  dark: 'Dark',
-}
 
 const initials = (name: string) => {
   const words = name.trim().split(/\s+/)
@@ -84,6 +79,12 @@ export function AccountMenu({ compact = false }: { compact?: boolean }) {
           </>
         )}
         <MenuSeparator />
+        <MenuItem asChild>
+          <Link to="/settings">
+            <GearSixIcon aria-hidden />
+            Settings
+          </Link>
+        </MenuItem>
         <MenuItem onSelect={() => signOut.mutate()}>
           <SignOutIcon aria-hidden />
           Sign out

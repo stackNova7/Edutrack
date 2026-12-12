@@ -1,6 +1,7 @@
 import {
   CalendarBlankIcon,
   CheckSquareOffsetIcon,
+  GearSixIcon,
   GraduationCapIcon,
   type Icon,
   PlusIcon,
@@ -25,12 +26,13 @@ import { useRoomyGrid } from '@/lib/use-media'
 import { AccountMenu } from './account-menu'
 import { useShortcut } from './use-shortcuts'
 
-// Only pages that exist. Settings joins once it is built.
+// Phones show the first four in the bottom bar, and keep Settings in the account menu.
 const PAGES: { to: string; label: string; icon: Icon }[] = [
   { to: '/', label: 'Dashboard', icon: SquaresFourIcon },
   { to: '/tasks', label: 'My Tasks', icon: CheckSquareOffsetIcon },
   { to: '/calendar', label: 'Calendar', icon: CalendarBlankIcon },
   { to: '/academics', label: 'Academics', icon: GraduationCapIcon },
+  { to: '/settings', label: 'Settings', icon: GearSixIcon },
 ]
 
 const isAcademic = (pathname: string) => pathname.startsWith('/academics')

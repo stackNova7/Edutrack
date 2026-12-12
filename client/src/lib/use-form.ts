@@ -34,7 +34,7 @@ export function useForm<V extends Record<string, unknown>>(initial: V, rules: Ru
   const [errors, setErrors] = useState<Errors<V>>({})
   const [failure, setFailure] = useState<string>()
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [started] = useState(initial)
+  const [started, setStarted] = useState(initial)
   const latest = useRef(values)
   useEffect(() => {
     latest.current = values
@@ -55,11 +55,19 @@ export function useForm<V extends Record<string, unknown>>(initial: V, rules: Ru
     /** A problem with the request as a whole rather than one field. */
     failure,
     isSubmitting,
-    isDirty: Object.keys(started).some((name) => values[name] !== started[name]),
+    isDirty: JSON.stringify(values) !== JSON.stringify(started),
 
     set<K extends keyof V>(name: K, value: V[K]) {
       setValues((current) => ({ ...current, [name]: value }))
       setErrors((current) => ({ ...current, [name]: undefined }))
+      setFailure(undefined)
+    },
+
+    /** Starts over from these values, as after saving a form that stays on screen. */
+    reset(next: V) {
+      setValues(next)
+      setStarted(next)
+      setErrors({})
       setFailure(undefined)
     },
 

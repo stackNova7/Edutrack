@@ -95,6 +95,7 @@ describe('PATCH /api/me', () => {
 
     expect(res.status).toBe(409)
     expect(errorOf(res).code).toBe('EMAIL_TAKEN')
+    expect(errorOf(res).details).toEqual({ email: ['Another account already uses this email.'] })
   })
 })
 
