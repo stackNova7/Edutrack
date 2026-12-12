@@ -4,13 +4,15 @@ import { useUpdateAcademicItem } from '@/lib/queries'
 import type { AcademicItem, AcademicStatus } from '@/lib/types'
 import { isFinished, statusWhenTicked } from './labels'
 
+type ItemBasics = Pick<AcademicItem, 'id' | 'title' | 'status' | 'type'>
+
 /** Hands work in, completes it or reopens it. Finishing something can be undone. */
 export function useItemStatus() {
   const updateItem = useUpdateAcademicItem()
 
   // Waits for the request itself, not for mutate's callbacks: the change can take the row off
   // the list, and those callbacks don't run once the row is gone.
-  const save = async (item: AcademicItem, status: AcademicStatus) => {
+  const save = async (item: ItemBasics, status: AcademicStatus) => {
     try {
       await updateItem.mutateAsync({ id: item.id, status })
     } catch (error) {
@@ -27,15 +29,15 @@ export function useItemStatus() {
     )
   }
 
-  const change = (item: AcademicItem, status: AcademicStatus) => {
+  const change = (item: ItemBasics, status: AcademicStatus) => {
     if (!updateItem.isPending) void save(item, status)
   }
 
   return {
     /** The status a row should show while its change is being saved. */
     pendingStatus: updateItem.isPending ? updateItem.variables.status : undefined,
-    toggle: (item: AcademicItem) =>
+    toggle: (item: ItemBasics) =>
       change(item, isFinished(item.status) ? 'todo' : statusWhenTicked(item)),
-    complete: (item: AcademicItem) => change(item, 'completed'),
+    complete: (item: ItemBasics) => change(item, 'completed'),
   }
 }

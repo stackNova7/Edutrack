@@ -100,7 +100,11 @@ export function TasksPage() {
         onClear={!onlyCategory && (chips.length > 0 || text.trim()) ? clearAll : undefined}
         noMatch="No tasks match that search and filter."
         empty={
-          <EmptyView view={view} category={onlyCategory} onAdd={() => addTask(onlyCategory?.id)} />
+          <EmptyView
+            view={view}
+            category={onlyCategory}
+            onAdd={() => addTask({ categoryId: onlyCategory?.id })}
+          />
         }
       >
         {(page) =>

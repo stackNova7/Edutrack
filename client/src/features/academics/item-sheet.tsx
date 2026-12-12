@@ -15,19 +15,19 @@ import {
 import type { AcademicItem, AcademicLink, AcademicStatus, AcademicType } from '@/lib/types'
 import { useForm } from '@/lib/use-form'
 import { useFormSheet } from '@/lib/use-form-sheet'
-import { ItemSheetContext } from './item-sheet-context'
+import { ItemSheetContext, type ItemStart } from './item-sheet-context'
 import { statusesFor, TYPE_LABELS, TYPES } from './labels'
 import { LinksField } from './links-field'
 import { toWebAddress } from './web-address'
 
 /** Gives every screen inside it the sheet for adding and editing coursework. */
 export function ItemSheetProvider({ children }: { children: ReactNode }) {
-  const sheet = useFormSheet<{ item: AcademicItem | null; subjectId?: string | undefined }>()
+  const sheet = useFormSheet<{ item: AcademicItem | null; start?: ItemStart | undefined }>()
   const { open, close, setIsDirty } = sheet
   const editing = sheet.opened?.value.item
   const actions = useMemo(
     () => ({
-      addItem: (subjectId?: string) => open({ item: null, subjectId }),
+      addItem: (start?: ItemStart) => open({ item: null, start }),
       editItem: (item: AcademicItem) => open({ item }),
     }),
     [open],
@@ -42,8 +42,8 @@ export function ItemSheetProvider({ children }: { children: ReactNode }) {
         discardTitle={editing ? 'Close without saving?' : 'Close without adding this?'}
         discardLabel={editing ? 'Discard changes' : 'Discard it'}
       >
-        {({ item, subjectId }) => (
-          <ItemForm item={item} subjectId={subjectId} onDirtyChange={setIsDirty} onDone={close} />
+        {({ item, start }) => (
+          <ItemForm item={item} start={start} onDirtyChange={setIsDirty} onDone={close} />
         )}
       </FormSheet>
     </ItemSheetContext>
@@ -52,12 +52,12 @@ export function ItemSheetProvider({ children }: { children: ReactNode }) {
 
 interface ItemFormProps {
   item: AcademicItem | null
-  subjectId: string | undefined
+  start: ItemStart | undefined
   onDirtyChange: (isDirty: boolean) => void
   onDone: () => void
 }
 
-function ItemForm({ item, subjectId, onDirtyChange, onDone }: ItemFormProps) {
+function ItemForm({ item, start, onDirtyChange, onDone }: ItemFormProps) {
   const { timeZone } = useUser()
   const subjects = useSubjects()
   const createItem = useCreateAcademicItem()
@@ -68,8 +68,8 @@ function ItemForm({ item, subjectId, onDirtyChange, onDone }: ItemFormProps) {
     {
       title: item?.title ?? '',
       type: item?.type ?? ('assignment' as AcademicType),
-      subjectId: item?.subjectId ?? subjectId ?? '',
-      date: item?.due?.date ?? '',
+      subjectId: item?.subjectId ?? start?.subjectId ?? '',
+      date: item?.due?.date ?? start?.date ?? '',
       time: item?.due?.time ?? '',
       status: item?.status ?? ('todo' as AcademicStatus),
       instructions: item?.instructions ?? '',

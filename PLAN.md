@@ -114,15 +114,21 @@ Where it applies: a marketing landing page (taste skill fits here), and the same
 - [x] Dashboard: coursework due today, late coursework, and upcoming entries that open where you are
 - [x] The same states, keyboard, theme, size and `ux-audit` checks; tests for the filters, links and status rules
 
+### Frontend 3 · Calendar ✅ (2026-12-13, branch `frontend/calendar`)
+- [x] Month, week and day with tasks, coursework and exams, each with its own mark; the marks' key can also hide a kind
+- [x] Wide windows show titles in the grid; phones, tablets and small windows show marks, with the chosen day's list below
+- [x] Adding from a day, opening an entry where you are, and ticking with undo in the day lists
+- [x] The view, the day and what is hidden are in the page address, so links, reloads and the back button work
+- [x] The same states, keyboard, theme, size and `ux-audit` checks; tests for the dates, address and summaries
+
 Notes: the motif is a week strip of seven planner tabs (sign-in, setup, dashboard). Orange marks the one main action, today, and done work. In the light theme that orange is `#f24e08`, a shade deeper than the measured `#ff5b14`, so buttons and chart bars keep 3:1 contrast on cream. Headings and text use three weights at most. The wordmark and favicon are plain-text placeholders until there is a real logo.
 
 ### Still to build
-- [ ] Calendar: month / week / day with tasks and deadlines
 - [ ] Settings: profile, password, preferences, categories, notifications
 - [ ] My Tasks: Kanban view and the archive (the API supports archiving already)
 - [ ] Command palette
 - [ ] Landing page, Terms of Service and Privacy Policy
-- [ ] Load each page's code only when it is opened (everything is in one 207 kB gzipped file now)
+- [ ] Load each page's code only when it is opened (everything is in one 213 kB gzipped file now)
 - [ ] The same states, keyboard, theme, size and `ux-audit` checks for each new screen
 
 ---

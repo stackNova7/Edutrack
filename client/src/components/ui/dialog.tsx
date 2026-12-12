@@ -12,6 +12,15 @@ const slide = `${motion} data-[state=closed]:slide-out-to-right data-[state=open
 
 const overlay = `fixed inset-0 z-50 bg-[#1a0e08]/55 ${fade}`
 
+/** The element with the focus or, for an item in a menu that is closing, the menu's button. */
+function focusedControl() {
+  const focused = document.activeElement
+  // The body has the focus when nothing does, as after a click on a button in Safari.
+  if (!focused || focused === document.body) return undefined
+  const menuButton = focused.closest('[role="menu"]')?.getAttribute('aria-labelledby')
+  return (menuButton && document.getElementById(menuButton)) || focused
+}
+
 /**
  * Puts the keyboard focus back where it was before a dialog opened. Radix only does this for
  * dialogs opened by its own trigger button, and ours open from code.
@@ -20,9 +29,7 @@ function useFocusReturn() {
   const opener = useRef<Element | undefined>(undefined)
   return {
     remember: () => {
-      // The body has the focus when nothing does, as after a click on a button in Safari.
-      const focused = document.activeElement
-      opener.current = focused === document.body ? undefined : (focused ?? undefined)
+      opener.current = focusedControl()
     },
     /** Uses `fallback` when the opener is gone, such as the row of a task just deleted. */
     restore: (event: Event, fallback?: HTMLElement | null) => {

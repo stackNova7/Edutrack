@@ -138,12 +138,19 @@ interface EntryBase {
   title: string
   due: Due
   isDone: boolean
+  isOverdue: boolean
 }
 
 export type CalendarEntry =
-  | (EntryBase & { kind: 'task'; priority: TaskPriority; category: CategoryRef | null })
+  | (EntryBase & {
+      kind: 'task'
+      status: TaskStatus
+      priority: TaskPriority
+      category: CategoryRef | null
+    })
   | (EntryBase & {
       kind: 'academic'
+      status: AcademicStatus
       type: AcademicType
       subject: SubjectRef | null
     })

@@ -112,7 +112,11 @@ export function AcademicsPage() {
         onClear={!onlySubject && (chips.length > 0 || text.trim()) ? clearAll : undefined}
         noMatch="No coursework matches that search and filter."
         empty={
-          <EmptyView view={view} subject={onlySubject} onAdd={() => addItem(onlySubject?.id)} />
+          <EmptyView
+            view={view}
+            subject={onlySubject}
+            onAdd={() => addItem({ subjectId: onlySubject?.id })}
+          />
         }
       >
         {(page) =>

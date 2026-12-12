@@ -23,18 +23,18 @@ import type { Task, TaskInput, TaskPriority, TaskStatus } from '@/lib/types'
 import { useForm } from '@/lib/use-form'
 import { useFormSheet } from '@/lib/use-form-sheet'
 import { PRIORITIES, PRIORITY_LABELS, STATUS_LABELS } from './labels'
-import { TaskSheetContext } from './task-sheet-context'
+import { TaskSheetContext, type TaskStart } from './task-sheet-context'
 
 const MAX_SUBTASKS = 50
 
 /** Gives every screen inside it the sheet for adding and editing tasks. */
 export function TaskSheetProvider({ children }: { children: ReactNode }) {
-  const sheet = useFormSheet<{ task: Task | null; categoryId?: string | undefined }>()
+  const sheet = useFormSheet<{ task: Task | null; start?: TaskStart | undefined }>()
   const { open, close, setIsDirty } = sheet
   const isEditing = Boolean(sheet.opened?.value.task)
   const actions = useMemo(
     () => ({
-      addTask: (categoryId?: string) => open({ task: null, categoryId }),
+      addTask: (start?: TaskStart) => open({ task: null, start }),
       editTask: (task: Task) => open({ task }),
     }),
     [open],
@@ -49,8 +49,8 @@ export function TaskSheetProvider({ children }: { children: ReactNode }) {
         discardTitle={isEditing ? 'Close without saving?' : 'Close without adding this task?'}
         discardLabel={isEditing ? 'Discard changes' : 'Discard task'}
       >
-        {({ task, categoryId }) => (
-          <TaskForm task={task} categoryId={categoryId} onDirtyChange={setIsDirty} onDone={close} />
+        {({ task, start }) => (
+          <TaskForm task={task} start={start} onDirtyChange={setIsDirty} onDone={close} />
         )}
       </FormSheet>
     </TaskSheetContext>
@@ -59,12 +59,12 @@ export function TaskSheetProvider({ children }: { children: ReactNode }) {
 
 interface TaskFormProps {
   task: Task | null
-  categoryId: string | undefined
+  start: TaskStart | undefined
   onDirtyChange: (isDirty: boolean) => void
   onDone: () => void
 }
 
-function TaskForm({ task, categoryId, onDirtyChange, onDone }: TaskFormProps) {
+function TaskForm({ task, start, onDirtyChange, onDone }: TaskFormProps) {
   const categories = useCategories()
   const createTask = useCreateTask()
   const updateTask = useUpdateTask()
@@ -81,10 +81,10 @@ function TaskForm({ task, categoryId, onDirtyChange, onDone }: TaskFormProps) {
   const form = useForm(
     {
       title: task?.title ?? '',
-      date: task?.due?.date ?? '',
+      date: task?.due?.date ?? start?.date ?? '',
       time: task?.due?.time ?? '',
       priority: task?.priority ?? ('medium' as TaskPriority),
-      categoryId: task?.categoryId ?? categoryId ?? '',
+      categoryId: task?.categoryId ?? start?.categoryId ?? '',
       status: task?.status ?? ('todo' as TaskStatus),
       description: task?.description ?? '',
     },

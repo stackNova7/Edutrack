@@ -1,11 +1,11 @@
-import { BookOpenIcon, CaretRightIcon, LinkSimpleIcon } from '@phosphor-icons/react'
+import { BookOpenIcon, LinkSimpleIcon } from '@phosphor-icons/react'
 import { cn } from 'cn'
-import { TickBox } from '@/components/tick-box'
+import { TickRow } from '@/components/tick-row'
 import { Button } from '@/components/ui/button'
 import { countdown, dayLabel, dueLabel, formatTime, todayIn } from '@/lib/dates'
 import type { AcademicItem } from '@/lib/types'
 import { useItemSheet } from './item-sheet-context'
-import { isFinished, TYPE_LABELS } from './labels'
+import { isFinished, tickLabel, TYPE_LABELS } from './labels'
 import { useItemStatus } from './use-item-status'
 
 interface ItemRowProps {
@@ -19,7 +19,7 @@ interface ItemRowProps {
   onTodayCard?: boolean
 }
 
-/** One piece of coursework in a list: tick it off on the left, open it by clicking the rest. */
+/** One piece of coursework in a list. */
 export function ItemRow({ item, today, timeZone, onTodayCard = false }: ItemRowProps) {
   const { editItem } = useItemSheet()
   const { toggle, complete, pendingStatus } = useItemStatus()
@@ -28,45 +28,14 @@ export function ItemRow({ item, today, timeZone, onTodayCard = false }: ItemRowP
   const canComplete = item.status === 'submitted' && !onTodayCard
 
   return (
-    <li className="relative flex items-start gap-1 py-2 pr-4 pl-2.5 transition-colors duration-150 hover:bg-secondary/60 sm:pr-5">
-      <TickBox
-        label={`Mark “${item.title}” as ${item.type === 'exam' ? 'done' : 'handed in'}`}
-        checked={isDone}
-        onChange={() => toggle(item)}
-      />
-      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 py-2.5">
-        <div className="min-w-48 flex-1">
-          <button
-            type="button"
-            onClick={() => editItem(item)}
-            className={cn(
-              // The button's hit area covers the whole row; the other controls sit above it.
-              'block w-full text-left font-medium break-words after:absolute after:inset-0',
-              isDone && 'text-muted-foreground line-through',
-            )}
-          >
-            {item.title}
-          </button>
-          <ul className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
-            <When item={item} isLate={isLate} {...{ today, timeZone, onTodayCard }} />
-            <li>{TYPE_LABELS[item.type]}</li>
-            {item.subject && (
-              <li className="flex min-w-0 items-center gap-1.5">
-                <BookOpenIcon aria-hidden className="size-4 shrink-0" />
-                <span className="truncate">{item.subject.name}</span>
-              </li>
-            )}
-            {item.status === 'in_progress' && !isDone && <li>In progress</li>}
-            {item.links.length > 0 && (
-              <li className="flex items-center gap-1.5">
-                <LinkSimpleIcon aria-hidden className="size-4" />
-                {item.links.length}
-                <span className="sr-only">{item.links.length === 1 ? ' link' : ' links'}</span>
-              </li>
-            )}
-          </ul>
-        </div>
-        {canComplete && (
+    <TickRow
+      title={item.title}
+      tickLabel={tickLabel(item)}
+      isDone={isDone}
+      onTick={() => toggle(item)}
+      onOpen={() => editItem(item)}
+      action={
+        canComplete && (
           <Button
             variant="outline"
             size="small"
@@ -77,16 +46,26 @@ export function ItemRow({ item, today, timeZone, onTodayCard = false }: ItemRowP
             Mark as completed
             <span className="sr-only">: {item.title}</span>
           </Button>
-        )}
-      </div>
-      <CaretRightIcon
-        aria-hidden
-        className={cn(
-          'size-4 shrink-0 text-muted-foreground',
-          canComplete ? 'sm:self-center max-sm:mt-3.5' : 'mt-3.5',
-        )}
-      />
-    </li>
+        )
+      }
+    >
+      <When item={item} isLate={isLate} {...{ today, timeZone, onTodayCard }} />
+      <li>{TYPE_LABELS[item.type]}</li>
+      {item.subject && (
+        <li className="flex min-w-0 items-center gap-1.5">
+          <BookOpenIcon aria-hidden className="size-4 shrink-0" />
+          <span className="truncate">{item.subject.name}</span>
+        </li>
+      )}
+      {item.status === 'in_progress' && !isDone && <li>In progress</li>}
+      {item.links.length > 0 && (
+        <li className="flex items-center gap-1.5">
+          <LinkSimpleIcon aria-hidden className="size-4" />
+          {item.links.length}
+          <span className="sr-only">{item.links.length === 1 ? ' link' : ' links'}</span>
+        </li>
+      )}
+    </TickRow>
   )
 }
 

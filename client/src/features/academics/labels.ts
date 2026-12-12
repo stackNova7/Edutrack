@@ -35,3 +35,6 @@ export const isFinished = (status: AcademicStatus) =>
 /** Where ticking an item takes it: work is handed in, an exam is simply over. */
 export const statusWhenTicked = ({ type }: Pick<AcademicItem, 'type'>): AcademicStatus =>
   type === 'exam' ? 'completed' : 'submitted'
+
+export const tickLabel = ({ type, title }: Pick<AcademicItem, 'type' | 'title'>) =>
+  `Mark “${title}” as ${type === 'exam' ? 'done' : 'handed in'}`

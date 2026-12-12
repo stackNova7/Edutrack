@@ -1,4 +1,5 @@
 import {
+  CalendarBlankIcon,
   CheckSquareOffsetIcon,
   GraduationCapIcon,
   type Icon,
@@ -12,44 +13,60 @@ import { Button } from '@/components/ui/button'
 import { Wordmark } from '@/components/wordmark'
 import { ItemSheetProvider } from '@/features/academics/item-sheet'
 import { useItemSheet } from '@/features/academics/item-sheet-context'
+import { readCalendar } from '@/features/calendar/calendar-view'
 import { CategoryDot } from '@/features/tasks/task-row'
 import { TaskSheetProvider } from '@/features/tasks/task-sheet'
 import { useTaskSheet } from '@/features/tasks/task-sheet-context'
+import { todayIn } from '@/lib/dates'
 import { useShortcutSetting } from '@/lib/device-settings'
 import { onlyChoice } from '@/lib/list-filters'
-import { useCategories, useSubjects } from '@/lib/queries'
+import { useCategories, useSubjects, useUser } from '@/lib/queries'
+import { useRoomyGrid } from '@/lib/use-media'
 import { AccountMenu } from './account-menu'
 import { useShortcut } from './use-shortcuts'
 
-// Only pages that exist. Calendar and Settings join as they are built.
+// Only pages that exist. Settings joins once it is built.
 const PAGES: { to: string; label: string; icon: Icon }[] = [
   { to: '/', label: 'Dashboard', icon: SquaresFourIcon },
   { to: '/tasks', label: 'My Tasks', icon: CheckSquareOffsetIcon },
+  { to: '/calendar', label: 'Calendar', icon: CalendarBlankIcon },
   { to: '/academics', label: 'Academics', icon: GraduationCapIcon },
 ]
 
 const isAcademic = (pathname: string) => pathname.startsWith('/academics')
 
+/** The day the calendar has open, if it shows one: new tasks start on it. */
+function useOpenDay() {
+  const { timeZone } = useUser()
+  const { pathname } = useLocation()
+  const [search] = useSearchParams()
+  const isRoomy = useRoomyGrid()
+  if (pathname !== '/calendar') return undefined
+  const { view, date } = readCalendar(search, todayIn(timeZone))
+  return view === 'day' || (view === 'month' && !isRoomy) ? date : undefined
+}
+
 /**
  * What the orange button and the N key add: coursework on the Academics pages, a task everywhere
- * else. When the list shows a single subject or category, the new one starts in it.
+ * else. It starts in the subject, category or day on screen, when there is only one.
  */
 function useNewButton() {
   const { addTask } = useTaskSheet()
   const { addItem } = useItemSheet()
   const { pathname } = useLocation()
   const [search] = useSearchParams()
+  const date = useOpenDay()
 
   return isAcademic(pathname)
     ? {
         label: 'New coursework',
         shortLabel: 'New work',
-        add: () => addItem(onlyChoice(search, 'subject')),
+        add: () => addItem({ subjectId: onlyChoice(search, 'subject') }),
       }
     : {
         label: 'New task',
         shortLabel: 'New task',
-        add: () => addTask(onlyChoice(search, 'category')),
+        add: () => addTask({ categoryId: onlyChoice(search, 'category'), date }),
       }
 }
 
@@ -263,11 +280,11 @@ function MobileHeader() {
 }
 
 const bottomItem =
-  'grid min-h-14 content-center justify-items-center gap-0.5 rounded-md text-xs [&_svg]:size-6'
+  'grid min-h-14 content-center justify-items-center gap-0.5 rounded-md text-xs tracking-tight [&_svg]:size-6'
 
 function BottomBar() {
   const { shortLabel, add } = useNewButton()
-  const [dashboard, tasks, academics] = PAGES.map(({ to, label, icon: PageIcon }) => (
+  const [dashboard, tasks, calendar, academics] = PAGES.map(({ to, label, icon: PageIcon }) => (
     <NavLink
       key={to}
       to={to}
@@ -288,9 +305,9 @@ function BottomBar() {
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-40 border-t bg-card px-3 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t bg-card px-1.5 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] md:hidden"
     >
-      <div className="mx-auto grid max-w-md grid-cols-4 gap-1.5">
+      <div className="mx-auto grid max-w-md grid-cols-5 gap-0.5">
         {dashboard}
         {tasks}
         <button
@@ -304,6 +321,7 @@ function BottomBar() {
           <PlusIcon aria-hidden weight="bold" />
           {shortLabel}
         </button>
+        {calendar}
         {academics}
       </div>
     </nav>

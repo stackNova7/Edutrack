@@ -1,9 +1,14 @@
 import { createContext, useContext } from 'react'
 import type { Task } from '@/lib/types'
 
+/** What a new task starts with: the category or the day being looked at. */
+export interface TaskStart {
+  categoryId?: string | undefined
+  date?: string | undefined
+}
+
 interface TaskSheetActions {
-  /** Opens an empty sheet, with the category filled in when the list is showing only one. */
-  addTask: (categoryId?: string) => void
+  addTask: (start?: TaskStart) => void
   editTask: (task: Task) => void
 }
 

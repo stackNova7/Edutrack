@@ -49,11 +49,46 @@ export function weekOf(date: string, startsOn: 'mon' | 'sun') {
   return Array.from({ length: 7 }, (_, day) => addDays(date, day - offset))
 }
 
+/** The first of the month that is `months` away from the one `date` is in. */
+export function monthStart(date: string, months = 0) {
+  const moment = atNoon(`${date.slice(0, 7)}-01`)
+  moment.setUTCMonth(moment.getUTCMonth() + months)
+  return toDate(moment)
+}
+
+/** The whole weeks a month touches, so the first and last can hold days of its neighbours. */
+export function weeksOfMonth(date: string, startsOn: 'mon' | 'sun') {
+  const nextMonth = monthStart(date, 1)
+  const weeks = [weekOf(monthStart(date), startsOn)]
+  for (;;) {
+    const next = addDays(weeks.at(-1)?.[0] ?? date, 7)
+    if (next >= nextMonth) return weeks
+    weeks.push(weekOf(next, startsOn))
+  }
+}
+
+/** Whether some text is a real date such as "2026-12-31". */
+export const isDate = (text: string) =>
+  /^\d{4}-\d{2}-\d{2}$/.test(text) &&
+  !Number.isNaN(atNoon(text).getTime()) &&
+  toDate(atNoon(text)) === text
+
 export const formatDate = (date: string, options: Intl.DateTimeFormatOptions) =>
   new Intl.DateTimeFormat(locale(), { ...options, timeZone: 'UTC' }).format(atNoon(date))
 
 export const longDate = (date: string) =>
   formatDate(date, { weekday: 'long', day: 'numeric', month: 'long' })
+
+/** "7 to 13 Dec 2026", leaving out whatever both ends share. */
+export const rangeLabel = (from: string, to: string) =>
+  new Intl.DateTimeFormat(locale(), {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  })
+    .formatRange(atNoon(from), atNoon(to))
+    .replace(/\s*\p{Dash}\s*/u, ' to ')
 
 export const dayNumber = (date: string) => Number(date.slice(8))
 
