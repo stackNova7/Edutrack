@@ -2,16 +2,16 @@
 
 A workspace for students to plan their day, manage tasks and coursework, keep track of deadlines, build habits and see how they are progressing.
 
-Status: **Phase 3, academics and calendar: the backend for the first release is complete.** Through the API, people can manage their account, tasks, subjects and coursework, read everything on a calendar, and get a dashboard summary. The client screens come next (see [PLAN.md](PLAN.md)).
+Status: **the first screens are in place.** People can create an account, set up their planner, see their day on the dashboard and manage their tasks, on a phone or a computer, in a light or dark theme. The API for the first release is complete; the screens for coursework, the calendar and settings come next (see [PLAN.md](PLAN.md)).
 
 ## Stack
 
-| Part     | Tools                                                  |
-| -------- | ------------------------------------------------------ |
-| Client   | React 19, TypeScript, Vite                             |
-| API      | Node.js, Express 5, TypeScript, Zod, Pino              |
-| Database | PostgreSQL 17 (Docker for local development), Prisma 7 |
-| Quality  | ESLint (type-aware), Prettier, Vitest + Supertest      |
+| Part     | Tools                                                                                |
+| -------- | ------------------------------------------------------------------------------------ |
+| Client   | React 19, TypeScript, Vite, Tailwind CSS 4, Radix UI, React Router 8, TanStack Query |
+| API      | Node.js, Express 5, TypeScript, Zod, Pino                                            |
+| Database | PostgreSQL 17 (Docker for local development), Prisma 7                               |
+| Quality  | ESLint (type-aware), Prettier, Vitest + Supertest                                    |
 
 ## Requirements
 
@@ -39,24 +39,31 @@ The `JWT_SECRET` in `.env.example` is fine on your own computer. The server refu
 
 Run from the repository root.
 
-| Command              | What it does                                                     |
-| -------------------- | ---------------------------------------------------------------- |
-| `npm run dev`        | Starts the API and the client together, reloading on changes     |
-| `npm run db:up`      | Starts Postgres in Docker and waits until it is ready            |
-| `npm run db:down`    | Stops Postgres (data is kept in the `db-data` volume)            |
-| `npm run db:migrate` | Applies new migrations to the local database                     |
-| `npm test`           | Runs the API tests against the separate `edutrack_test` database |
-| `npm run lint`       | Lints the client and the API                                     |
-| `npm run typecheck`  | Type-checks the client and the API                               |
-| `npm run build`      | Builds both for production                                       |
-| `npm run format`     | Formats the code with Prettier                                   |
+| Command              | What it does                                                                       |
+| -------------------- | ---------------------------------------------------------------------------------- |
+| `npm run dev`        | Starts the API and the client together, reloading on changes                       |
+| `npm run db:up`      | Starts Postgres in Docker and waits until it is ready                              |
+| `npm run db:down`    | Stops Postgres (data is kept in the `db-data` volume)                              |
+| `npm run db:migrate` | Applies new migrations to the local database                                       |
+| `npm test`           | Runs the API tests (on the separate `edutrack_test` database) and the client tests |
+| `npm run lint`       | Lints the client and the API                                                       |
+| `npm run typecheck`  | Type-checks the client and the API                                                 |
+| `npm run build`      | Builds both for production                                                         |
+| `npm run format`     | Formats the code with Prettier                                                     |
 
 Database commands (run with `-w server`): `db:generate` rebuilds the Prisma client, `db:migrate` creates a migration after a schema change and applies it, `db:studio` opens Prisma Studio. The tests apply migrations to the test database themselves.
 
 ## Layout
 
 ```
-client/              React app (Vite)
+client/
+  src/
+    app/             the frame around every page: navigation, session check, shortcuts
+    components/      shared parts; ui/ holds the buttons, fields, dialogs and menus
+    features/        one folder per area: auth, setup, dashboard, tasks
+    lib/             API client, queries, dates, forms
+    index.css        colours, type and shape for both themes
+  tests/             client tests
 server/
   prisma/            schema.prisma and migrations
   src/
@@ -140,6 +147,7 @@ How coursework, the calendar and the dashboard work, for the client:
 
 ## Conventions
 
+- In the client, orange (`primary`) marks the one main action on a screen, today, and finished work. Use the colour names from `index.css`, never a hex value, so both themes keep working.
 - Every API error has the same shape: `{ "error": { "code", "message", "details?" } }`. For form errors, `details` lists the messages for each field.
 - Secrets live in `server/.env`, which Git ignores. Only `.env.example` is committed.
 - The local database listens on `127.0.0.1:5432` only, with development-only credentials.

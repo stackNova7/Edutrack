@@ -1,109 +1,184 @@
+@import '@fontsource-variable/google-sans-flex/rond.css';
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+/*
+ * EduTrack's look: warm cream paper, espresso ink, one orange (PLAN.md, Part B).
+ * Text pairs meet 4.5:1 and control edges 3:1 in both themes, on the page, cards and sunk
+ * panels alike. A brighter light-theme orange would fall short of that, so check before changing.
+ */
 :root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow: rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+  color-scheme: light;
+  --page: #f8f4ee;
+  --card: #ffffff;
+  --sunk: #f3eee7;
+  --ink: #1a0e08;
+  --muted-ink: #6b584b;
+  --accent-fill: #f24e08;
+  --accent-hover: #e2480a;
+  --accent-soft: #ffe9dc;
+  --accent-ink: #a8330a;
+  --on-accent: #1a0e08;
+  --hairline: #1a0e0817;
+  --field-edge: #94806f;
+  --danger: #b3201a;
+  --focus: #c2410c;
+  --lift: 0 1px 2px #1a0e080a, 0 18px 40px -24px #1a0e0838;
+}
 
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
+.dark {
+  color-scheme: dark;
+  --page: #150b06;
+  --card: #22150d;
+  --sunk: #2c1c12;
+  --ink: #f8efe6;
+  --muted-ink: #bfa999;
+  --accent-fill: #ff7a2e;
+  --accent-hover: #ff935a;
+  --accent-soft: #43220f;
+  --accent-ink: #ffa970;
+  --on-accent: #1a0e08;
+  --hairline: #f8efe61c;
+  --field-edge: #8f7664;
+  --danger: #ff9a8c;
+  --focus: #ffa970;
+  --lift: 0 1px 2px #00000040, 0 18px 40px -24px #000000a6;
+}
 
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
-  color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+@custom-variant dark (&:is(.dark *));
 
-  @media (max-width: 1024px) {
-    font-size: 16px;
+@theme inline {
+  --font-sans: 'Google Sans Flex Variable', ui-rounded, 'Segoe UI', system-ui, sans-serif;
+
+  /* The names shadcn components use, mapped to the tokens above. */
+  --color-background: var(--page);
+  --color-foreground: var(--ink);
+  --color-card: var(--card);
+  --color-card-foreground: var(--ink);
+  --color-popover: var(--card);
+  --color-popover-foreground: var(--ink);
+  --color-primary: var(--accent-fill);
+  --color-primary-hover: var(--accent-hover);
+  --color-primary-soft: var(--accent-soft);
+  --color-primary-ink: var(--accent-ink);
+  --color-primary-foreground: var(--on-accent);
+  --color-secondary: var(--sunk);
+  --color-secondary-foreground: var(--ink);
+  --color-muted: var(--sunk);
+  --color-muted-foreground: var(--muted-ink);
+  --color-accent: var(--sunk);
+  --color-accent-foreground: var(--ink);
+  --color-destructive: var(--danger);
+  --color-border: var(--hairline);
+  --color-input: var(--field-edge);
+  --color-ring: var(--focus);
+
+  /* Cards are big and soft, controls are tighter, so shape tells them apart. */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 26px;
+
+  /* These two sizes are only used for headings, which need tighter lines than text. */
+  --text-xl--line-height: 1.25;
+  --text-2xl--line-height: 1.25;
+
+  --shadow-lift: var(--lift);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* For loading messages: held back for a moment, so they don't flash when the answer is quick. */
+@utility appears-late {
+  @apply animate-in fade-in-0 fill-mode-backwards delay-150;
+}
+
+@layer base {
+  * {
+    border-color: var(--hairline);
+  }
+
+  html {
+    /* ROND rounds the letter ends; it is what gives the type its friendly shape. */
+    font-variation-settings: 'ROND' 100;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    background: var(--page);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    min-height: 100dvh;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+
+  a[href],
+  button,
+  summary,
+  select,
+  label[for],
+  label:has(input[type='checkbox'], input[type='radio']),
+  input[type='checkbox'],
+  input[type='radio'],
+  input[type='color'],
+  [role='button'],
+  [role='menuitem'],
+  [role='menuitemcheckbox'],
+  [role='menuitemradio'] {
+    cursor: pointer;
+  }
+
+  :disabled,
+  [aria-disabled='true'],
+  [data-disabled] {
+    cursor: not-allowed;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow: rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
+@layer components {
+  /* Outside the app only: espresso warming to orange, dark wherever text sits. */
+  .front-door {
+    background: radial-gradient(
+      130% 95% at 100% 112%,
+      #ff7a2e 0%,
+      #d9480f 20%,
+      #7a2306 46%,
+      #2a130a 72%,
+      #1a0e08 100%
+    );
   }
 
-  #social .button-icon {
-    filter: invert(1) brightness(2);
+  .text-link {
+    color: var(--accent-ink);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
   }
-}
 
-#root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  border-inline: 1px solid var(--border);
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-}
-
-h1,
-h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  color: var(--text-h);
-}
-
-h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
+  .text-link:hover {
+    text-decoration-thickness: 2px;
   }
-}
-h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
-  }
-}
-p {
-  margin: 0;
-}
-
-code,
-.counter {
-  font-family: var(--mono);
-  display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
-}
-
-code {
-  font-size: 15px;
-  line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
 }
