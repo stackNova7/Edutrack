@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import {
+  daysBetween,
   dueInstant,
   isSupportedDate,
+  localDate,
   localDue,
   moveDateOnlyDue,
   startOfDay,
+  startOfWeek,
 } from '../src/lib/time-zones.js'
 
 const iso = (date: Date) => date.toISOString()
@@ -76,5 +79,32 @@ describe('isSupportedDate', () => {
     ['tomorrow', false],
   ])('%s → %s', (date, expected) => {
     expect(isSupportedDate(date)).toBe(expected)
+  })
+})
+
+describe('startOfWeek', () => {
+  const week = (from: string, startsOn: 'mon' | 'sun', zone = 'Asia/Kolkata') =>
+    localDate(startOfWeek(zone, new Date(from), startsOn), zone)
+
+  it('finds the Monday or Sunday that begins the week', () => {
+    expect(week('2026-12-16T06:00:00Z', 'mon')).toBe('2026-12-14')
+    expect(week('2026-12-16T06:00:00Z', 'sun')).toBe('2026-12-13')
+  })
+
+  it('keeps a Sunday in the right week for both settings', () => {
+    expect(week('2026-12-20T06:00:00Z', 'mon')).toBe('2026-12-14')
+    expect(week('2026-12-20T06:00:00Z', 'sun')).toBe('2026-12-20')
+  })
+
+  it('goes by the local day: late Sunday in UTC is already Monday in India', () => {
+    expect(week('2026-12-20T20:00:00Z', 'mon')).toBe('2026-12-21')
+    expect(week('2026-12-20T20:00:00Z', 'mon', 'UTC')).toBe('2026-12-14')
+  })
+})
+
+describe('daysBetween', () => {
+  it('counts calendar days across months and leap years', () => {
+    expect(daysBetween('2026-12-16', '2026-12-16')).toBe(0)
+    expect(daysBetween('2028-02-28', '2028-03-01')).toBe(2)
   })
 })

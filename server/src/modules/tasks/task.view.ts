@@ -1,5 +1,5 @@
 import type { Prisma } from '../../generated/prisma/client.js'
-import { localDue } from '../../lib/time-zones.js'
+import { dueView } from '../../utils/due.js'
 
 export const subtaskSelect = {
   id: true,
@@ -32,10 +32,10 @@ export const taskSelect = {
 
 type TaskRow = Prisma.TaskGetPayload<{ select: typeof taskSelect }>
 
-/**
- * A task as the API sends it. `due` is given both as the person reads it (date and
- * optional time in their zone) and as an exact moment, so clients never do zone maths.
- */
+export const isTaskOverdue = (task: Pick<TaskRow, 'dueAt' | 'status'>, now: Date) =>
+  task.dueAt !== null && task.dueAt < now && task.status !== 'completed'
+
+/** A task as the API sends it. */
 export function toTaskView(task: TaskRow, zone: string, now: Date) {
   return {
     id: task.id,
@@ -45,8 +45,8 @@ export function toTaskView(task: TaskRow, zone: string, now: Date) {
     priority: task.priority,
     categoryId: task.categoryId,
     category: task.category,
-    due: task.dueAt ? { ...localDue(task.dueAt, task.dueHasTime, zone), at: task.dueAt } : null,
-    isOverdue: task.dueAt !== null && task.dueAt < now && task.status !== 'completed',
+    due: dueView(task, zone),
+    isOverdue: isTaskOverdue(task, now),
     completedAt: task.completedAt,
     archived: task.archivedAt !== null,
     archivedAt: task.archivedAt,

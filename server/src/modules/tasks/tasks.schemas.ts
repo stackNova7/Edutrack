@@ -1,26 +1,18 @@
 import { z } from 'zod'
 import { TaskPriority, TaskStatus } from '../../generated/prisma/client.js'
-import { isSupportedDate } from '../../lib/time-zones.js'
+import { DueSchema } from '../../utils/due.js'
+import {
+  dueRangeError,
+  dueRangeInOrder,
+  idListParam,
+  listParam,
+  listQueryFields,
+} from '../../utils/list-query.js'
 
 export const MAX_SUBTASKS = 50
 
 const StatusSchema = z.enum(TaskStatus, { error: 'Use one of: todo, in_progress, completed.' })
 const PrioritySchema = z.enum(TaskPriority, { error: 'Use one of: low, medium, high, urgent.' })
-
-const DateSchema = z
-  .string({ error: 'Pick a date.' })
-  .refine(isSupportedDate, 'Use a real date written like 2026-12-31, between 2000 and 2100.')
-
-const TimeSchema = z
-  .string({ error: 'Use a 24-hour time like 18:30.' })
-  .regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Use a 24-hour time like 18:30.')
-
-/** A due date in the person's own time zone; no time means "any time that day". */
-export const DueSchema = z.object({
-  date: DateSchema,
-  time: TimeSchema.nullish(),
-})
-export type DueInput = z.infer<typeof DueSchema>
 
 const TitleSchema = z
   .string({ error: 'Give the task a title.' })
@@ -72,42 +64,12 @@ export const UpdateTaskSchema = z
     'Nothing to update: send at least one field.',
   )
 
-/** Accepts `?status=todo,in_progress` as well as `?status=todo&status=in_progress`. */
-const splitList = (value: unknown): unknown[] => {
-  const parts: unknown[] = Array.isArray(value) ? (value as unknown[]) : [value]
-  return parts
-    .flatMap((part): unknown[] => (typeof part === 'string' ? part.split(',') : [part]))
-    .map((part) => (typeof part === 'string' ? part.trim() : part))
-    .filter((part) => part !== '')
-}
-
-const listParam = <T extends z.ZodType>(item: T) =>
-  z.preprocess(splitList, z.array(item).max(20)).optional()
-
 export const TaskListQuerySchema = z
   .object({
+    ...listQueryFields,
     status: listParam(StatusSchema),
     priority: listParam(PrioritySchema),
-    /** Category ids, and `none` for tasks without a category. */
-    categoryId: listParam(
-      z.union([z.uuid(), z.literal('none')], {
-        error: 'Use category ids, or none for tasks without a category.',
-      }),
-    ),
-    /** Matches the title or description, ignoring case. */
-    q: z.string().trim().max(100, 'Keep searches to 100 characters or fewer.').optional(),
-    /**
-     * today: due today. upcoming: due in the `days` after today.
-     * overdue: past due and not completed. All in the person's time zone.
-     */
-    view: z
-      .enum(['today', 'upcoming', 'overdue'], { error: 'Use one of: today, upcoming, overdue.' })
-      .optional(),
-    days: z.coerce.number().int().min(1).max(90).default(7),
-    /** Due on or after this date. */
-    dueFrom: DateSchema.optional(),
-    /** Due on or before this date. */
-    dueTo: DateSchema.optional(),
+    categoryId: idListParam('category'),
     archived: z
       .enum(['true', 'false'], { error: 'Use true or false.' })
       .default('false')
@@ -117,14 +79,8 @@ export const TaskListQuerySchema = z
         error: 'Use one of: due, priority, created, updated.',
       })
       .default('due'),
-    order: z.enum(['asc', 'desc'], { error: 'Use asc or desc.' }).optional(),
-    limit: z.coerce.number().int().min(1).max(100).default(50),
-    offset: z.coerce.number().int().min(0).max(10_000).default(0),
   })
-  .refine((query) => !query.dueFrom || !query.dueTo || query.dueFrom <= query.dueTo, {
-    path: ['dueTo'],
-    message: 'dueTo must be on or after dueFrom.',
-  })
+  .refine(dueRangeInOrder, dueRangeError)
 export type TaskListQuery = z.infer<typeof TaskListQuerySchema>
 
 export const CreateSubtaskSchema = z.object({ title: SubtaskTitleSchema })

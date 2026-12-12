@@ -2,10 +2,10 @@ import { Router } from 'express'
 import type { Prisma } from '../../generated/prisma/client.js'
 import { prisma } from '../../lib/prisma.js'
 import { rethrowAs } from '../../lib/prisma-errors.js'
-import { AppError } from '../../utils/app-error.js'
+import { invalidFields } from '../../utils/app-error.js'
+import { dueFields } from '../../utils/due.js'
 import { idParam, notFound } from '../../utils/params.js'
 import { currentAuth, requireAuth } from '../auth/require-auth.js'
-import { dueFields } from './due-dates.js'
 import { createSubtasksRouter } from './subtasks.routes.js'
 import { taskOrderBy, taskWhere } from './task-filters.js'
 import { taskSelect, toTaskView } from './task.view.js'
@@ -18,16 +18,7 @@ async function assertOwnCategory(userId: string, categoryId: string | null | und
     where: { id: categoryId, userId },
     select: { id: true },
   })
-  if (!category) {
-    throw new AppError(
-      400,
-      'VALIDATION_ERROR',
-      'Some fields need fixing before this can be saved.',
-      {
-        categoryId: ['Choose one of your categories.'],
-      },
-    )
-  }
+  if (!category) throw invalidFields({ categoryId: ['Choose one of your categories.'] })
 }
 
 export function createTasksRouter(): Router {

@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { CreateSubjectSchema } from '../academics/subjects.schemas.js'
 import {
   CurrentPasswordSchema,
   EmailSchema,
@@ -40,16 +41,6 @@ const hasUniqueNames = (items: { name: string }[]) =>
 // Same rules as creating a category later in Settings.
 const CategoryInputSchema = z.object({ name: CategoryNameSchema, color: CategoryColorSchema })
 
-const SubjectInputSchema = z.object({
-  name: z
-    .string({ error: 'Name each subject.' })
-    .trim()
-    .min(1, 'Name each subject.')
-    .max(80, 'Keep subject names to 80 characters or fewer.'),
-  semester: z.string().trim().max(40, 'Keep the semester to 40 characters or fewer.').optional(),
-  courseLabel: z.string().trim().max(80, 'Keep the course to 80 characters or fewer.').optional(),
-})
-
 export const OnboardingSchema = z.object({
   timeZone: TimeZoneSchema,
   preferences: PreferencesPatchSchema.optional(),
@@ -61,7 +52,7 @@ export const OnboardingSchema = z.object({
     .refine(hasUniqueNames, 'Each category needs a different name.')
     .optional(),
   subjects: z
-    .array(SubjectInputSchema)
+    .array(CreateSubjectSchema)
     .max(30, 'You can add up to 30 subjects here; add more later.')
     .refine(hasUniqueNames, 'Each subject needs a different name.')
     .default([]),

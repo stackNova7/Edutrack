@@ -1,6 +1,6 @@
 import type { ErrorRequestHandler, RequestHandler } from 'express'
 import { ZodError, z } from 'zod'
-import { AppError } from '../utils/app-error.js'
+import { AppError, INVALID_FIELDS_MESSAGE } from '../utils/app-error.js'
 
 // Every error leaves the API in one shape: { error: { code, message, details? } }.
 
@@ -28,7 +28,7 @@ export const errorHandler: ErrorRequestHandler = (err: unknown, req, res, _next)
     res.status(400).json({
       error: {
         code: 'VALIDATION_ERROR',
-        message: formErrors[0] ?? 'Some fields need fixing before this can be saved.',
+        message: formErrors[0] ?? INVALID_FIELDS_MESSAGE,
         details: fieldErrors,
       },
     })

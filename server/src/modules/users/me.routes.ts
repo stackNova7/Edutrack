@@ -3,13 +3,14 @@ import type { Prisma } from '../../generated/prisma/client.js'
 import { prisma } from '../../lib/prisma.js'
 import { rethrowAs } from '../../lib/prisma-errors.js'
 import { AppError } from '../../utils/app-error.js'
+import { bySubjectName } from '../academics/subjects.routes.js'
 import { emailTaken, unauthenticated, wrongCurrentPassword } from '../auth/errors.js'
 import { hashPassword, verifyPassword } from '../auth/password.js'
 import type { RateLimiters } from '../auth/rate-limits.js'
 import { currentAuth, requireAuth } from '../auth/require-auth.js'
 import { revokeSessions } from '../auth/sessions.js'
-import { moveDateOnlyDueDates } from '../tasks/due-dates.js'
 import { ChangePasswordSchema, OnboardingSchema, UpdateMeSchema } from './me.schemas.js'
+import { moveDateOnlyDueDates } from './move-due-dates.js'
 import { mergePreferences, readPreferences } from './preferences.js'
 import { publicUserSelect, toPublicUser } from './user.view.js'
 
@@ -159,13 +160,16 @@ export function createMeRouter(limits: RateLimiters): Router {
         }),
         subjects: await tx.subject.findMany({
           where: { userId },
-          orderBy: { name: 'asc' },
           select: subjectSelect,
         }),
       }
     })
 
-    res.json({ ...result, user: toPublicUser(result.user) })
+    res.json({
+      ...result,
+      user: toPublicUser(result.user),
+      subjects: result.subjects.sort(bySubjectName),
+    })
   })
 
   return router

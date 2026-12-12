@@ -56,3 +56,19 @@ export function startOfDay(zone: string, from: Date | string, addDays = 0): Date
 export function moveDateOnlyDue(dueAt: Date, from: string, to: string): Date {
   return dueInstant({ date: localDue(dueAt, false, from).date, time: null }, to)
 }
+
+/** The calendar date (YYYY-MM-DD) a moment falls on in `zone`. */
+export function localDate(moment: Date, zone: string): string {
+  return DateTime.fromJSDate(moment, { zone }).toFormat('yyyy-MM-dd')
+}
+
+/** Midnight in `zone` at the start of the week containing `from`. */
+export function startOfWeek(zone: string, from: Date, weekStartsOn: 'mon' | 'sun'): Date {
+  const { weekday } = DateTime.fromJSDate(from, { zone }) // 1 is Monday, 7 is Sunday
+  return startOfDay(zone, from, -(weekStartsOn === 'mon' ? weekday - 1 : weekday % 7))
+}
+
+/** How many days `to` is after `from`; both are YYYY-MM-DD dates. */
+export function daysBetween(from: string, to: string): number {
+  return dayIn(to, 'utc').diff(dayIn(from, 'utc'), 'days').days
+}

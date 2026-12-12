@@ -1,4 +1,4 @@
-import { AppError } from '../../utils/app-error.js'
+import { AppError, invalidFields } from '../../utils/app-error.js'
 
 // Codes the client branches on. On UNAUTHENTICATED it calls /api/auth/refresh once and
 // retries; if the refresh also fails, it shows the sign-in page.
@@ -16,6 +16,4 @@ export const emailTaken = () =>
 
 /** A wrong current password, reported on the field so a form can show it in place. */
 export const wrongCurrentPassword = (message = 'That password is not correct.') =>
-  new AppError(400, 'VALIDATION_ERROR', 'Some fields need fixing before this can be saved.', {
-    currentPassword: [message],
-  })
+  invalidFields({ currentPassword: [message] })
