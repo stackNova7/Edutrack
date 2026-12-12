@@ -1,13 +1,14 @@
 import { Router } from 'express'
 import type { Prisma } from '../../generated/prisma/client.js'
 import { prisma } from '../../lib/prisma.js'
-import { isUniqueViolation } from '../../lib/prisma-errors.js'
+import { rethrowAs } from '../../lib/prisma-errors.js'
 import { AppError } from '../../utils/app-error.js'
 import { emailTaken, unauthenticated, wrongCurrentPassword } from '../auth/errors.js'
 import { hashPassword, verifyPassword } from '../auth/password.js'
 import type { RateLimiters } from '../auth/rate-limits.js'
 import { currentAuth, requireAuth } from '../auth/require-auth.js'
 import { revokeSessions } from '../auth/sessions.js'
+import { moveDateOnlyDueDates } from '../tasks/due-dates.js'
 import { ChangePasswordSchema, OnboardingSchema, UpdateMeSchema } from './me.schemas.js'
 import { mergePreferences, readPreferences } from './preferences.js'
 import { publicUserSelect, toPublicUser } from './user.view.js'
@@ -43,7 +44,7 @@ export function createMeRouter(limits: RateLimiters): Router {
 
     const user = await prisma.user.findUnique({
       where: { id: userId },
-      select: { email: true, passwordHash: true, preferences: true },
+      select: { email: true, passwordHash: true, preferences: true, timeZone: true },
     })
     if (!user) throw unauthenticated()
 
@@ -68,11 +69,15 @@ export function createMeRouter(limits: RateLimiters): Router {
       data.email = input.email
     }
 
-    const updated = await prisma.user
-      .update({ where: { id: userId }, data, select: publicUserSelect })
-      .catch((error: unknown) => {
-        throw isUniqueViolation(error) ? emailTaken() : error
+    const updated = await prisma
+      .$transaction(async (tx) => {
+        const row = await tx.user.update({ where: { id: userId }, data, select: publicUserSelect })
+        if (input.timeZone !== undefined) {
+          await moveDateOnlyDueDates(tx, userId, user.timeZone, input.timeZone)
+        }
+        return row
       })
+      .catch(rethrowAs({ unique: emailTaken }))
     res.json({ user: toPublicUser(updated) })
   })
 
@@ -106,7 +111,7 @@ export function createMeRouter(limits: RateLimiters): Router {
     const result = await prisma.$transaction(async (tx) => {
       const current = await tx.user.findUnique({
         where: { id: userId },
-        select: { preferences: true },
+        select: { preferences: true, timeZone: true },
       })
       if (!current) throw unauthenticated()
 
@@ -129,6 +134,7 @@ export function createMeRouter(limits: RateLimiters): Router {
           'Setup is already finished. Change these in Settings instead.',
         )
       }
+      await moveDateOnlyDueDates(tx, userId, current.timeZone, input.timeZone)
 
       await tx.category.createMany({
         data: categories.map((category, position) => ({ userId, ...category, position })),

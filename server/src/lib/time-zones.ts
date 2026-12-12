@@ -1,0 +1,58 @@
+import { DateTime } from 'luxon'
+
+// All calendar maths happens here, in the person's own IANA time zone, so "today",
+// "overdue" and due dates mean the same thing everywhere in the API.
+
+/** A calendar date and, if set, a wall-clock time, as the person reads them. */
+export interface LocalDue {
+  /** YYYY-MM-DD */
+  date: string
+  /** HH:mm on a 24-hour clock, or null for "any time that day". */
+  time: string | null
+}
+
+function dayIn(date: string, zone: string): DateTime {
+  const day = DateTime.fromISO(date, { zone })
+  if (!day.isValid) throw new RangeError(`${date} is not a valid date in ${zone}`)
+  return day
+}
+
+/** True for a real calendar date written YYYY-MM-DD, from 2000 to 2100. */
+export function isSupportedDate(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
+  const day = DateTime.fromISO(value, { zone: 'utc' })
+  return day.isValid && day.year >= 2000 && day.year <= 2100
+}
+
+/**
+ * The moment a due date means in `zone`: that time on that day, or the day's last
+ * millisecond when there is no time, so a date-only task is due all day and becomes
+ * overdue at midnight. A time skipped by a daylight-saving change moves forward.
+ */
+export function dueInstant(due: LocalDue, zone: string): Date {
+  const day = dayIn(due.date, zone)
+  if (due.time === null) return day.endOf('day').toJSDate()
+  const [hour = 0, minute = 0] = due.time.split(':').map(Number)
+  return day.set({ hour, minute }).toJSDate()
+}
+
+/** How a stored due moment reads in `zone`. */
+export function localDue(dueAt: Date, hasTime: boolean, zone: string): LocalDue {
+  const local = DateTime.fromJSDate(dueAt, { zone })
+  return { date: local.toFormat('yyyy-MM-dd'), time: hasTime ? local.toFormat('HH:mm') : null }
+}
+
+/**
+ * Midnight in `zone` at the start of a day: the day containing `from` (an instant, or a
+ * YYYY-MM-DD date), moved by `addDays`. Days are calendar days, so 23- and 25-hour
+ * daylight-saving days come out right.
+ */
+export function startOfDay(zone: string, from: Date | string, addDays = 0): Date {
+  const base = typeof from === 'string' ? dayIn(from, zone) : DateTime.fromJSDate(from, { zone })
+  return base.startOf('day').plus({ days: addDays }).toJSDate()
+}
+
+/** A date-only due moment after a time zone change: the same calendar date in the new zone. */
+export function moveDateOnlyDue(dueAt: Date, from: string, to: string): Date {
+  return dueInstant({ date: localDue(dueAt, false, from).date, time: null }, to)
+}

@@ -10,7 +10,9 @@ import { errorHandler, notFound } from './middleware/error-handler.js'
 import { originCheck } from './middleware/origin-check.js'
 import { createAuthRouter } from './modules/auth/auth.routes.js'
 import { createRateLimiters } from './modules/auth/rate-limits.js'
+import { createCategoriesRouter } from './modules/categories/categories.routes.js'
 import { healthRouter } from './modules/health/health.routes.js'
+import { createTasksRouter } from './modules/tasks/tasks.routes.js'
 import { createMeRouter } from './modules/users/me.routes.js'
 
 // Mounted routers shorten req.url ("/api/health" becomes "/"); log the full path.
@@ -54,6 +56,8 @@ export function createApp({ rateLimits = true }: AppOptions = {}): Express {
   app.use('/api/health', healthRouter)
   app.use('/api/auth', createAuthRouter(limits))
   app.use('/api/me', createMeRouter(limits))
+  app.use('/api/categories', createCategoriesRouter())
+  app.use('/api/tasks', createTasksRouter())
 
   app.use(notFound)
   app.use(errorHandler)

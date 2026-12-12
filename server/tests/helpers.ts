@@ -67,3 +67,60 @@ export function cookieValue(res: HttpResponse, name: string): string | undefined
 
 export const errorOf = (res: HttpResponse) => (res.body as ApiError).error
 export const userOf = (res: HttpResponse) => (res.body as { user: UserJson }).user
+
+export interface CategoryJson {
+  id: string
+  name: string
+  color: string
+  position: number
+  openTaskCount: number
+}
+
+export interface SubtaskJson {
+  id: string
+  title: string
+  isCompleted: boolean
+  position: number
+}
+
+export interface TaskJson {
+  id: string
+  title: string
+  description: string | null
+  status: 'todo' | 'in_progress' | 'completed'
+  priority: 'low' | 'medium' | 'high' | 'urgent'
+  categoryId: string | null
+  category: { id: string; name: string; color: string } | null
+  due: { date: string; time: string | null; at: string } | null
+  isOverdue: boolean
+  completedAt: string | null
+  archived: boolean
+  subtasks: SubtaskJson[]
+}
+
+export interface TaskListJson {
+  tasks: TaskJson[]
+  total: number
+  limit: number
+  offset: number
+}
+
+export async function createTask(agent: Agent, input: Record<string, unknown>): Promise<TaskJson> {
+  const res = await agent.post('/api/tasks').send(input)
+  if (res.status !== 201) throw new Error(`Creating a task failed: ${res.status} ${res.text}`)
+  return (res.body as { task: TaskJson }).task
+}
+
+export async function createCategory(agent: Agent, name: string, color = '#2563eb') {
+  const res = await agent.post('/api/categories').send({ name, color })
+  if (res.status !== 201) throw new Error(`Creating a category failed: ${res.status} ${res.text}`)
+  return (res.body as { category: CategoryJson }).category
+}
+
+export async function listTasks(agent: Agent, query = ''): Promise<TaskListJson> {
+  const res = await agent.get(`/api/tasks${query}`)
+  if (res.status !== 200) throw new Error(`Listing tasks failed: ${res.status} ${res.text}`)
+  return res.body as TaskListJson
+}
+
+export const taskOf = (res: HttpResponse) => (res.body as { task: TaskJson }).task

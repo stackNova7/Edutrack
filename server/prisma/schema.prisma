@@ -33,6 +33,7 @@ model User {
   sessions   Session[]
   categories Category[]
   subjects   Subject[]
+  tasks      Task[]
 }
 
 /// One signed-in device. The refresh token is stored only as a SHA-256 hash and is
@@ -64,7 +65,8 @@ model Category {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user  User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tasks Task[]
 
   @@unique([userId, name])
 }
@@ -83,4 +85,65 @@ model Subject {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, name])
+}
+
+// ---------------------------------------------------------------- Phase 2: tasks
+
+enum TaskStatus {
+  todo
+  in_progress
+  completed
+}
+
+/// Declared lowest to highest, so sorting by priority descending puts urgent work first.
+enum TaskPriority {
+  low
+  medium
+  high
+  urgent
+}
+
+model Task {
+  id          String       @id @default(uuid(7)) @db.Uuid
+  userId      String       @db.Uuid
+  /// Deleting a category keeps its tasks, uncategorised.
+  categoryId  String?      @db.Uuid
+  title       String
+  description String?
+  status      TaskStatus   @default(todo)
+  priority    TaskPriority @default(medium)
+  /// When the task is due. A date without a time is stored as the last moment of that day
+  /// in the owner's time zone (and moved if they change zone), so it turns overdue at midnight.
+  dueAt       DateTime?
+  /// False for "due on a day", true for "due at a time".
+  dueHasTime  Boolean      @default(false)
+  /// Set when the status becomes completed; cleared if it is reopened.
+  completedAt DateTime?
+  /// Archived tasks are hidden from lists and views but kept.
+  archivedAt  DateTime?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  subtasks Subtask[]
+
+  @@index([userId, dueAt])
+  @@index([userId, status])
+  @@index([categoryId])
+}
+
+model Subtask {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  taskId      String   @db.Uuid
+  title       String
+  isCompleted Boolean  @default(false)
+  /// 0-based order within the task.
+  position    Int
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@index([taskId, position])
 }
