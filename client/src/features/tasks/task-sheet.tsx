@@ -1,9 +1,11 @@
-import { PlusIcon, TrashIcon, XIcon } from '@phosphor-icons/react'
-import { type ReactNode, useCallback, useMemo, useRef, useState } from 'react'
+import { PlusIcon, XIcon } from '@phosphor-icons/react'
+import { type ReactNode, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
+import { DeleteButton } from '@/components/delete-button'
+import { FormSheet, FormSheetFooter } from '@/components/form-sheet'
+import { TickBox } from '@/components/tick-box'
 import { Button } from '@/components/ui/button'
-import { ConfirmDialog, Sheet } from '@/components/ui/dialog'
-import { Field, FieldError } from '@/components/ui/field'
+import { Field } from '@/components/ui/field'
 import { IconButton } from '@/components/ui/icon-button'
 import { Input, Select, Textarea } from '@/components/ui/input'
 import { errorMessage } from '@/lib/api'
@@ -19,31 +21,17 @@ import {
 } from '@/lib/queries'
 import type { Task, TaskInput, TaskPriority, TaskStatus } from '@/lib/types'
 import { useForm } from '@/lib/use-form'
-import { useLeaveWarning } from '@/lib/use-leave-warning'
+import { useFormSheet } from '@/lib/use-form-sheet'
 import { PRIORITIES, PRIORITY_LABELS, STATUS_LABELS } from './labels'
 import { TaskSheetContext } from './task-sheet-context'
-import { TickBox } from './task-row'
 
 const MAX_SUBTASKS = 50
 
-type Opened = { key: number; task: Task | null; categoryId?: string | undefined }
-
 /** Gives every screen inside it the sheet for adding and editing tasks. */
 export function TaskSheetProvider({ children }: { children: ReactNode }) {
-  const [opened, setOpened] = useState<Opened>()
-  const [isOpen, setIsOpen] = useState(false)
-  const [isDirty, setIsDirty] = useState(false)
-  const [isAsking, setIsAsking] = useState(false)
-  useLeaveWarning(isOpen && isDirty)
-
-  const open = useCallback((next: Omit<Opened, 'key'>) => {
-    // Messages from before would cover the sheet on a phone.
-    toast.dismiss()
-    // A new key starts the form afresh, even for the same task.
-    setOpened((last) => ({ ...next, key: (last?.key ?? 0) + 1 }))
-    setIsDirty(false)
-    setIsOpen(true)
-  }, [])
+  const sheet = useFormSheet<{ task: Task | null; categoryId?: string | undefined }>()
+  const { open, close, setIsDirty } = sheet
+  const isEditing = Boolean(sheet.opened?.value.task)
   const actions = useMemo(
     () => ({
       addTask: (categoryId?: string) => open({ task: null, categoryId }),
@@ -51,38 +39,20 @@ export function TaskSheetProvider({ children }: { children: ReactNode }) {
     }),
     [open],
   )
-  const close = () => setIsOpen(false)
 
   return (
     <TaskSheetContext value={actions}>
       {children}
-      <Sheet
-        open={isOpen}
-        onOpenChange={(next) => {
-          if (!next && isDirty) setIsAsking(true)
-          else setIsOpen(next)
-        }}
-        title={opened?.task ? 'Edit task' : 'New task'}
+      <FormSheet
+        sheet={sheet}
+        title={isEditing ? 'Edit task' : 'New task'}
+        discardTitle={isEditing ? 'Close without saving?' : 'Close without adding this task?'}
+        discardLabel={isEditing ? 'Discard changes' : 'Discard task'}
       >
-        {opened && (
-          <TaskForm
-            key={opened.key}
-            task={opened.task}
-            categoryId={opened.categoryId}
-            onDirtyChange={setIsDirty}
-            onDone={close}
-          />
+        {({ task, categoryId }) => (
+          <TaskForm task={task} categoryId={categoryId} onDirtyChange={setIsDirty} onDone={close} />
         )}
-      </Sheet>
-      <ConfirmDialog
-        open={isAsking}
-        onOpenChange={setIsAsking}
-        title={opened?.task ? 'Close without saving?' : 'Close without adding this task?'}
-        description="What you typed here will be lost."
-        cancelLabel="Keep editing"
-        confirmLabel={opened?.task ? 'Discard changes' : 'Discard task'}
-        onConfirm={close}
-      />
+      </FormSheet>
     </TaskSheetContext>
   )
 }
@@ -98,6 +68,7 @@ function TaskForm({ task, categoryId, onDirtyChange, onDone }: TaskFormProps) {
   const categories = useCategories()
   const createTask = useCreateTask()
   const updateTask = useUpdateTask()
+  const deleteTask = useDeleteTask()
   const addSubtask = useAddSubtask(task?.id ?? '')
   const [newSubtasks, setNewSubtasks] = useState<string[]>([])
   // Held here so a subtask that was typed but not added yet is saved with the task.
@@ -288,50 +259,26 @@ function TaskForm({ task, categoryId, onDirtyChange, onDone }: TaskFormProps) {
           />
         )}
       </form>
-      <footer className="grid gap-3 border-t px-5 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
-        {form.failure && <FieldError>{form.failure}</FieldError>}
-        <div className="flex items-center justify-between gap-3">
-          {task ? <DeleteTask task={task} onDeleted={onDone} /> : <span />}
-          <Button type="submit" form="task-form" aria-disabled={form.isSubmitting}>
-            {form.isSubmitting ? 'Saving…' : task ? 'Save changes' : 'Add task'}
-          </Button>
-        </div>
-      </footer>
-    </>
-  )
-}
-
-function DeleteTask({ task, onDeleted }: { task: Task; onDeleted: () => void }) {
-  const deleteTask = useDeleteTask()
-  const [isAsking, setIsAsking] = useState(false)
-  return (
-    <>
-      <Button variant="danger" onClick={() => setIsAsking(true)}>
-        <TrashIcon aria-hidden />
-        Delete
-      </Button>
-      <ConfirmDialog
-        open={isAsking}
-        onOpenChange={setIsAsking}
-        title={`Delete “${task.title}”?`}
-        description={
-          task.subtasks.length > 0
-            ? 'Its subtasks go too. You can’t get them back.'
-            : 'You can’t get it back.'
-        }
-        cancelLabel="Keep task"
-        confirmLabel="Delete task"
-        onConfirm={() =>
-          deleteTask.mutate(task.id, {
-            onSuccess: () => {
-              toast.success('Task deleted')
-              onDeleted()
-            },
-            onError: (error) =>
-              toast.error('The task wasn’t deleted', { description: errorMessage(error) }),
-          })
-        }
-      />
+      <FormSheetFooter
+        formId="task-form"
+        failure={form.failure}
+        isSubmitting={form.isSubmitting}
+        submitLabel={task ? 'Save changes' : 'Add task'}
+      >
+        {task && (
+          <DeleteButton
+            name={task.title}
+            noun="task"
+            consequence={
+              task.subtasks.length > 0
+                ? 'Its subtasks go too. You can’t get them back.'
+                : 'You can’t get it back.'
+            }
+            onDelete={() => deleteTask.mutateAsync(task.id)}
+            onDeleted={onDone}
+          />
+        )}
+      </FormSheetFooter>
     </>
   )
 }

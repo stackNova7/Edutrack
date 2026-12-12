@@ -1,10 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   addDays,
+  countdown,
   dayLabel,
   daysBetween,
   dueLabel,
   greeting,
+  momentLabel,
   timeZones,
   todayIn,
   weekdayName,
@@ -110,5 +112,26 @@ describe('timeZones', () => {
     expect(zones).toContain('UTC')
     expect(zones).toContain('Custom/Zone')
     expect(new Set(zones).size).toBe(zones.length)
+  })
+})
+
+describe('countdown', () => {
+  it('counts the days once a name such as Tomorrow no longer fits', () => {
+    expect(countdown('2026-12-15', '2026-12-13')).toBe('in 2 days')
+    expect(countdown('2027-01-13', '2026-12-13')).toBe('in 31 days')
+  })
+
+  it('stays quiet about today, tomorrow, the past and the far future', () => {
+    for (const date of ['2026-12-13', '2026-12-14', '2026-12-01', '2027-01-14']) {
+      expect(countdown(date, '2026-12-13'), date).toBeUndefined()
+    }
+  })
+})
+
+describe('momentLabel', () => {
+  it('uses the day and time in the person’s zone', () => {
+    const moment = '2026-12-12T20:40:00Z'
+    expect(momentLabel(moment, 'Asia/Kolkata', '2026-12-13')).toMatch(/^Today, 0?2:10$/)
+    expect(momentLabel(moment, 'UTC', '2026-12-13')).toBe('Yesterday, 20:40')
   })
 })

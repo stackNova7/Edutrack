@@ -2,6 +2,8 @@ import { createBrowserRouter } from 'react-router'
 import { AppLayout } from '@/app/app-layout'
 import { NotFoundPage, PageCrashed } from '@/app/fallback-pages'
 import { SessionGate } from '@/app/session-gate'
+import { AcademicsPage } from '@/features/academics/academics-page'
+import { SubjectsPage } from '@/features/academics/subjects-page'
 import { AuthLayout } from '@/features/auth/auth-layout'
 import { SignInPage } from '@/features/auth/sign-in-page'
 import { SignUpPage } from '@/features/auth/sign-up-page'
@@ -37,6 +39,8 @@ export const router = createBrowserRouter([
             children: [
               { path: '/', Component: DashboardPage },
               { path: '/tasks', Component: TasksPage },
+              { path: '/academics', Component: AcademicsPage },
+              { path: '/academics/subjects', Component: SubjectsPage },
             ],
           },
         ],

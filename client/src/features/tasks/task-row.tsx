@@ -1,5 +1,6 @@
-import { CaretRightIcon, CheckIcon, FlagIcon, ListChecksIcon } from '@phosphor-icons/react'
+import { CaretRightIcon, FlagIcon, ListChecksIcon } from '@phosphor-icons/react'
 import { cn } from 'cn'
+import { TickBox } from '@/components/tick-box'
 import { dueLabel, formatTime } from '@/lib/dates'
 import type { Task } from '@/lib/types'
 import { PRIORITY_LABELS, STATUS_LABELS } from './labels'
@@ -93,31 +94,3 @@ export const CategoryDot = ({ color }: { color: string }) => (
     style={{ backgroundColor: color }}
   />
 )
-
-/** A round tick box with a 44px target. */
-export function TickBox({
-  label,
-  checked,
-  onChange,
-}: {
-  label: string
-  checked: boolean
-  onChange: () => void
-}) {
-  return (
-    <label className="relative z-10 grid size-11 shrink-0 place-items-center">
-      <input
-        type="checkbox"
-        aria-label={label}
-        checked={checked}
-        onChange={onChange}
-        className="peer size-6 appearance-none rounded-full border-2 border-input bg-card transition-colors duration-150 checked:border-primary checked:bg-primary hover:border-foreground checked:hover:border-primary"
-      />
-      <CheckIcon
-        aria-hidden
-        weight="bold"
-        className="pointer-events-none absolute size-3.5 text-primary-foreground opacity-0 peer-checked:opacity-100"
-      />
-    </label>
-  )
-}

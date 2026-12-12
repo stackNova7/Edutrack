@@ -17,10 +17,12 @@ const overlay = `fixed inset-0 z-50 bg-[#1a0e08]/55 ${fade}`
  * dialogs opened by its own trigger button, and ours open from code.
  */
 function useFocusReturn() {
-  const opener = useRef<Element | null>(null)
+  const opener = useRef<Element | undefined>(undefined)
   return {
     remember: () => {
-      opener.current = document.activeElement
+      // The body has the focus when nothing does, as after a click on a button in Safari.
+      const focused = document.activeElement
+      opener.current = focused === document.body ? undefined : (focused ?? undefined)
     },
     /** Uses `fallback` when the opener is gone, such as the row of a task just deleted. */
     restore: (event: Event, fallback?: HTMLElement | null) => {
