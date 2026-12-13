@@ -1,76 +1,35 @@
-import {
-  CalendarBlankIcon,
-  CheckSquareOffsetIcon,
-  GearSixIcon,
-  GraduationCapIcon,
-  type Icon,
-  PlusIcon,
-  SquaresFourIcon,
-} from '@phosphor-icons/react'
+import { MagnifyingGlassIcon, PlusIcon } from '@phosphor-icons/react'
 import { cn } from 'cn'
-import { type ReactNode, useEffect, useRef } from 'react'
+import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useSearchParams } from 'react-router'
 import { Button } from '@/components/ui/button'
+import { IconButton } from '@/components/ui/icon-button'
+import { SkipLink } from '@/components/skip-link'
 import { Wordmark } from '@/components/wordmark'
 import { ItemSheetProvider } from '@/features/academics/item-sheet'
-import { useItemSheet } from '@/features/academics/item-sheet-context'
-import { readCalendar } from '@/features/calendar/calendar-view'
 import { CategoryDot } from '@/features/tasks/task-row'
 import { TaskSheetProvider } from '@/features/tasks/task-sheet'
-import { useTaskSheet } from '@/features/tasks/task-sheet-context'
 import { useTasksAddress } from '@/features/tasks/use-tasks-address'
-import { todayIn } from '@/lib/dates'
 import { useShortcutSetting } from '@/lib/device-settings'
-import { onlyChoice } from '@/lib/list-filters'
-import { useCategories, useSubjects, useUser } from '@/lib/queries'
-import { useRoomyGrid } from '@/lib/use-media'
+import { useCategories, useSubjects } from '@/lib/queries'
 import { AccountMenu } from './account-menu'
-import { useShortcut } from './use-shortcuts'
-
-// Phones show the first four in the bottom bar, and keep Settings in the account menu.
-const PAGES: { to: string; label: string; icon: Icon }[] = [
-  { to: '/', label: 'Dashboard', icon: SquaresFourIcon },
-  { to: '/tasks', label: 'My Tasks', icon: CheckSquareOffsetIcon },
-  { to: '/calendar', label: 'Calendar', icon: CalendarBlankIcon },
-  { to: '/academics', label: 'Academics', icon: GraduationCapIcon },
-  { to: '/settings', label: 'Settings', icon: GearSixIcon },
-]
+import { PAGES } from './pages'
+import { Palette } from './palette'
+import { useAddNew } from './use-add-new'
+import { PALETTE_KEYS, usePaletteShortcut, useShortcut } from './use-shortcuts'
 
 const isAcademic = (pathname: string) => pathname.startsWith('/academics')
 
-/** The day the calendar has open, if it shows one: new tasks start on it. */
-function useOpenDay() {
-  const { timeZone } = useUser()
-  const { pathname } = useLocation()
-  const [search] = useSearchParams()
-  const isRoomy = useRoomyGrid()
-  if (pathname !== '/calendar') return undefined
-  const { view, date } = readCalendar(search, todayIn(timeZone))
-  return view === 'day' || (view === 'month' && !isRoomy) ? date : undefined
-}
-
 /**
  * What the orange button and the N key add: coursework on the Academics pages, a task everywhere
- * else. It starts in the subject, category or day on screen, when there is only one.
+ * else.
  */
 function useNewButton() {
-  const { addTask } = useTaskSheet()
-  const { addItem } = useItemSheet()
+  const { newTask, newCoursework } = useAddNew()
   const { pathname } = useLocation()
-  const [search] = useSearchParams()
-  const date = useOpenDay()
-
   return isAcademic(pathname)
-    ? {
-        label: 'New coursework',
-        shortLabel: 'New work',
-        add: () => addItem({ subjectId: onlyChoice(search, 'subject') }),
-      }
-    : {
-        label: 'New task',
-        shortLabel: 'New task',
-        add: () => addTask({ categoryId: onlyChoice(search, 'category'), date }),
-      }
+    ? { label: 'New coursework', shortLabel: 'New work', add: () => newCoursework() }
+    : { label: 'New task', shortLabel: 'New task', add: () => newTask() }
 }
 
 /**
@@ -78,20 +37,20 @@ function useNewButton() {
  * a narrow rail, and wider screens the full sidebar with the person's categories or subjects.
  */
 export function AppLayout() {
+  const [isSearchOpen, setIsSearchOpen] = useState(false)
+  const openSearch = () => setIsSearchOpen(true)
+  usePaletteShortcut(isSearchOpen, () => setIsSearchOpen(!isSearchOpen))
+
   return (
     <Sheets>
-      <a
-        href="#main"
-        className="fixed top-2 left-2 z-50 -translate-y-20 rounded-md bg-foreground px-4 py-3 font-semibold text-background focus:translate-y-0"
-      >
-        Skip to content
-      </a>
+      <SkipLink />
       <div className="md:flex">
-        <MobileHeader />
-        <Sidebar />
+        <MobileHeader onSearch={openSearch} />
+        <Sidebar onSearch={openSearch} />
         <PageArea />
         <BottomBar />
       </div>
+      <Palette open={isSearchOpen} onOpenChange={setIsSearchOpen} />
     </Sheets>
   )
 }
@@ -128,7 +87,12 @@ function PageArea() {
   )
 }
 
-function Sidebar() {
+// The two buttons at the top of the sidebar: icon above the word on tablets, beside it on wider
+// screens.
+const sidebarButton = 'w-full max-lg:h-14 max-lg:flex-col max-lg:gap-0.5 max-lg:px-0 max-lg:text-xs'
+const sidebarKey = 'ml-auto font-sans text-sm font-medium max-lg:hidden'
+
+function Sidebar({ onSearch }: { onSearch: () => void }) {
   const { label, shortLabel, add } = useNewButton()
   const { pathname } = useLocation()
   const [shortcuts] = useShortcutSetting()
@@ -148,7 +112,7 @@ function Sidebar() {
         <span className="sr-only lg:hidden">EduTrack</span>
       </Link>
       <Button
-        className="mt-4 w-full max-lg:h-14 max-lg:flex-col max-lg:gap-0.5 max-lg:px-0 max-lg:text-xs"
+        className={cn('mt-4', sidebarButton)}
         onClick={add}
         aria-keyshortcuts={shortcuts === 'on' ? 'n' : undefined}
       >
@@ -156,10 +120,23 @@ function Sidebar() {
         <span className="lg:hidden">{shortLabel}</span>
         <span className="max-lg:hidden">{label}</span>
         {shortcuts === 'on' && (
-          <kbd aria-hidden className="ml-auto font-sans text-sm font-medium max-lg:hidden">
+          <kbd aria-hidden className={sidebarKey}>
             N
           </kbd>
         )}
+      </Button>
+      <Button
+        variant="outline"
+        className={cn('mt-2', sidebarButton)}
+        onClick={onSearch}
+        aria-keyshortcuts={PALETTE_KEYS.name}
+        aria-haspopup="dialog"
+      >
+        <MagnifyingGlassIcon aria-hidden />
+        Search
+        <kbd aria-hidden className={cn('text-muted-foreground', sidebarKey)}>
+          {PALETTE_KEYS.label}
+        </kbd>
       </Button>
       <nav aria-label="Main" className="mt-4 flex min-h-0 flex-1 flex-col">
         <ul className="grid gap-1">
@@ -276,13 +253,18 @@ function FilterLinks({ title, page, filter, addressOf, links }: FilterLinksProps
   )
 }
 
-function MobileHeader() {
+function MobileHeader({ onSearch }: { onSearch: () => void }) {
   return (
     <header className="flex items-center justify-between px-4 pt-2 sm:px-6 md:hidden">
       <Link to="/" className="flex min-h-11 items-center">
         <Wordmark />
       </Link>
-      <AccountMenu compact />
+      <div className="flex items-center gap-1">
+        <IconButton label="Search" onClick={onSearch} aria-haspopup="dialog">
+          <MagnifyingGlassIcon aria-hidden weight="bold" />
+        </IconButton>
+        <AccountMenu compact />
+      </div>
     </header>
   )
 }

@@ -70,6 +70,14 @@ export function SettingsPage() {
           >
             <DeviceSettingsForm />
           </Section>
+          <p className="flex flex-wrap gap-x-6">
+            <Link to="/terms" className="text-link py-2.5">
+              Terms of Service
+            </Link>
+            <Link to="/privacy" className="text-link py-2.5">
+              Privacy Policy
+            </Link>
+          </p>
         </div>
       </div>
       <UnsavedChanges isDirty={isProfileDirty || isWeekDirty} />

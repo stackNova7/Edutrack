@@ -138,9 +138,6 @@ export function EntryRow({
           () => task.toggle(entry),
         ]
       : [tickLabel(entry), isFinished(item.pendingStatus ?? entry.status), () => item.toggle(entry)]
-  const isLate = entry.isOverdue && !isDone
-  const time = timeOf(entry)
-  const group = groupOf(entry)
 
   return (
     <TickRow
@@ -150,6 +147,18 @@ export function EntryRow({
       onOpen={onOpen}
       isOpening={isOpening}
     >
+      <EntryDetails entry={entry} isDone={isDone} />
+    </TickRow>
+  )
+}
+
+/** What there is to know about an entry besides its title and day, as list items. */
+export function EntryDetails({ entry, isDone }: { entry: CalendarEntry; isDone: boolean }) {
+  const isLate = entry.isOverdue && !isDone
+  const time = timeOf(entry)
+  const group = groupOf(entry)
+  return (
+    <>
       {(time || isLate) && (
         <li className={cn(isLate && 'font-semibold text-destructive')}>
           {isLate ? ['Late', time].filter(Boolean).join(': ') : time}
@@ -162,6 +171,6 @@ export function EntryRow({
       {group && <li className="min-w-0 truncate">{group}</li>}
       {entry.status === 'in_progress' && !isDone && <li>In progress</li>}
       {entry.kind === 'task' && <Priority priority={entry.priority} />}
-    </TickRow>
+    </>
   )
 }

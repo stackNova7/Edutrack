@@ -1,0 +1,161 @@
+import { ContactEmail, LegalPage } from './legal-page'
+import { OPERATOR } from './operator'
+
+// Everything here describes what the code does today. When EduTrack starts to keep, send or
+// share anything else, this page changes in the same pull request.
+
+const SECTIONS = [
+  {
+    id: 'what-we-keep',
+    title: 'What we keep',
+    body: (
+      <ul>
+        <li>
+          <strong>Your account:</strong> your name, your email address and your password. The
+          password is stored as a hash, a one-way code, so nobody can read it back, including us.
+        </li>
+        <li>
+          <strong>Your planner:</strong> what you type into it, such as tasks, categories, subjects,
+          coursework, notes and links, with the dates and when you finished things.
+        </li>
+        <li>
+          <strong>Your settings:</strong> your time zone, study days and the first day of your week.
+        </li>
+        <li>
+          <strong>Where you’re signed in:</strong> for each device, the browser and system it names
+          itself as, when you signed in and when you last used EduTrack there.
+        </li>
+        <li>
+          <strong>Server logs:</strong> for each request to our server, the time, your IP address,
+          your browser and the address that was asked for. When you search your planner, that
+          address contains the words you searched for.
+        </li>
+      </ul>
+    ),
+  },
+  {
+    id: 'what-we-use-it-for',
+    title: 'What we use it for',
+    body: (
+      <>
+        <p>
+          We use it to show you your planner, to keep you signed in and to keep accounts safe. The
+          logs help us find faults. To stop people from guessing passwords, the server also counts
+          sign-ups and failed sign-ins by IP address and email address, for an hour at most.
+        </p>
+        <p>We don’t sell your data, show ads or build a profile of you.</p>
+      </>
+    ),
+  },
+  {
+    id: 'cookies',
+    title: 'Cookies and browser storage',
+    body: (
+      <>
+        <p>
+          EduTrack uses two cookies, and both are there to keep you signed in. One lasts 15 minutes
+          and is renewed while you use EduTrack. The other ends when you sign out, when you haven’t
+          visited for 30 days, or after 90 days at the latest. There are no advertising or
+          statistics cookies.
+        </p>
+        <p>
+          Your browser also remembers a few things for that device only: the colours you chose,
+          whether keyboard shortcuts are on, whether My Tasks opens as a list or a board, and
+          whether someone is signed in. These are not sent to us.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: 'who-can-see-it',
+    title: 'Who can see it',
+    body: (
+      <>
+        <p>
+          Other people using EduTrack can’t see your planner. {OPERATOR.name} can reach the database
+          to run and repair EduTrack, and looks at what is in it only when that is needed.
+        </p>
+        <p>
+          EduTrack runs on servers from {OPERATOR.hostingCompany}, which stores the data for us. We
+          pass data on to nobody else, unless the law makes us.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: 'how-long',
+    title: 'How long we keep it',
+    body: (
+      <ul>
+        <li>
+          What you delete in EduTrack leaves the database straight away. Archived tasks stay until
+          you delete them.
+        </li>
+        <li>Your account and the rest of your planner stay until you ask us to delete them.</li>
+        <li>
+          The record of a signed-in device is deleted once it has run out and you sign in again.
+        </li>
+        <li>Server logs are deleted after {OPERATOR.logDays} days.</li>
+      </ul>
+    ),
+  },
+  {
+    id: 'your-choices',
+    title: 'Your choices',
+    body: (
+      <>
+        <p>
+          You can see and change everything in your planner yourself, and your name, email address
+          and password in Settings.
+        </p>
+        <p>
+          To get a copy of your data, or to have your account and everything in it deleted, write to{' '}
+          <ContactEmail /> from the email address you signed up with. EduTrack has no button for
+          this yet.
+        </p>
+        <p>
+          If you think we handle your data wrongly, please tell us. Depending on where you live, you
+          can also complain to your data protection authority.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: 'age',
+    title: 'Age',
+    body: <p>EduTrack is for people aged {OPERATOR.minimumAge} and over.</p>,
+  },
+  {
+    id: 'changes',
+    title: 'Changes to this page',
+    body: (
+      <p>
+        If we start to keep something else, or use it in another way, we change this page and the
+        date at the top first.
+      </p>
+    ),
+  },
+  {
+    id: 'contact',
+    title: 'Contact',
+    body: (
+      <p>
+        Questions about your data go to {OPERATOR.name} at <ContactEmail />.
+      </p>
+    ),
+  },
+]
+
+export const PrivacyPage = () => (
+  <LegalPage
+    title="Privacy Policy"
+    updated="2026-12-13"
+    intro={
+      <p>
+        This page says what EduTrack keeps about you, why, and how to have it deleted. EduTrack is
+        run by {OPERATOR.name}, and “we” on this page means {OPERATOR.name}.
+      </p>
+    }
+    sections={SECTIONS}
+  />
+)

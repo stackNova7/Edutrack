@@ -1,6 +1,9 @@
+import { useEffect } from 'react'
 import { Navigate, Outlet, useLocation } from 'react-router'
 import { LoadError } from '@/components/ui/status'
 import { Wordmark } from '@/components/wordmark'
+import { LandingPage } from '@/features/site/landing-page'
+import { hasKnownAccount, rememberAccount } from '@/lib/device-settings'
 import { useSession } from '@/lib/queries'
 import type { User } from '@/lib/types'
 
@@ -14,13 +17,20 @@ const stageOf = (user: User | null): Stage => {
 /**
  * Lets people through to the screens for their stage (signed out, setting up, or ready) and
  * sends everyone else to where they belong. After signing in, they return to the page they
- * asked for.
+ * asked for. The front page is the dashboard, or the landing page for people who aren't signed in.
  */
 export function SessionGate({ needs }: { needs: Stage }) {
   const session = useSession()
   const location = useLocation()
+  const { data: user } = session
+  useEffect(() => {
+    if (user !== undefined) rememberAccount(user !== null)
+  }, [user])
 
-  if (session.data === undefined) {
+  const isVisitor = user === undefined ? !hasKnownAccount() : user === null
+  if (isVisitor && location.pathname === '/') return <LandingPage />
+
+  if (user === undefined) {
     return (
       <main className="grid min-h-dvh place-items-center p-6">
         {session.isError ? (
@@ -42,7 +52,7 @@ export function SessionGate({ needs }: { needs: Stage }) {
     )
   }
 
-  const stage = stageOf(session.data)
+  const stage = stageOf(user)
   if (stage === needs) return <Outlet />
   if (stage === 'signed-out') {
     const from = location.pathname + location.search

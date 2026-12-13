@@ -11,6 +11,8 @@ import { CalendarPage } from '@/features/calendar/calendar-page'
 import { DashboardPage } from '@/features/dashboard/dashboard-page'
 import { SettingsPage } from '@/features/settings/settings-page'
 import { SetupPage } from '@/features/setup/setup-page'
+import { PrivacyPage } from '@/features/site/privacy-page'
+import { TermsPage } from '@/features/site/terms-page'
 import { ArchivePage } from '@/features/tasks/archive-page'
 import { TasksPage } from '@/features/tasks/tasks-page'
 
@@ -51,6 +53,8 @@ export const router = createBrowserRouter([
           },
         ],
       },
+      { path: '/terms', Component: TermsPage },
+      { path: '/privacy', Component: PrivacyPage },
       { path: '*', Component: NotFoundPage },
     ],
   },

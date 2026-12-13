@@ -73,6 +73,14 @@ export const useTheme = () => useSetting(theme)
 const taskLayout = deviceSetting('edutrack-task-layout', ['list', 'board'] as const, 'list')
 export const useTaskLayout = () => useSetting(taskLayout)
 
+// The session cookies can't be read here, so this remembers whether anyone was signed in. New
+// visitors then see the landing page at once, without waiting for the API to say who they are.
+const account = deviceSetting('edutrack-account', ['known', 'none'] as const, 'none')
+export const hasKnownAccount = () => account.get() === 'known'
+export const rememberAccount = (isKnown: boolean) => {
+  if (isKnown !== hasKnownAccount()) account.set(isKnown ? 'known' : 'none')
+}
+
 /**
  * One-letter shortcuts can clash with speech control and other tools, so people can turn
  * them off (WCAG 2.1.4).

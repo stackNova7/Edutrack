@@ -118,6 +118,11 @@
     text-wrap: balance;
   }
 
+  /* The public pages' bar floats over the top, so links and the Tab key stop short of it. */
+  html:has([data-site-header]) {
+    scroll-padding-top: 6rem;
+  }
+
   a[href],
   button,
   summary,
@@ -128,6 +133,7 @@
   input[type='radio'],
   input[type='color'],
   [role='button'],
+  [role='option'],
   [role='menuitem'],
   [role='menuitemcheckbox'],
   [role='menuitemradio'] {
@@ -160,6 +166,7 @@
 @layer components {
   /* Outside the app only: espresso warming to orange, dark wherever text sits. */
   .front-door {
+    --focus: #ffa970;
     background: radial-gradient(
       130% 95% at 100% 112%,
       #ff7a2e 0%,
@@ -180,5 +187,37 @@
 
   .text-link:hover {
     text-decoration-thickness: 2px;
+  }
+
+  /* The Terms and the Privacy Policy: plain headings, paragraphs and lists for reading. */
+  .legal-text {
+    display: grid;
+    gap: 2.75rem;
+    font-size: 1.0625rem;
+    line-height: 1.65;
+  }
+
+  .legal-text h2 {
+    font-size: 1.5rem;
+    line-height: 1.25;
+  }
+
+  .legal-text :is(p, ul):not(:first-child) {
+    margin-top: 0.875rem;
+  }
+
+  .legal-text ul {
+    display: grid;
+    gap: 0.625rem;
+    padding-left: 1.25rem;
+    list-style: disc;
+  }
+
+  .legal-text li::marker {
+    color: var(--muted-ink);
+  }
+
+  .legal-text strong {
+    font-weight: 600;
   }
 }

@@ -40,6 +40,18 @@ function useFocusReturn() {
   }
 }
 
+/** Starts on the field marked data-autofocus, or on the panel itself, never on Close. */
+function focusStart(event: Event) {
+  event.preventDefault()
+  const panel = event.currentTarget as HTMLElement
+  ;(panel.querySelector<HTMLElement>('[data-autofocus]') ?? panel).focus()
+}
+
+/** Messages sit on top of everything, so using one, such as its Undo, isn't a click outside. */
+function ignoreToasts(event: { target: EventTarget | null; preventDefault: () => void }) {
+  if ((event.target as Element).closest('[data-sonner-toaster]')) event.preventDefault()
+}
+
 interface SheetProps {
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -56,20 +68,60 @@ export function Sheet({ open, onOpenChange, title, children }: SheetProps) {
         <Dialog.Overlay className={overlay} />
         <Dialog.Content
           aria-describedby={undefined}
-          // Starts on the field marked data-autofocus, or on the panel itself, never on Close.
           onOpenAutoFocus={(event) => {
-            event.preventDefault()
             focusReturn.remember()
-            const panel = event.currentTarget as HTMLElement
-            ;(panel.querySelector<HTMLElement>('[data-autofocus]') ?? panel).focus()
+            focusStart(event)
           }}
           onCloseAutoFocus={(event) => focusReturn.restore(event, document.getElementById('main'))}
-          onInteractOutside={(event) => {
-            if ((event.target as Element).closest('[data-sonner-toaster]')) event.preventDefault()
-          }}
+          onInteractOutside={ignoreToasts}
           className={`fixed inset-y-0 right-0 z-50 flex w-full flex-col bg-card shadow-lift focus-visible:outline-none sm:max-w-md ${slide}`}
         >
           <header className="flex items-center justify-between gap-4 border-b py-3 pr-3 pl-5">
+            <Dialog.Title className="text-lg leading-tight">{title}</Dialog.Title>
+            <IconButton label="Close" onClick={() => onOpenChange(false)}>
+              <XIcon aria-hidden weight="bold" />
+            </IconButton>
+          </header>
+          {children}
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
+  )
+}
+
+interface FinderDialogProps {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  title: ReactNode
+  /** Runs once the panel has gone and the focus is back where it was. */
+  onClosed: () => void
+  children: ReactNode
+}
+
+/**
+ * A panel near the top of the page for finding something; on a phone it fills the screen.
+ * It goes away at once, without the usual slide or fade, because the choice opens right after.
+ */
+export function FinderDialog({ open, onOpenChange, title, onClosed, children }: FinderDialogProps) {
+  const focusReturn = useFocusReturn()
+  return (
+    <Dialog.Root open={open} onOpenChange={onOpenChange}>
+      <Dialog.Portal>
+        <Dialog.Overlay className="fixed inset-0 z-50 animate-in bg-[#1a0e08]/55 duration-200 ease-out fade-in-0" />
+        <Dialog.Content
+          aria-describedby={undefined}
+          onOpenAutoFocus={(event) => {
+            focusReturn.remember()
+            focusStart(event)
+          }}
+          onCloseAutoFocus={(event) => {
+            focusReturn.restore(event, document.getElementById('main'))
+            onClosed()
+          }}
+          onInteractOutside={ignoreToasts}
+          className="fixed inset-0 z-50 flex animate-in flex-col bg-card shadow-lift duration-200 ease-out fade-in-0 focus-visible:outline-none sm:inset-x-4 sm:top-[12vh] sm:bottom-auto sm:mx-auto sm:max-h-[min(36rem,76vh)] sm:max-w-xl sm:overflow-hidden sm:rounded-xl sm:border"
+        >
+          <header className="flex items-center justify-between gap-4 pt-2 pr-2 pl-5">
             <Dialog.Title className="text-lg leading-tight">{title}</Dialog.Title>
             <IconButton label="Close" onClick={() => onOpenChange(false)}>
               <XIcon aria-hidden weight="bold" />

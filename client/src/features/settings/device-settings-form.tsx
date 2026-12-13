@@ -1,3 +1,4 @@
+import { PALETTE_KEYS } from '@/app/use-shortcuts'
 import { Choice } from '@/components/ui/choice'
 import { type Theme, THEME_LABELS, useShortcutSetting, useTheme } from '@/lib/device-settings'
 
@@ -32,8 +33,11 @@ export function DeviceSettingsForm() {
             checked={shortcuts === 'on'}
             onChange={({ target }) => setShortcuts(target.checked ? 'on' : 'off')}
           >
-            N adds something new, / searches
+            N adds something new, / searches the list
           </Choice>
+          <p className="text-sm text-muted-foreground">
+            {PALETTE_KEYS.label} searches all of EduTrack, even with this turned off.
+          </p>
         </div>
       </fieldset>
     </div>
