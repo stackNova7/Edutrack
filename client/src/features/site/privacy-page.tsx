@@ -61,7 +61,8 @@ const SECTIONS = [
         <p>
           Your browser also remembers a few things for that device only: the colours you chose,
           whether keyboard shortcuts are on, whether My Tasks opens as a list or a board, and
-          whether someone is signed in. These are not sent to us.
+          whether someone is signed in. Until you close the tab, it also remembers how far down a
+          page you were. None of this is sent to us.
         </p>
       </>
     ),

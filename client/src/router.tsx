@@ -1,22 +1,11 @@
-import { createBrowserRouter } from 'react-router'
-import { AppLayout } from '@/app/app-layout'
-import { NotFoundPage, PageCrashed } from '@/app/fallback-pages'
+import { createBrowserRouter, matchRoutes, type RouteObject } from 'react-router'
+import { NotFoundPage, PageCrashed, PageCrashedInApp } from '@/app/fallback-pages'
+import type { LazyPage } from '@/app/lazy-page'
+import * as pages from '@/app/lazy-pages'
 import { SessionGate } from '@/app/session-gate'
-import { AcademicsPage } from '@/features/academics/academics-page'
-import { SubjectsPage } from '@/features/academics/subjects-page'
-import { AuthLayout } from '@/features/auth/auth-layout'
-import { SignInPage } from '@/features/auth/sign-in-page'
-import { SignUpPage } from '@/features/auth/sign-up-page'
-import { CalendarPage } from '@/features/calendar/calendar-page'
-import { DashboardPage } from '@/features/dashboard/dashboard-page'
-import { SettingsPage } from '@/features/settings/settings-page'
-import { SetupPage } from '@/features/setup/setup-page'
-import { PrivacyPage } from '@/features/site/privacy-page'
-import { TermsPage } from '@/features/site/terms-page'
-import { ArchivePage } from '@/features/tasks/archive-page'
-import { TasksPage } from '@/features/tasks/tasks-page'
+import { hasKnownAccount } from '@/lib/device-settings'
 
-export const router = createBrowserRouter([
+const routes: RouteObject[] = [
   {
     ErrorBoundary: PageCrashed,
     children: [
@@ -24,38 +13,54 @@ export const router = createBrowserRouter([
         element: <SessionGate needs="signed-out" />,
         children: [
           {
-            Component: AuthLayout,
+            Component: pages.AuthLayout,
             children: [
-              { path: '/signin', Component: SignInPage },
-              { path: '/signup', Component: SignUpPage },
+              { path: '/signin', Component: pages.SignInPage },
+              { path: '/signup', Component: pages.SignUpPage },
             ],
           },
         ],
       },
       {
         element: <SessionGate needs="setup" />,
-        children: [{ path: '/setup', Component: SetupPage }],
+        children: [{ path: '/setup', Component: pages.SetupPage }],
       },
       {
         element: <SessionGate needs="ready" />,
         children: [
           {
-            Component: AppLayout,
+            Component: pages.AppLayout,
             children: [
-              { path: '/', Component: DashboardPage },
-              { path: '/tasks', Component: TasksPage },
-              { path: '/tasks/archive', Component: ArchivePage },
-              { path: '/calendar', Component: CalendarPage },
-              { path: '/academics', Component: AcademicsPage },
-              { path: '/academics/subjects', Component: SubjectsPage },
-              { path: '/settings', Component: SettingsPage },
+              {
+                // Inside the frame, so a page that fails leaves the navigation in place.
+                ErrorBoundary: PageCrashedInApp,
+                children: [
+                  { path: '/', Component: pages.DashboardPage },
+                  { path: '/tasks', Component: pages.TasksPage },
+                  { path: '/tasks/archive', Component: pages.ArchivePage },
+                  { path: '/calendar', Component: pages.CalendarPage },
+                  { path: '/academics', Component: pages.AcademicsPage },
+                  { path: '/academics/subjects', Component: pages.SubjectsPage },
+                  { path: '/settings', Component: pages.SettingsPage },
+                ],
+              },
             ],
           },
         ],
       },
-      { path: '/terms', Component: TermsPage },
-      { path: '/privacy', Component: PrivacyPage },
+      { path: '/terms', Component: pages.TermsPage },
+      { path: '/privacy', Component: pages.PrivacyPage },
       { path: '*', Component: NotFoundPage },
     ],
   },
-])
+]
+
+// Fetches the page being opened while the API says who is asking, instead of after it. A new
+// visitor's front page is the landing page, which needs no answer and starts by itself.
+if (window.location.pathname !== '/' || hasKnownAccount()) {
+  for (const { route } of matchRoutes(routes, window.location) ?? []) {
+    void (route.Component as Partial<LazyPage> | null | undefined)?.preload?.()
+  }
+}
+
+export const router = createBrowserRouter(routes)

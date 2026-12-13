@@ -58,7 +58,8 @@ Database commands (run with `-w server`): `db:generate` rebuilds the Prisma clie
 ```
 client/
   src/
-    app/             the frame around every page: navigation, session check, command palette, shortcuts
+    app/             the frame around every page: navigation, session check, command palette, shortcuts;
+                     lazy-pages.ts lists the pages, each fetched when it's opened
     components/      shared parts, such as the list page and the side sheet with a form;
                      ui/ holds the buttons, fields, dialogs and menus
     features/        one folder per area: auth, setup, dashboard, tasks,

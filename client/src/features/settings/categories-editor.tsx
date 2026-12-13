@@ -8,7 +8,7 @@ import { Field } from '@/components/ui/field'
 import { IconButton } from '@/components/ui/icon-button'
 import { Input } from '@/components/ui/input'
 import { EmptyState, LoadError, LoadingRows } from '@/components/ui/status'
-import { CategoryDot } from '@/features/tasks/task-row'
+import { CategoryDot } from '@/features/tasks/task-details'
 import {
   useCategories,
   useCreateCategory,

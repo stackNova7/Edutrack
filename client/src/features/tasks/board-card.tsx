@@ -15,7 +15,7 @@ import {
 import type { Task, TaskStatus } from '@/lib/types'
 import { COLUMNS } from './board-moves'
 import { STATUS_LABELS } from './labels'
-import { TaskDetails } from './task-row'
+import { TaskDetails } from './task-details'
 import { useTaskSheet } from './task-sheet-context'
 import { useArchiveTask } from './use-archive-task'
 

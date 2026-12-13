@@ -1,5 +1,5 @@
 import { Tooltip } from 'radix-ui'
-import type { ComponentProps } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 import { Button } from './button'
 
 type IconButtonProps = Omit<ComponentProps<typeof Button>, 'size' | 'asChild' | 'aria-label'> & {
@@ -7,7 +7,12 @@ type IconButtonProps = Omit<ComponentProps<typeof Button>, 'size' | 'asChild' | 
   label: string
 }
 
-/** A square button that shows only an icon. */
+/** Goes around every screen with icon buttons, so their tooltips share one delay. */
+export const Tooltips = ({ children }: { children: ReactNode }) => (
+  <Tooltip.Provider delayDuration={300}>{children}</Tooltip.Provider>
+)
+
+/** A square button that shows only an icon. Needs `Tooltips` somewhere around it. */
 export function IconButton({ label, variant = 'ghost', ...props }: IconButtonProps) {
   return (
     <Tooltip.Root>
