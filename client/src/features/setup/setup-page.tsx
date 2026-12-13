@@ -2,7 +2,7 @@ import { PlusIcon, TrashIcon } from '@phosphor-icons/react'
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { FieldError } from '@/components/ui/field'
-import { IconButton } from '@/components/ui/icon-button'
+import { IconButton, Tooltips } from '@/components/ui/icon-button'
 import { Input } from '@/components/ui/input'
 import { Wordmark } from '@/components/wordmark'
 import { nextColor } from '@/features/settings/category-colors'
@@ -123,105 +123,109 @@ export function SetupPage() {
         <p className="text-muted-foreground">
           Step {step + 1} of {STEPS.length}: {STEPS[step]}
         </p>
-        <form noValidate onSubmit={goOn} className="flex flex-1 flex-col">
-          {step === 0 && (
-            <StepBody heading={heading} title="When do you study?">
-              <StudyDays weekStartsOn={weekStartsOn} chosen={studyDays} onChange={setStudyDays} />
-              <WeekStart value={weekStartsOn} onChange={setWeekStartsOn} />
-              <TimeZoneField value={timeZone} onChange={setTimeZone} />
-            </StepBody>
-          )}
-
-          {step === 1 && (
-            <StepBody
-              heading={heading}
-              title="Sort your tasks into categories"
-              intro="Here are some to start with. Rename them, change their colours or remove the ones you don’t need."
-            >
-              <EditableRows
-                rows={categories}
-                problems={problems}
-                noun="category"
-                canRemove={categories.length > 1}
-                onRename={(key, name) => {
-                  setCategories(categories.map((row) => (row.key === key ? { ...row, name } : row)))
-                  clearProblem(key)
-                }}
-                onRemove={(key) => setCategories(categories.filter((row) => row.key !== key))}
-                onAdd={
-                  categories.length < MAX_CATEGORIES
-                    ? (key) => {
-                        const color = nextColor(categories.map((category) => category.color))
-                        setCategories([...categories, { key, name: '', color }])
-                      }
-                    : undefined
-                }
-                before={(row) => (
-                  <input
-                    type="color"
-                    aria-label={`Colour for ${row.name || 'the new category'}`}
-                    className="size-11 shrink-0 rounded-md border border-input bg-card p-1.5 hover:border-foreground"
-                    value={row.color}
-                    onChange={(event) =>
-                      setCategories(
-                        categories.map((other) =>
-                          other.key === row.key ? { ...other, color: event.target.value } : other,
-                        ),
-                      )
-                    }
-                  />
-                )}
-              />
-            </StepBody>
-          )}
-
-          {step === 2 && (
-            <StepBody
-              heading={heading}
-              title="What are you studying?"
-              intro="Add this term’s subjects, such as Data Structures or Linear Algebra. You can finish without any."
-            >
-              <EditableRows
-                rows={subjects}
-                problems={problems}
-                noun="subject"
-                canRemove
-                onRename={(key, name) => {
-                  setSubjects(subjects.map((row) => (row.key === key ? { ...row, name } : row)))
-                  clearProblem(key)
-                }}
-                onRemove={(key) => setSubjects(subjects.filter((row) => row.key !== key))}
-                onAdd={
-                  subjects.length < MAX_SUBJECTS
-                    ? (key) => setSubjects([...subjects, { key, name: '' }])
-                    : undefined
-                }
-              />
-            </StepBody>
-          )}
-
-          <div className="mt-auto pt-10">
-            {finishSetup.isError && (
-              <div className="mb-4">
-                <FieldError>{errorMessage(finishSetup.error)}</FieldError>
-              </div>
+        <Tooltips>
+          <form noValidate onSubmit={goOn} className="flex flex-1 flex-col">
+            {step === 0 && (
+              <StepBody heading={heading} title="When do you study?">
+                <StudyDays weekStartsOn={weekStartsOn} chosen={studyDays} onChange={setStudyDays} />
+                <WeekStart value={weekStartsOn} onChange={setWeekStartsOn} />
+                <TimeZoneField value={timeZone} onChange={setTimeZone} />
+              </StepBody>
             )}
-            <div className="flex justify-between gap-3 border-t pt-5">
-              {step > 0 ? (
-                <Button variant="outline" onClick={() => setStep(step - 1)}>
-                  Back
-                </Button>
-              ) : (
-                <span />
+
+            {step === 1 && (
+              <StepBody
+                heading={heading}
+                title="Sort your tasks into categories"
+                intro="Here are some to start with. Rename them, change their colours or remove the ones you don’t need."
+              >
+                <EditableRows
+                  rows={categories}
+                  problems={problems}
+                  noun="category"
+                  canRemove={categories.length > 1}
+                  onRename={(key, name) => {
+                    setCategories(
+                      categories.map((row) => (row.key === key ? { ...row, name } : row)),
+                    )
+                    clearProblem(key)
+                  }}
+                  onRemove={(key) => setCategories(categories.filter((row) => row.key !== key))}
+                  onAdd={
+                    categories.length < MAX_CATEGORIES
+                      ? (key) => {
+                          const color = nextColor(categories.map((category) => category.color))
+                          setCategories([...categories, { key, name: '', color }])
+                        }
+                      : undefined
+                  }
+                  before={(row) => (
+                    <input
+                      type="color"
+                      aria-label={`Colour for ${row.name || 'the new category'}`}
+                      className="size-11 shrink-0 rounded-md border border-input bg-card p-1.5 hover:border-foreground"
+                      value={row.color}
+                      onChange={(event) =>
+                        setCategories(
+                          categories.map((other) =>
+                            other.key === row.key ? { ...other, color: event.target.value } : other,
+                          ),
+                        )
+                      }
+                    />
+                  )}
+                />
+              </StepBody>
+            )}
+
+            {step === 2 && (
+              <StepBody
+                heading={heading}
+                title="What are you studying?"
+                intro="Add this term’s subjects, such as Data Structures or Linear Algebra. You can finish without any."
+              >
+                <EditableRows
+                  rows={subjects}
+                  problems={problems}
+                  noun="subject"
+                  canRemove
+                  onRename={(key, name) => {
+                    setSubjects(subjects.map((row) => (row.key === key ? { ...row, name } : row)))
+                    clearProblem(key)
+                  }}
+                  onRemove={(key) => setSubjects(subjects.filter((row) => row.key !== key))}
+                  onAdd={
+                    subjects.length < MAX_SUBJECTS
+                      ? (key) => setSubjects([...subjects, { key, name: '' }])
+                      : undefined
+                  }
+                />
+              </StepBody>
+            )}
+
+            <div className="mt-auto pt-10">
+              {finishSetup.isError && (
+                <div className="mb-4">
+                  <FieldError>{errorMessage(finishSetup.error)}</FieldError>
+                </div>
               )}
-              <Button type="submit" aria-disabled={finishSetup.isPending}>
-                {step === 0 && 'Next: categories'}
-                {step === 1 && 'Next: subjects'}
-                {step === 2 && (finishSetup.isPending ? 'Saving…' : 'Finish setup')}
-              </Button>
+              <div className="flex justify-between gap-3 border-t pt-5">
+                {step > 0 ? (
+                  <Button variant="outline" onClick={() => setStep(step - 1)}>
+                    Back
+                  </Button>
+                ) : (
+                  <span />
+                )}
+                <Button type="submit" aria-disabled={finishSetup.isPending}>
+                  {step === 0 && 'Next: categories'}
+                  {step === 1 && 'Next: subjects'}
+                  {step === 2 && (finishSetup.isPending ? 'Saving…' : 'Finish setup')}
+                </Button>
+              </div>
             </div>
-          </div>
-        </form>
+          </form>
+        </Tooltips>
       </main>
     </div>
   )

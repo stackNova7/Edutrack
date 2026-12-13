@@ -3,11 +3,11 @@ import { cn } from 'cn'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useSearchParams } from 'react-router'
 import { Button } from '@/components/ui/button'
-import { IconButton } from '@/components/ui/icon-button'
+import { IconButton, Tooltips } from '@/components/ui/icon-button'
 import { SkipLink } from '@/components/skip-link'
 import { Wordmark } from '@/components/wordmark'
 import { ItemSheetProvider } from '@/features/academics/item-sheet'
-import { CategoryDot } from '@/features/tasks/task-row'
+import { CategoryDot } from '@/features/tasks/task-details'
 import { TaskSheetProvider } from '@/features/tasks/task-sheet'
 import { useTasksAddress } from '@/features/tasks/use-tasks-address'
 import { useShortcutSetting } from '@/lib/device-settings'
@@ -56,9 +56,11 @@ export function AppLayout() {
 }
 
 const Sheets = ({ children }: { children: ReactNode }) => (
-  <TaskSheetProvider>
-    <ItemSheetProvider>{children}</ItemSheetProvider>
-  </TaskSheetProvider>
+  <Tooltips>
+    <TaskSheetProvider>
+      <ItemSheetProvider>{children}</ItemSheetProvider>
+    </TaskSheetProvider>
+  </Tooltips>
 )
 
 function PageArea() {

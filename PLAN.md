@@ -158,8 +158,16 @@ Left for later: notification settings come with the reminders in Phase 6, becaus
 
 Notes: the motif is a week strip of seven planner tabs (landing page, sign-in, setup, dashboard). Orange marks the one main action, today, and done work. In the light theme that orange is `#f24e08`, a shade deeper than the measured `#ff5b14`, so buttons and chart bars keep 3:1 contrast on cream. Headings and text use three weights at most. The logo is the name as text, in the app's own typeface (decided 2026-12-13).
 
+### Frontend 8 · Each page's code on demand ✅ (2026-12-13, branch `frontend/code-splitting`)
+- [x] Every page is a file of its own, fetched when it's opened. JavaScript for a first visit, gzipped: landing page 164 kB, Terms and Privacy 145 kB, sign-in and sign-up 171 kB (all were 239 kB); the app's own pages need 224 to 233 kB
+- [x] The page being opened is fetched while the API says who is asking, and the pages people usually open next are fetched two seconds later, so moving around feels the same as before
+- [x] A page that's slow shows "Opening…"; one that doesn't arrive says so and can be tried again, with the app's navigation still working
+- [x] Links to one part of a page (`/privacy#cookies`) land there, and a reload returns to the same place, also when the page's code is late
+- [x] Checked on the real build with files delayed, dropped and replaced by a newer version; tests for the loading code
+
+Pages are listed in `client/src/app/lazy-pages.ts`. Import a page from there, never from its own file.
+
 ### Still to build
-- [ ] Load each page's code only when it is opened (everything is in one 239 kB gzipped file now, which the landing page waits for too)
 - [ ] The same states, keyboard, theme, size and `ux-audit` checks for each new screen
 
 ---
@@ -196,6 +204,7 @@ Free providers, checked on 2026-12-13 (check again before building):
 - [ ] Playwright E2E: sign up → add assignment → see it on calendar → complete it
 - [ ] Security review, accessibility pass, load check on big task lists
 - [ ] GitHub Actions (lint + test on PR), deploy, README with screenshots, backups
+- [ ] On the host: send `index.html` for every page address and never let browsers cache it, so people get the new version's files after an update; the files in `/assets` can be cached for a year
 - [ ] Delete your account and download your data in Settings (the Privacy Policy says to write to us for both until then)
 - [ ] A way back in for people who forget their password
 - [ ] Fill in `operator.ts` and have the Terms and the Privacy Policy checked by someone who knows the law

@@ -1,6 +1,7 @@
 import { cn } from 'cn'
 import { Link, Outlet } from 'react-router'
 import { dayTab, WeekStrip } from '@/components/day-tab'
+import { Tooltips } from '@/components/ui/icon-button'
 import { Wordmark } from '@/components/wordmark'
 import { browserTimeZone, dayNumber, formatDate, longDate, todayIn, weekOf } from '@/lib/dates'
 import { useStartAtTop } from '@/lib/use-start-at-top'
@@ -58,7 +59,9 @@ export function AuthLayout() {
         className="grid content-start justify-items-center px-5 py-10 sm:px-10 lg:content-center focus-visible:outline-none"
       >
         <div className="w-full max-w-sm">
-          <Outlet />
+          <Tooltips>
+            <Outlet />
+          </Tooltips>
         </div>
       </main>
     </div>

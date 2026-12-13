@@ -6,7 +6,7 @@ import { EntryMark, KindMark } from '@/features/calendar/entry'
 import { byImportance, KIND_LABELS, kindOf, KINDS } from '@/features/calendar/calendar-view'
 import { COLUMNS } from '@/features/tasks/board-moves'
 import { STATUS_LABELS } from '@/features/tasks/labels'
-import { TaskDetails } from '@/features/tasks/task-row'
+import { TaskDetails } from '@/features/tasks/task-details'
 import {
   dayLabel,
   dayNumber,

@@ -1,17 +1,26 @@
 import { useEffect } from 'react'
 import { Navigate, Outlet, useLocation } from 'react-router'
 import { LoadError } from '@/components/ui/status'
-import { Wordmark } from '@/components/wordmark'
-import { LandingPage } from '@/features/site/landing-page'
 import { hasKnownAccount, rememberAccount } from '@/lib/device-settings'
 import { useSession } from '@/lib/queries'
 import type { User } from '@/lib/types'
+import { LandingPage, OPENED_NEXT } from './lazy-pages'
+import { OpeningScreen } from './opening'
 
 type Stage = 'signed-out' | 'setup' | 'ready'
 
 const stageOf = (user: User | null): Stage => {
   if (!user) return 'signed-out'
   return user.onboarded ? 'ready' : 'setup'
+}
+
+/** Fetches the pages that usually come next, once the current one has had time to load. */
+function usePreload(place: keyof typeof OPENED_NEXT | null) {
+  useEffect(() => {
+    if (!place) return
+    const timer = setTimeout(() => OPENED_NEXT[place].forEach((page) => void page.preload()), 2000)
+    return () => clearTimeout(timer)
+  }, [place])
 }
 
 /**
@@ -28,26 +37,23 @@ export function SessionGate({ needs }: { needs: Stage }) {
   }, [user])
 
   const isVisitor = user === undefined ? !hasKnownAccount() : user === null
-  if (isVisitor && location.pathname === '/') return <LandingPage />
+  const isLanding = isVisitor && location.pathname === '/'
+  usePreload(isLanding ? 'landing' : user === undefined ? null : stageOf(user))
+
+  if (isLanding) return <LandingPage />
 
   if (user === undefined) {
+    if (!session.isError) return <OpeningScreen />
     return (
       <main className="grid min-h-dvh place-items-center p-6">
-        {session.isError ? (
-          <div className="w-full max-w-md rounded-xl border bg-card">
-            <h1 className="sr-only">EduTrack</h1>
-            <LoadError
-              title="EduTrack didn’t open"
-              error={session.error}
-              onRetry={() => void session.refetch()}
-            />
-          </div>
-        ) : (
-          <div role="status" className="appears-late grid justify-items-center gap-1">
-            <Wordmark />
-            <p className="text-muted-foreground">Opening your planner…</p>
-          </div>
-        )}
+        <div className="w-full max-w-md rounded-xl border bg-card">
+          <h1 className="sr-only">EduTrack</h1>
+          <LoadError
+            title="EduTrack didn’t open"
+            error={session.error}
+            onRetry={() => void session.refetch()}
+          />
+        </div>
       </main>
     )
   }
