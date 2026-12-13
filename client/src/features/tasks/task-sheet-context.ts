@@ -1,8 +1,12 @@
 import { createContext, useContext } from 'react'
 import type { Task, TaskStatus } from '@/lib/types'
 
-/** What a new task starts with: the category, the day or the board's column being looked at. */
+/**
+ * What a new task starts with: the category, the day or the board's column being looked at, and
+ * the title when it was typed somewhere else already.
+ */
 export interface TaskStart {
+  title?: string | undefined
   status?: TaskStatus | undefined
   categoryId?: string | undefined
   date?: string | undefined

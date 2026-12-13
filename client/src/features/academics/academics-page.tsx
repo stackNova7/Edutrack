@@ -57,7 +57,7 @@ export function AcademicsPage() {
   return (
     <>
       <title>Academics · EduTrack</title>
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex items-center justify-between gap-2">
         <h1 className="text-3xl md:text-4xl">Academics</h1>
         <Button variant="outline" asChild>
           <Link to="/academics/subjects">

@@ -130,8 +130,9 @@ export const useCategories = () =>
       (await api<{ categories: Category[] }>('/categories', { signal })).categories,
   })
 
-export const useTasks = (search: URLSearchParams) =>
+export const useTasks = (search: URLSearchParams, enabled = true) =>
   useQuery({
+    enabled,
     queryKey: ['tasks', 'list', search.toString()],
     queryFn: ({ signal }) => api<TaskPage>(`/tasks?${search.toString()}`, { signal }),
     // Keeps the old list in place while the next page or filter loads.
@@ -174,8 +175,9 @@ export const useSubjects = () =>
       (await api<{ subjects: Subject[] }>('/subjects', { signal })).subjects,
   })
 
-export const useAcademicItems = (search: URLSearchParams) =>
+export const useAcademicItems = (search: URLSearchParams, enabled = true) =>
   useQuery({
+    enabled,
     queryKey: ['academic-items', 'list', search.toString()],
     queryFn: ({ signal }) => api<AcademicPage>(`/academic-items?${search.toString()}`, { signal }),
     placeholderData: keepPreviousData,

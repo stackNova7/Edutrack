@@ -2,7 +2,7 @@
 
 A workspace for students to plan their day, manage tasks and coursework, keep track of deadlines, build habits and see how they are progressing.
 
-Status: **the first screens are in place.** People can create an account, set up their planner, see their day on the dashboard, manage their tasks as a list or a board, keep track of their coursework, see what is due on a calendar and change their settings, on a phone or a computer, in a light or dark theme. The API for the first release is complete; a command palette and a landing page come next (see [PLAN.md](PLAN.md)).
+Status: **the first screens are in place.** People can create an account, set up their planner, see their day on the dashboard, manage their tasks as a list or a board, keep track of their coursework, see what is due on a calendar, jump to anything with Ctrl+K and change their settings, on a phone or a computer, in a light or dark theme. The API for the first release is complete; a landing page comes next (see [PLAN.md](PLAN.md)).
 
 ## Stack
 
@@ -58,7 +58,7 @@ Database commands (run with `-w server`): `db:generate` rebuilds the Prisma clie
 ```
 client/
   src/
-    app/             the frame around every page: navigation, session check, shortcuts
+    app/             the frame around every page: navigation, session check, command palette, shortcuts
     components/      shared parts, such as the list page and the side sheet with a form;
                      ui/ holds the buttons, fields, dialogs and menus
     features/        one folder per area: auth, setup, dashboard, tasks,

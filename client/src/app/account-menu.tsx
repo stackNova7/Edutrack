@@ -74,7 +74,7 @@ export function AccountMenu({ compact = false }: { compact?: boolean }) {
               onCheckedChange={(on) => setShortcuts(on ? 'on' : 'off')}
               onSelect={(event) => event.preventDefault()}
             >
-              N adds something new, / searches
+              N adds something new, / searches the list
             </MenuCheckboxItem>
           </>
         )}

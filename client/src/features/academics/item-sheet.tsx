@@ -66,7 +66,7 @@ function ItemForm({ item, start, onDirtyChange, onDone }: ItemFormProps) {
 
   const form = useForm(
     {
-      title: item?.title ?? '',
+      title: item?.title ?? start?.title ?? '',
       type: item?.type ?? ('assignment' as AcademicType),
       subjectId: item?.subjectId ?? start?.subjectId ?? '',
       date: item?.due?.date ?? start?.date ?? '',

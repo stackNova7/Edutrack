@@ -139,12 +139,19 @@ Left for later: notification settings come with the reminders in Phase 6, becaus
 - [x] Archive: put a task away from its card, its sheet or the Done list, with Undo; find, change, restore or delete it on its own page
 - [x] The same states, keyboard, theme, size and `ux-audit` checks; tests for the moves, columns, archive and address
 
+### Frontend 6 · Command palette ✅ (2026-12-13, branch `frontend/palette`)
+- [x] Opens from any page with Ctrl+K (⌘K on a Mac), or with the Search button in the sidebar, rail and phone header
+- [x] Goes to any page, category or subject, adds a task or coursework, changes the colours and signs out
+- [x] Finds tasks and coursework by title or notes, unfinished first, and opens them where you are; the rest of a long list opens on its page
+- [x] What was typed becomes the title when adding something new
+- [x] Stays out of the way of an open sheet, so unsaved work can't be lost
+- [x] The same states, keyboard, theme, size and `ux-audit` checks; tests for the matching and the order of results
+
 Notes: the motif is a week strip of seven planner tabs (sign-in, setup, dashboard). Orange marks the one main action, today, and done work. In the light theme that orange is `#f24e08`, a shade deeper than the measured `#ff5b14`, so buttons and chart bars keep 3:1 contrast on cream. Headings and text use three weights at most. The wordmark and favicon are plain-text placeholders until there is a real logo.
 
 ### Still to build
-- [ ] Command palette
 - [ ] Landing page, Terms of Service and Privacy Policy
-- [ ] Load each page's code only when it is opened (everything is in one 225 kB gzipped file now)
+- [ ] Load each page's code only when it is opened (everything is in one 230 kB gzipped file now)
 - [ ] The same states, keyboard, theme, size and `ux-audit` checks for each new screen
 
 ---

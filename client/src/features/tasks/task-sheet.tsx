@@ -82,7 +82,7 @@ function TaskForm({ task, start, onDirtyChange, onDone }: TaskFormProps) {
 
   const form = useForm(
     {
-      title: task?.title ?? '',
+      title: task?.title ?? start?.title ?? '',
       date: task?.due?.date ?? start?.date ?? '',
       time: task?.due?.time ?? '',
       priority: task?.priority ?? ('medium' as TaskPriority),
