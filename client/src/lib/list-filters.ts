@@ -32,7 +32,7 @@ export const splitIds = (value: string | null) =>
 /** Reads the view, search and page from an address, ignoring anything it doesn't know. */
 export function readBasics<View extends string>(
   search: URLSearchParams,
-  views: Views<View>,
+  views: Partial<Views<View>>,
   plainView: View,
 ): ListFilters<View> {
   const view = search.get('view') ?? ''

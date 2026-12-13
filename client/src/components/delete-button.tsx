@@ -11,12 +11,21 @@ interface DeleteButtonProps {
   noun: string
   /** What else goes, or stays. */
   consequence: string
+  /** Only the icon on phones, for a row with other buttons in it. */
+  isCompact?: boolean
   onDelete: () => Promise<unknown>
   onDeleted: () => void
 }
 
 /** Deletes something for good, after asking. */
-export function DeleteButton({ name, noun, consequence, onDelete, onDeleted }: DeleteButtonProps) {
+export function DeleteButton({
+  name,
+  noun,
+  consequence,
+  isCompact = false,
+  onDelete,
+  onDeleted,
+}: DeleteButtonProps) {
   const [isAsking, setIsAsking] = useState(false)
   const [isDeleting, setIsDeleting] = useState(false)
 
@@ -38,7 +47,7 @@ export function DeleteButton({ name, noun, consequence, onDelete, onDeleted }: D
     <>
       <Button variant="danger" aria-disabled={isDeleting} onClick={() => setIsAsking(true)}>
         <TrashIcon aria-hidden />
-        Delete
+        <span className={isCompact ? 'max-sm:sr-only' : undefined}>Delete</span>
       </Button>
       <ConfirmDialog
         open={isAsking}

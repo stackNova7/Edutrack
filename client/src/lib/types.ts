@@ -56,6 +56,7 @@ export interface Task {
   category: CategoryRef | null
   due: Due | null
   isOverdue: boolean
+  archived: boolean
   subtasks: Subtask[]
 }
 

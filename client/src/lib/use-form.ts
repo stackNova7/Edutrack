@@ -3,6 +3,7 @@ import { ApiError, errorMessage } from './api'
 
 type Rules<V> = { [K in keyof V]?: (value: V[K], values: V) => string | undefined }
 type Errors<V> = { [K in keyof V]?: string }
+type Save<V> = (values: V) => Promise<unknown>
 
 const firstKey = <V>(values: V, errors: Errors<V>) =>
   (Object.keys(values as object) as (keyof V & string)[]).find((name) => errors[name])
@@ -47,6 +48,34 @@ export function useForm<V extends Record<string, unknown>>(initial: V, rules: Ru
     const first = firstKey(values, found)
     const control = first && form.elements.namedItem(first)
     if (control instanceof HTMLElement) control.focus()
+  }
+
+  /** Checks everything, then saves. For a button that does more than submitting the form. */
+  const send = async (save: Save<V>, form: HTMLFormElement) => {
+    if (isSubmitting) return
+
+    const found: Errors<V> = {}
+    for (const name of Object.keys(values) as (keyof V)[]) found[name] = check(name, values)
+    if (firstKey(values, found)) {
+      showErrors(form, found)
+      return
+    }
+
+    setFailure(undefined)
+    setIsSubmitting(true)
+    try {
+      await save(values)
+    } catch (error) {
+      const fields = error instanceof ApiError ? error.fields : {}
+      const rejected: Errors<V> = {}
+      for (const name of Object.keys(values) as (keyof V & string)[]) {
+        rejected[name] = fields[name]?.[0]
+      }
+      if (firstKey(values, rejected)) showErrors(form, rejected)
+      else setFailure(errorMessage(error))
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   return {
@@ -94,34 +123,10 @@ export function useForm<V extends Record<string, unknown>>(initial: V, rules: Ru
       setErrors((current) => ({ ...current, [name]: message }))
     },
 
-    submit:
-      (save: (values: V) => Promise<unknown>) => async (event: FormEvent<HTMLFormElement>) => {
-        event.preventDefault()
-        const form = event.currentTarget
-        if (isSubmitting) return
-
-        const found: Errors<V> = {}
-        for (const name of Object.keys(values) as (keyof V)[]) found[name] = check(name, values)
-        if (firstKey(values, found)) {
-          showErrors(form, found)
-          return
-        }
-
-        setFailure(undefined)
-        setIsSubmitting(true)
-        try {
-          await save(values)
-        } catch (error) {
-          const fields = error instanceof ApiError ? error.fields : {}
-          const rejected: Errors<V> = {}
-          for (const name of Object.keys(values) as (keyof V & string)[]) {
-            rejected[name] = fields[name]?.[0]
-          }
-          if (firstKey(values, rejected)) showErrors(form, rejected)
-          else setFailure(errorMessage(error))
-        } finally {
-          setIsSubmitting(false)
-        }
-      },
+    send,
+    submit: (save: Save<V>) => (event: FormEvent<HTMLFormElement>) => {
+      event.preventDefault()
+      return send(save, event.currentTarget)
+    },
   }
 }

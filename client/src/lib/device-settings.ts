@@ -69,6 +69,10 @@ applyTheme(theme.get())
 deviceIsDark.addEventListener('change', () => applyTheme(theme.get()))
 export const useTheme = () => useSetting(theme)
 
+// Which way My Tasks was last looked at, so it opens that way the next time.
+const taskLayout = deviceSetting('edutrack-task-layout', ['list', 'board'] as const, 'list')
+export const useTaskLayout = () => useSetting(taskLayout)
+
 /**
  * One-letter shortcuts can clash with speech control and other tools, so people can turn
  * them off (WCAG 2.1.4).

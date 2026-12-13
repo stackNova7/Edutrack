@@ -50,11 +50,11 @@ interface FormSheetFooterProps {
   failure: string | undefined
   isSubmitting: boolean
   submitLabel: string
-  /** A delete button, when there is something to delete. */
+  /** What else can be done with something that exists already, such as deleting it. */
   children?: ReactNode
 }
 
-/** The sheet's last row, always in view: deleting on the left, saving on the right. */
+/** The sheet's last row, always in view: other actions on the left, saving on the right. */
 export function FormSheetFooter({ children, ...props }: FormSheetFooterProps) {
   return (
     <footer className="grid gap-3 border-t px-5 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]">

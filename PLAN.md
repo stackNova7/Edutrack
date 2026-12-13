@@ -15,7 +15,7 @@ Order of work: **Backend MVP → Frontend MVP (user directs the UI) → later ph
 | Frontend | React + TypeScript (Vite), React Router, TanStack Query |
 | UI | Tailwind CSS + shadcn/ui (via the shadcn MCP server), lucide icons, Motion for subtle animation |
 | Charts | Recharts (shadcn chart wrappers) |
-| Kanban / calendar | dnd-kit for drag-and-drop; calendar built on shadcn primitives |
+| Kanban / calendar | The browser's own drag and drop, with a menu on each card for keyboards and touch screens; calendar built on shadcn primitives |
 | Backend | Node.js + Express + TypeScript, Zod validation |
 | Database | PostgreSQL in Docker + Prisma ORM and migrations |
 | Auth | Argon2 password hashing, JWT in secure HTTP-only cookies, refresh token, rate limiting |
@@ -132,13 +132,19 @@ Where it applies: a marketing landing page (taste skill fits here), and the same
 
 Left for later: notification settings come with the reminders in Phase 6, because nothing sends any yet. Study days are saved, but no screen uses them yet; the Daily Planner (Phase 4) is the first that can.
 
+### Frontend 5 · Task board and archive ✅ (2026-12-13, branch `frontend/board`)
+- [x] My Tasks as a list or a board, with the same search and filters; each device remembers the last one used
+- [x] Board: To do, In progress and Done, with a count and an add button in every column
+- [x] Move a task by dragging it, or from the menu on its card. It moves at once and goes back if saving fails
+- [x] Archive: put a task away from its card, its sheet or the Done list, with Undo; find, change, restore or delete it on its own page
+- [x] The same states, keyboard, theme, size and `ux-audit` checks; tests for the moves, columns, archive and address
+
 Notes: the motif is a week strip of seven planner tabs (sign-in, setup, dashboard). Orange marks the one main action, today, and done work. In the light theme that orange is `#f24e08`, a shade deeper than the measured `#ff5b14`, so buttons and chart bars keep 3:1 contrast on cream. Headings and text use three weights at most. The wordmark and favicon are plain-text placeholders until there is a real logo.
 
 ### Still to build
-- [ ] My Tasks: Kanban view and the archive (the API supports archiving already)
 - [ ] Command palette
 - [ ] Landing page, Terms of Service and Privacy Policy
-- [ ] Load each page's code only when it is opened (everything is in one 219 kB gzipped file now)
+- [ ] Load each page's code only when it is opened (everything is in one 225 kB gzipped file now)
 - [ ] The same states, keyboard, theme, size and `ux-audit` checks for each new screen
 
 ---

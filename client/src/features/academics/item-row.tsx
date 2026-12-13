@@ -30,9 +30,8 @@ export function ItemRow({ item, today, timeZone, onTodayCard = false }: ItemRowP
   return (
     <TickRow
       title={item.title}
-      tickLabel={tickLabel(item)}
+      tick={{ label: tickLabel(item), onTick: () => toggle(item) }}
       isDone={isDone}
-      onTick={() => toggle(item)}
       onOpen={() => editItem(item)}
       action={
         canComplete && (

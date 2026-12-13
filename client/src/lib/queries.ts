@@ -2,6 +2,7 @@ import {
   keepPreviousData,
   queryOptions,
   useMutation,
+  useMutationState,
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query'
@@ -23,6 +24,7 @@ import type {
   Task,
   TaskInput,
   TaskPage,
+  TaskStatus,
   User,
 } from './types'
 
@@ -136,6 +138,26 @@ export const useTasks = (search: URLSearchParams) =>
     placeholderData: keepPreviousData,
   })
 
+/**
+ * The tasks of each column of the board. They load as one, because a task that moves is in two
+ * columns or none while only half of them are up to date.
+ */
+export const useTaskColumns = (searches: Record<TaskStatus, URLSearchParams>) =>
+  useQuery({
+    queryKey: ['tasks', 'board', ...Object.values(searches).map(String)],
+    queryFn: async ({ signal }) => {
+      const load = (status: TaskStatus) =>
+        api<TaskPage>(`/tasks?${searches[status].toString()}`, { signal })
+      const [todo, in_progress, completed] = await Promise.all([
+        load('todo'),
+        load('in_progress'),
+        load('completed'),
+      ])
+      return { todo, in_progress, completed }
+    },
+    placeholderData: keepPreviousData,
+  })
+
 export const taskQuery = (id: string) =>
   queryOptions({
     queryKey: ['tasks', 'one', id],
@@ -176,9 +198,11 @@ export const academicItemQuery = (id: string) =>
 function useChange<Input, Output>(
   shownIn: readonly string[],
   mutationFn: (input: Input) => Promise<Output>,
+  mutationKey?: readonly string[],
 ) {
   const client = useQueryClient()
   return useMutation({
+    mutationKey,
     mutationFn,
     onSettled: (_output, error) => {
       const reloaded = Promise.all(
@@ -189,18 +213,35 @@ function useChange<Input, Output>(
   })
 }
 
-const useTaskMutation = <Input, Output>(save: (input: Input) => Promise<Output>) =>
-  useChange(['tasks', 'dashboard', 'calendar', 'categories'], save)
+const useTaskMutation = <Input, Output>(
+  save: (input: Input) => Promise<Output>,
+  mutationKey?: readonly string[],
+) => useChange(['tasks', 'dashboard', 'calendar', 'categories'], save, mutationKey)
 
 export const useCreateTask = () =>
   useTaskMutation((body: Partial<TaskInput> & { title: string; subtasks?: { title: string }[] }) =>
     api<{ task: Task }>('/tasks', { method: 'POST', body }),
   )
 
+export interface TaskChange extends Partial<TaskInput> {
+  id: string
+  archived?: boolean
+}
+
+const UPDATE_TASK = ['update-task'] as const
+
 export const useUpdateTask = () =>
-  useTaskMutation(({ id, ...body }: Partial<TaskInput> & { id: string }) =>
-    api<{ task: Task }>(`/tasks/${id}`, { method: 'PATCH', body }),
+  useTaskMutation(
+    ({ id, ...body }: TaskChange) => api<{ task: Task }>(`/tasks/${id}`, { method: 'PATCH', body }),
+    UPDATE_TASK,
   )
+
+/** The changes to tasks that are being saved right now, oldest first. */
+export const useUnsavedTaskChanges = () =>
+  useMutationState({
+    filters: { mutationKey: UPDATE_TASK, status: 'pending' },
+    select: (mutation) => mutation.state.variables as TaskChange,
+  })
 
 export const useDeleteTask = () =>
   useTaskMutation((id: string) => api(`/tasks/${id}`, { method: 'DELETE' }))

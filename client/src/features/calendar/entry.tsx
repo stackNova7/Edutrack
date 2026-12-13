@@ -4,7 +4,7 @@ import { TickRow } from '@/components/tick-row'
 import { isFinished, tickLabel, TYPE_LABELS } from '@/features/academics/labels'
 import { useItemStatus } from '@/features/academics/use-item-status'
 import { CategoryDot, Priority } from '@/features/tasks/task-row'
-import { useCompleteTask } from '@/features/tasks/use-complete-task'
+import { useTaskStatus } from '@/features/tasks/use-task-status'
 import { formatTime } from '@/lib/dates'
 import type { CalendarEntry } from '@/lib/types'
 import { type Kind, kindOf } from './calendar-view'
@@ -128,7 +128,7 @@ export function EntryRow({
   isOpening,
   onOpen,
 }: Omit<EntryButtonProps, 'lines' | 'showDetails'>) {
-  const task = useCompleteTask()
+  const task = useTaskStatus()
   const item = useItemStatus()
   const [label, isDone, tick] =
     entry.kind === 'task'
@@ -145,9 +145,8 @@ export function EntryRow({
   return (
     <TickRow
       title={entry.title}
-      tickLabel={label}
+      tick={{ label, onTick: tick }}
       isDone={isDone}
-      onTick={tick}
       onOpen={onOpen}
       isOpening={isOpening}
     >

@@ -122,7 +122,10 @@ export const formatTime = (time: string) =>
     hour: 'numeric',
     minute: '2-digit',
     timeZone: 'UTC',
-  }).format(new Date(`2027-01-04T${time}:00Z`))
+  })
+    .format(new Date(`2027-01-04T${time}:00Z`))
+    // "6:00 PM" stays on one line.
+    .replace(/\s/g, '\u00a0')
 
 /** When a moment the API sent was, in the person's own time zone: "Yesterday, 18:30". */
 export function momentLabel(moment: string, timeZone: string, today: string) {
