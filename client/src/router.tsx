@@ -11,6 +11,7 @@ import { CalendarPage } from '@/features/calendar/calendar-page'
 import { DashboardPage } from '@/features/dashboard/dashboard-page'
 import { SettingsPage } from '@/features/settings/settings-page'
 import { SetupPage } from '@/features/setup/setup-page'
+import { ArchivePage } from '@/features/tasks/archive-page'
 import { TasksPage } from '@/features/tasks/tasks-page'
 
 export const router = createBrowserRouter([
@@ -41,6 +42,7 @@ export const router = createBrowserRouter([
             children: [
               { path: '/', Component: DashboardPage },
               { path: '/tasks', Component: TasksPage },
+              { path: '/tasks/archive', Component: ArchivePage },
               { path: '/calendar', Component: CalendarPage },
               { path: '/academics', Component: AcademicsPage },
               { path: '/academics/subjects', Component: SubjectsPage },

@@ -1,6 +1,6 @@
 import { FunnelSimpleIcon, MagnifyingGlassIcon, XIcon } from '@phosphor-icons/react'
 import { cn } from 'cn'
-import { type FocusEvent, type ReactNode, useEffect, useEffectEvent, useRef, useState } from 'react'
+import { type ReactNode, useEffect, useEffectEvent, useRef, useState } from 'react'
 import { Link, Navigate } from 'react-router'
 import { useShortcut } from '@/app/use-shortcuts'
 import { Button } from '@/components/ui/button'
@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input'
 import { Menu, MenuCheckboxItem, MenuContent, MenuLabel, MenuTrigger } from '@/components/ui/menu'
 import { Card, EmptyState, LoadError, LoadingRows } from '@/components/ui/status'
 import { PAGE_SIZE } from '@/lib/list-filters'
+import { useKeepPlace } from '@/lib/use-keep-place'
 
 // The parts My Tasks and Academics are both built from, from the views down to the page buttons.
 
@@ -17,7 +18,7 @@ const bringIntoView = (tab: HTMLElement | null) =>
 
 interface ViewTabsProps<View extends string> {
   label: string
-  views: Record<View, { label: string }>
+  views: Partial<Record<View, { label: string }>>
   current: View
   addressOf: (view: View) => URLSearchParams
 }
@@ -30,7 +31,7 @@ export function ViewTabs<View extends string>(props: ViewTabsProps<View>) {
       className="-mx-4 mt-5 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0"
     >
       <ul className="flex w-max min-w-full gap-1 border-b">
-        {(Object.keys(props.views) as View[]).map((view) => {
+        {(Object.entries(props.views) as [View, { label: string }][]).map(([view, { label }]) => {
           const isCurrent = props.current === view
           return (
             <li key={view}>
@@ -45,7 +46,7 @@ export function ViewTabs<View extends string>(props: ViewTabsProps<View>) {
                     : 'border-transparent text-muted-foreground hover:bg-foreground/7 active:bg-foreground/12',
                 )}
               >
-                {props.views[view].label}
+                {label}
               </Link>
             </li>
           )
@@ -203,35 +204,6 @@ interface ListCardProps<Data> {
   noMatch: string
   empty: ReactNode
   children: (data: Data) => ReactNode
-}
-
-/**
- * Keeps a keyboard user's place when the row they were on leaves the list, as a ticked-off one
- * does: the focus goes to the row that took its place, or to the list once it's empty.
- */
-function useKeepPlace(data: unknown) {
-  const list = useRef<HTMLElement>(null)
-  const row = useRef(-1)
-  const rows = () => [...(list.current?.querySelectorAll(':scope > ul > li') ?? [])]
-
-  useEffect(() => {
-    if (row.current < 0 || document.activeElement !== document.body) return
-    const next = rows()[Math.min(row.current, rows().length - 1)]
-    const target = next?.querySelector<HTMLElement>('input, button, a') ?? list.current
-    target?.focus()
-  }, [data])
-
-  return {
-    ref: list,
-    tabIndex: -1,
-    onFocus: (event: FocusEvent<HTMLElement>) => {
-      row.current = rows().findIndex((item) => item.contains(event.target))
-    },
-    onBlur: (event: FocusEvent<HTMLElement>) => {
-      // Leaving on purpose. A row that was removed isn't in the page any more.
-      if (event.target.isConnected) row.current = -1
-    },
-  }
 }
 
 /** The list itself, or why there isn't one: loading, failed, nothing matching, nothing yet. */

@@ -5,14 +5,16 @@ import { TickBox } from './tick-box'
 
 interface TickRowProps {
   title: string
-  tickLabel: string
+  /** Left out for something that is only being looked at, like an archived task. */
+  tick?: { label: string; onTick: () => void }
   isDone: boolean
-  onTick: () => void
   onOpen: () => void
   /** While what the row opens is still loading. */
   isOpening?: boolean
   /** A button of the row's own, beside the details where there's room. */
   action?: ReactNode
+  /** A small button of the row's own, which stays beside the title on phones too. */
+  sideAction?: ReactNode
   /** The details under the title, as list items. */
   children: ReactNode
 }
@@ -24,12 +26,15 @@ export function TickRow(props: TickRowProps) {
       aria-busy={props.isOpening}
       className={cn(
         'relative flex items-start gap-1 py-2 pr-4 pl-2.5 transition-colors duration-150 hover:bg-secondary/60 sm:pr-5',
+        !props.tick && 'pl-5',
         props.isOpening && 'opacity-60 transition-opacity delay-200',
       )}
     >
-      <TickBox label={props.tickLabel} checked={props.isDone} onChange={props.onTick} />
+      {props.tick && (
+        <TickBox label={props.tick.label} checked={props.isDone} onChange={props.tick.onTick} />
+      )}
       <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 py-2.5">
-        <div className="min-w-48 flex-1">
+        <div className={cn('flex-1', props.action ? 'min-w-48' : 'min-w-0')}>
           <button
             type="button"
             onClick={props.onOpen}
@@ -47,11 +52,12 @@ export function TickRow(props: TickRowProps) {
         </div>
         {props.action}
       </div>
+      {props.sideAction && <div className="relative z-10 sm:self-center">{props.sideAction}</div>}
       <CaretRightIcon
         aria-hidden
         className={cn(
           'size-4 shrink-0 text-muted-foreground',
-          props.action ? 'sm:self-center max-sm:mt-3.5' : 'mt-3.5',
+          props.action || props.sideAction ? 'sm:self-center max-sm:mt-3.5' : 'mt-3.5',
         )}
       />
     </li>

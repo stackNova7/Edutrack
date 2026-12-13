@@ -2,7 +2,7 @@
 
 A workspace for students to plan their day, manage tasks and coursework, keep track of deadlines, build habits and see how they are progressing.
 
-Status: **the first screens are in place.** People can create an account, set up their planner, see their day on the dashboard, manage their tasks, keep track of their coursework, see what is due on a calendar and change their settings, on a phone or a computer, in a light or dark theme. The API for the first release is complete; a board view and an archive for tasks come next (see [PLAN.md](PLAN.md)).
+Status: **the first screens are in place.** People can create an account, set up their planner, see their day on the dashboard, manage their tasks as a list or a board, keep track of their coursework, see what is due on a calendar and change their settings, on a phone or a computer, in a light or dark theme. The API for the first release is complete; a command palette and a landing page come next (see [PLAN.md](PLAN.md)).
 
 ## Stack
 

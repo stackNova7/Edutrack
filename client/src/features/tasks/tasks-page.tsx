@@ -1,114 +1,124 @@
-import { PlusIcon } from '@phosphor-icons/react'
+import { ArchiveIcon, KanbanIcon, ListIcon, PlusIcon } from '@phosphor-icons/react'
+import { cn } from 'cn'
 import { Link } from 'react-router'
-import {
-  FilterChips,
-  FilterMenu,
-  ListCard,
-  Pager,
-  SearchBox,
-  ViewTabs,
-} from '@/components/list-page'
+import { ListCard, Pager, ViewTabs } from '@/components/list-page'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/status'
 import { todayIn } from '@/lib/dates'
-import { toggled } from '@/lib/list-filters'
-import { useCategories, useTasks, useUser } from '@/lib/queries'
+import { useTaskLayout } from '@/lib/device-settings'
+import { useTasks, useUser } from '@/lib/queries'
 import type { Category } from '@/lib/types'
-import { useListFilters } from '@/lib/use-list-filters'
-import { PRIORITIES, PRIORITY_LABELS } from './labels'
-import { filtersToQuery, filtersToSearch, readFilters, type View, VIEWS } from './task-filters'
+import { Board } from './board'
+import { BOARD_VIEWS, filtersToQuery, type Layout, type View, VIEWS } from './task-filters'
 import { TaskRow } from './task-row'
 import { useTaskSheet } from './task-sheet-context'
+import { TaskToolbar } from './task-toolbar'
+import { type TaskFilterState, useTaskFilters } from './use-task-filters'
 
 export function TasksPage() {
-  const { timeZone } = useUser()
-  const { addTask } = useTaskSheet()
-  const { filters, addressWith, addressOfPage, narrow, goToPage } = useListFilters(
-    readFilters,
-    filtersToSearch,
-  )
-  const { view, text, priorities, categoryIds } = filters
-  const tasks = useTasks(filtersToQuery(filters))
-  const categories = useCategories()
-
-  const chips = [
-    ...categoryIds.map((id) => ({
-      key: id,
-      label: categories.data?.find((category) => category.id === id)?.name ?? 'Category',
-      onRemove: () => narrow({ categoryIds: toggled(categoryIds, id) }),
-    })),
-    ...priorities.map((priority) => ({
-      key: priority,
-      label: `${PRIORITY_LABELS[priority]} priority`,
-      onRemove: () => narrow({ priorities: toggled(priorities, priority) }),
-    })),
-  ]
-  const clearAll = () => narrow({ categoryIds: [], priorities: [], text: '' })
-  // A category with nothing open yet is a place to add work, not a search that found nothing.
-  const onlyCategory =
-    view === 'open' && chips.length === 1 && !text.trim()
-      ? categories.data?.find(({ id }) => id === categoryIds[0])
-      : undefined
+  const state = useTaskFilters()
+  const { layout, view } = state.filters
 
   return (
     <>
       <title>My Tasks · EduTrack</title>
-      <h1 className="text-3xl md:text-4xl">My Tasks</h1>
-      <ViewTabs
-        label="Task views"
-        views={VIEWS}
-        current={view}
-        addressOf={(next) => addressWith({ view: next })}
-      />
-
-      <div className="mt-5 flex items-end justify-between gap-2">
-        <SearchBox
-          label="Search tasks"
-          applied={text}
-          onSearch={(next) => narrow({ text: next })}
-        />
-        <FilterMenu
-          groups={[
-            {
-              label: 'Priority',
-              options: PRIORITIES.map((priority) => ({
-                value: priority,
-                label: PRIORITY_LABELS[priority],
-                checked: priorities.includes(priority),
-                onToggle: () => narrow({ priorities: toggled(priorities, priority) }),
-              })),
-            },
-            {
-              label: 'Category',
-              options: (categories.data ?? []).map(({ id, name }) => ({
-                value: id,
-                label: name,
-                checked: categoryIds.includes(id),
-                onToggle: () => narrow({ categoryIds: toggled(categoryIds, id) }),
-              })),
-            },
-          ]}
-        />
+      <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+        <h1 className="mr-auto text-3xl md:text-4xl">My Tasks</h1>
+        <LayoutSwitch state={state} />
+        <Button variant="outline" className="max-sm:w-11 max-sm:px-0" asChild>
+          <Link to="/tasks/archive">
+            <ArchiveIcon aria-hidden />
+            <span className="max-sm:sr-only">Archive</span>
+          </Link>
+        </Button>
       </div>
-      <FilterChips chips={chips} onClear={clearAll} />
+      <ViewTabs<View>
+        label="Task views"
+        views={layout === 'board' ? BOARD_VIEWS : VIEWS}
+        current={view}
+        addressOf={(next) => state.addressWith({ view: next })}
+      />
+      <TaskToolbar state={state} label="Search tasks" />
+      {layout === 'board' ? <Board state={state} /> : <TaskList state={state} />}
+    </>
+  )
+}
 
+const LAYOUTS = {
+  list: { label: 'List', icon: ListIcon },
+  board: { label: 'Board', icon: KanbanIcon },
+}
+
+/** Shows the same tasks as a list or a board. The choice is kept for the next visit. */
+function LayoutSwitch({ state }: { state: TaskFilterState }) {
+  const [, saveLayout] = useTaskLayout()
+  const { layout: current, view } = state.filters
+
+  return (
+    <nav aria-label="Layout" className="flex rounded-md border border-input bg-card">
+      {(Object.keys(LAYOUTS) as Layout[]).map((layout) => {
+        const { label, icon: LayoutIcon } = LAYOUTS[layout]
+        const isCurrent = layout === current
+        // The board has no tabs for late and done tasks: it has them all in its columns.
+        const nextView = layout === 'board' && !BOARD_VIEWS[view] ? 'open' : view
+        return (
+          <Link
+            key={layout}
+            to={{ search: state.addressWith({ layout, view: nextView }).toString() }}
+            aria-current={isCurrent ? 'true' : undefined}
+            onClick={() => saveLayout(layout)}
+            className={cn(
+              'flex h-10.5 min-w-11 items-center justify-center gap-2 px-2.5 transition-colors duration-150 first:rounded-l-[11px] last:rounded-r-[11px] sm:px-3.5 [&_svg]:size-5',
+              isCurrent
+                ? 'bg-foreground font-semibold text-background'
+                : 'text-muted-foreground hover:bg-foreground/7 active:bg-foreground/12',
+            )}
+          >
+            <LayoutIcon aria-hidden weight={isCurrent ? 'bold' : 'regular'} />
+            <span className="max-sm:sr-only">{label}</span>
+          </Link>
+        )
+      })}
+    </nav>
+  )
+}
+
+function TaskList({ state }: { state: TaskFilterState }) {
+  const { timeZone } = useUser()
+  const { addTask } = useTaskSheet()
+  const { filters } = state
+  const { view } = filters
+  const tasks = useTasks(filtersToQuery(filters))
+  const today = todayIn(timeZone)
+  // A category with nothing open yet is a place to add work, not a search that found nothing.
+  const onlyCategory = view === 'open' ? state.onlyCategory : undefined
+
+  return (
+    <>
       <ListCard
         label={`${VIEWS[view].label} tasks`}
         query={tasks}
         loadingLabel="Loading your tasks"
         errorTitle="Your tasks didn’t load"
-        onClear={!onlyCategory && (chips.length > 0 || text.trim()) ? clearAll : undefined}
+        onClear={!onlyCategory && state.isNarrowed ? state.clearAll : undefined}
         noMatch="No tasks match that search and filter."
         empty={
           <EmptyView
             view={view}
             category={onlyCategory}
-            onAdd={() => addTask({ categoryId: onlyCategory?.id })}
+            onAdd={() =>
+              addTask({
+                categoryId: onlyCategory?.id,
+                date: view === 'today' ? today : undefined,
+              })
+            }
           />
         }
       >
         {(page) =>
-          page.tasks.map((task) => <TaskRow key={task.id} task={task} today={todayIn(timeZone)} />)
+          page.tasks.map((task) => (
+            <TaskRow key={task.id} task={task} today={today} canArchive={view === 'done'} />
+          ))
         }
       </ListCard>
 
@@ -116,8 +126,8 @@ export function TasksPage() {
         query={tasks}
         page={filters.page}
         nouns={['task', 'tasks']}
-        addressOf={addressOfPage}
-        onPage={goToPage}
+        addressOf={state.addressOfPage}
+        onPage={state.goToPage}
       />
     </>
   )

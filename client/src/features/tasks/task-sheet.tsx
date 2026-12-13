@@ -1,4 +1,4 @@
-import { PlusIcon, XIcon } from '@phosphor-icons/react'
+import { ArchiveIcon, ArrowUUpLeftIcon, PlusIcon, XIcon } from '@phosphor-icons/react'
 import { type ReactNode, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { DeleteButton } from '@/components/delete-button'
@@ -24,6 +24,7 @@ import { useForm } from '@/lib/use-form'
 import { useFormSheet } from '@/lib/use-form-sheet'
 import { PRIORITIES, PRIORITY_LABELS, STATUS_LABELS } from './labels'
 import { TaskSheetContext, type TaskStart } from './task-sheet-context'
+import { useArchiveTask } from './use-archive-task'
 
 const MAX_SUBTASKS = 50
 
@@ -69,6 +70,7 @@ function TaskForm({ task, start, onDirtyChange, onDone }: TaskFormProps) {
   const createTask = useCreateTask()
   const updateTask = useUpdateTask()
   const deleteTask = useDeleteTask()
+  const { saveArchived } = useArchiveTask()
   const addSubtask = useAddSubtask(task?.id ?? '')
   const [newSubtasks, setNewSubtasks] = useState<string[]>([])
   // Held here so a subtask that was typed but not added yet is saved with the task.
@@ -85,7 +87,7 @@ function TaskForm({ task, start, onDirtyChange, onDone }: TaskFormProps) {
       time: task?.due?.time ?? '',
       priority: task?.priority ?? ('medium' as TaskPriority),
       categoryId: task?.categoryId ?? start?.categoryId ?? '',
-      status: task?.status ?? ('todo' as TaskStatus),
+      status: task?.status ?? start?.status ?? ('todo' as TaskStatus),
       description: task?.description ?? '',
     },
     {
@@ -105,7 +107,8 @@ function TaskForm({ task, start, onDirtyChange, onDone }: TaskFormProps) {
     onDirtyChange(true)
   }
 
-  const save = async (values: typeof form.values) => {
+  /** Archiving saves what was typed too. */
+  const save = async (values: typeof form.values, archived = task?.archived) => {
     const input: TaskInput = {
       title: values.title.trim(),
       description: values.description.trim() || null,
@@ -117,14 +120,20 @@ function TaskForm({ task, start, onDirtyChange, onDone }: TaskFormProps) {
         : null,
     }
     const draft = subtaskDraft.trim()
-    if (task) {
-      await updateTask.mutateAsync({ id: task.id, ...input })
-      if (draft) await addSubtask.mutateAsync(draft)
-    } else {
+    if (!task) {
       const subtasks = draft ? [...newSubtasks, draft] : newSubtasks
       await createTask.mutateAsync({ ...input, subtasks: subtasks.map((title) => ({ title })) })
+      toast.success(`“${input.title}” added`)
+    } else {
+      if (draft) await addSubtask.mutateAsync(draft)
+      setSubtaskDraft('')
+      if (archived !== undefined && archived !== task.archived) {
+        await saveArchived(task, archived, input)
+      } else {
+        await updateTask.mutateAsync({ id: task.id, ...input })
+        toast.success('Changes saved')
+      }
     }
-    toast.success(task ? 'Changes saved' : `“${input.title}” added`)
     onDone()
   }
 
@@ -133,7 +142,7 @@ function TaskForm({ task, start, onDirtyChange, onDone }: TaskFormProps) {
       <form
         id="task-form"
         noValidate
-        onSubmit={form.submit(save)}
+        onSubmit={form.submit((values) => save(values))}
         className="flex-1 overflow-y-auto overscroll-contain px-5 py-5"
       >
         <div className="grid gap-5">
@@ -212,7 +221,7 @@ function TaskForm({ task, start, onDirtyChange, onDone }: TaskFormProps) {
               </Select>
             )}
           </Field>
-          {task && (
+          {(task || start?.status) && (
             <Field label="Status">
               {(control) => (
                 <Select
@@ -266,17 +275,32 @@ function TaskForm({ task, start, onDirtyChange, onDone }: TaskFormProps) {
         submitLabel={task ? 'Save changes' : 'Add task'}
       >
         {task && (
-          <DeleteButton
-            name={task.title}
-            noun="task"
-            consequence={
-              task.subtasks.length > 0
-                ? 'Its subtasks go too. You can’t get them back.'
-                : 'You can’t get it back.'
-            }
-            onDelete={() => deleteTask.mutateAsync(task.id)}
-            onDeleted={onDone}
-          />
+          <div className="flex gap-2">
+            <DeleteButton
+              isCompact
+              name={task.title}
+              noun="task"
+              consequence={
+                task.subtasks.length > 0
+                  ? 'Its subtasks go too. You can’t get them back.'
+                  : 'You can’t get it back.'
+              }
+              onDelete={() => deleteTask.mutateAsync(task.id)}
+              onDeleted={onDone}
+            />
+            <Button
+              variant="outline"
+              form="task-form"
+              aria-disabled={form.isSubmitting}
+              onClick={(event) => {
+                const element = event.currentTarget.form
+                if (element) void form.send((values) => save(values, !task.archived), element)
+              }}
+            >
+              {task.archived ? <ArrowUUpLeftIcon aria-hidden /> : <ArchiveIcon aria-hidden />}
+              <span className="max-sm:sr-only">{task.archived ? 'Restore' : 'Archive'}</span>
+            </Button>
+          </div>
         )}
       </FormSheetFooter>
     </>

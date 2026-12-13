@@ -18,6 +18,7 @@ import { readCalendar } from '@/features/calendar/calendar-view'
 import { CategoryDot } from '@/features/tasks/task-row'
 import { TaskSheetProvider } from '@/features/tasks/task-sheet'
 import { useTaskSheet } from '@/features/tasks/task-sheet-context'
+import { useTasksAddress } from '@/features/tasks/use-tasks-address'
 import { todayIn } from '@/lib/dates'
 import { useShortcutSetting } from '@/lib/device-settings'
 import { onlyChoice } from '@/lib/list-filters'
@@ -131,6 +132,7 @@ function Sidebar() {
   const { label, shortLabel, add } = useNewButton()
   const { pathname } = useLocation()
   const [shortcuts] = useShortcutSetting()
+  const tasksAddress = useTasksAddress()
   useShortcut('n', add)
 
   return (
@@ -164,7 +166,7 @@ function Sidebar() {
           {PAGES.map(({ to, label, icon: PageIcon }) => (
             <li key={to}>
               <NavLink
-                to={to}
+                to={to === '/tasks' ? tasksAddress() : to}
                 end={to === '/'}
                 className={({ isActive }) =>
                   cn(
@@ -192,11 +194,13 @@ function Sidebar() {
 
 function CategoryLinks() {
   const categories = useCategories()
+  const tasksAddress = useTasksAddress()
   return (
     <FilterLinks
       title="Categories"
       page="/tasks"
       filter="category"
+      addressOf={(id) => tasksAddress({ category: id })}
       links={categories.data?.map(({ id, name, color, openTaskCount }) => ({
         id,
         name,
@@ -214,6 +218,7 @@ function SubjectLinks() {
       title="Subjects"
       page="/academics"
       filter="subject"
+      addressOf={(id) => `/academics?subject=${id}`}
       links={subjects.data?.map(({ id, name, openItemCount }) => ({
         id,
         name,
@@ -228,11 +233,12 @@ interface FilterLinksProps {
   page: string
   /** The filter's name in the page address. */
   filter: string
+  addressOf: (id: string) => string
   links: { id: string; name: string; open: number; mark?: ReactNode }[] | undefined
 }
 
 /** One-click filters with how much is open in each. Wide screens only; the pages have a menu. */
-function FilterLinks({ title, page, filter, links }: FilterLinksProps) {
+function FilterLinks({ title, page, filter, addressOf, links }: FilterLinksProps) {
   const { pathname } = useLocation()
   const [search] = useSearchParams()
   const shown = pathname === page ? search.get(filter) : null
@@ -247,7 +253,7 @@ function FilterLinks({ title, page, filter, links }: FilterLinksProps) {
         {links.map(({ id, name, open, mark }) => (
           <li key={id}>
             <Link
-              to={`${page}?${filter}=${id}`}
+              to={addressOf(id)}
               aria-current={shown === id ? 'true' : undefined}
               className={cn(
                 'flex min-h-11 items-center gap-3 rounded-md px-3 transition-colors duration-150 hover:bg-foreground/7 active:bg-foreground/12',
@@ -286,10 +292,11 @@ const bottomItem =
 
 function BottomBar() {
   const { shortLabel, add } = useNewButton()
+  const tasksAddress = useTasksAddress()
   const [dashboard, tasks, calendar, academics] = PAGES.map(({ to, label, icon: PageIcon }) => (
     <NavLink
       key={to}
-      to={to}
+      to={to === '/tasks' ? tasksAddress() : to}
       end={to === '/'}
       className={({ isActive }) =>
         cn(bottomItem, isActive ? 'font-semibold' : 'text-muted-foreground')
