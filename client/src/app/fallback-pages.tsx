@@ -29,7 +29,7 @@ export const NotFoundPage = () => (
     message="The link may be old, or the address may have a typo."
   >
     <Button asChild>
-      <Link to="/">Open the dashboard</Link>
+      <Link to="/">Open EduTrack</Link>
     </Button>
   </FallbackPage>
 )

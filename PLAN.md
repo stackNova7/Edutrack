@@ -147,11 +147,19 @@ Left for later: notification settings come with the reminders in Phase 6, becaus
 - [x] Stays out of the way of an open sheet, so unsaved work can't be lost
 - [x] The same states, keyboard, theme, size and `ux-audit` checks; tests for the matching and the order of results
 
-Notes: the motif is a week strip of seven planner tabs (sign-in, setup, dashboard). Orange marks the one main action, today, and done work. In the light theme that orange is `#f24e08`, a shade deeper than the measured `#ff5b14`, so buttons and chart bars keep 3:1 contrast on cream. Headings and text use three weights at most. The wordmark and favicon are plain-text placeholders until there is a real logo.
+### Frontend 7 · Landing page, Terms and Privacy ✅ (2026-12-13, branch `frontend/landing`)
+- [x] People who aren't signed in see a landing page at `/`; everyone else gets the dashboard as before
+- [x] It opens at once for new visitors, even while the API is slow or down
+- [x] One made-up planner runs through the page, drawn with the app's own parts and dated from today; the dashboard in it can be tried and saves nothing
+- [x] Says plainly what EduTrack doesn't do yet: no reminders, no import, no link to a college
+- [x] Terms of Service and Privacy Policy, written from what the code stores today and linked from sign-up, Settings and the landing page
+- [x] Both legal pages say they are drafts until the details in `client/src/features/site/operator.ts` are filled in
+- [x] Checked at 320 to 1440px, in both themes, by keyboard, with the API down, and signed out, in setup and signed in; tests for the example planner and the draft notice
+
+Notes: the motif is a week strip of seven planner tabs (landing page, sign-in, setup, dashboard). Orange marks the one main action, today, and done work. In the light theme that orange is `#f24e08`, a shade deeper than the measured `#ff5b14`, so buttons and chart bars keep 3:1 contrast on cream. Headings and text use three weights at most. The logo is the name as text, in the app's own typeface (decided 2026-12-13).
 
 ### Still to build
-- [ ] Landing page, Terms of Service and Privacy Policy
-- [ ] Load each page's code only when it is opened (everything is in one 230 kB gzipped file now)
+- [ ] Load each page's code only when it is opened (everything is in one 239 kB gzipped file now, which the landing page waits for too)
 - [ ] The same states, keyboard, theme, size and `ux-audit` checks for each new screen
 
 ---
@@ -188,6 +196,11 @@ Free providers, checked on 2026-12-13 (check again before building):
 - [ ] Playwright E2E: sign up → add assignment → see it on calendar → complete it
 - [ ] Security review, accessibility pass, load check on big task lists
 - [ ] GitHub Actions (lint + test on PR), deploy, README with screenshots, backups
+- [ ] Delete your account and download your data in Settings (the Privacy Policy says to write to us for both until then)
+- [ ] A way back in for people who forget their password
+- [ ] Fill in `operator.ts` and have the Terms and the Privacy Policy checked by someone who knows the law
+- [ ] Update the Privacy Policy with whatever changed: the AI assistant, backups, the hosting company, message reminders
+- [ ] A picture and address for shared links (`og:image`, `og:url`) once there is a domain
 
 ### Phase 9 · Reminders by message (last, after launch)
 

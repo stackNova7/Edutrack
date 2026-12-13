@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { Link, useLocation } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { Field, FieldError } from '@/components/ui/field'
@@ -7,6 +8,14 @@ import { useSignUp } from '@/lib/queries'
 import { useForm } from '@/lib/use-form'
 import { PasswordInput } from './password-input'
 import { emailRule, nameRule, newPasswordRule } from './rules'
+
+/** Opens beside the form, so what has been typed into it stays. */
+const NewTabLink = ({ to, children }: { to: string; children: ReactNode }) => (
+  <Link to={to} target="_blank" className="text-link">
+    {children}
+    <span className="sr-only"> (opens in a new tab)</span>
+  </Link>
+)
 
 export function SignUpPage() {
   const signUp = useSignUp()
@@ -68,6 +77,11 @@ export function SignUpPage() {
           )}
         </Field>
         {form.failure && <FieldError>{form.failure}</FieldError>}
+        <p className="text-sm text-muted-foreground">
+          By creating an account you agree to the{' '}
+          <NewTabLink to="/terms">Terms of Service</NewTabLink>. The{' '}
+          <NewTabLink to="/privacy">Privacy Policy</NewTabLink> says what we keep about you.
+        </p>
         <Button type="submit" aria-disabled={form.isSubmitting}>
           {form.isSubmitting ? 'Creating your account…' : 'Create account'}
         </Button>

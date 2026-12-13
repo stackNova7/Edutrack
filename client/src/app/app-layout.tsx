@@ -4,6 +4,7 @@ import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useSearchParams } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { IconButton } from '@/components/ui/icon-button'
+import { SkipLink } from '@/components/skip-link'
 import { Wordmark } from '@/components/wordmark'
 import { ItemSheetProvider } from '@/features/academics/item-sheet'
 import { CategoryDot } from '@/features/tasks/task-row'
@@ -42,12 +43,7 @@ export function AppLayout() {
 
   return (
     <Sheets>
-      <a
-        href="#main"
-        className="fixed top-2 left-2 z-50 -translate-y-20 rounded-md bg-foreground px-4 py-3 font-semibold text-background focus:translate-y-0"
-      >
-        Skip to content
-      </a>
+      <SkipLink />
       <div className="md:flex">
         <MobileHeader onSearch={openSearch} />
         <Sidebar onSearch={openSearch} />
