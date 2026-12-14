@@ -1,6 +1,5 @@
 import { z } from 'zod'
-
-export const WEEKDAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const
+import { WEEKDAYS } from '../../lib/time-zones.js'
 
 const NotificationsSchema = z.object({
   /** Remind before a task is due. */

@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { dueInstant, isSupportedDate, localDue } from '../lib/time-zones.js'
+import { daysBetween, dueInstant, isSupportedDate, localDue } from '../lib/time-zones.js'
 
 // Due dates as clients send and read them. Tasks and academic items follow the same rules.
 
@@ -7,9 +7,24 @@ export const DateSchema = z
   .string({ error: 'Pick a date.' })
   .refine(isSupportedDate, 'Use a real date written like 2026-12-31, between 2000 and 2100.')
 
-const TimeSchema = z
+export const TimeSchema = z
   .string({ error: 'Use a 24-hour time like 18:30.' })
   .regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Use a 24-hour time like 18:30.')
+
+/** A month grid is 42 days; this leaves room for a client that loads the months around it. */
+const MAX_DAYS = 92
+
+/** The days a calendar or planner screen asks for, both ends included. */
+export const DateRangeSchema = z
+  .object({ from: DateSchema, to: DateSchema })
+  .refine(({ from, to }) => from <= to, {
+    path: ['to'],
+    message: 'to must be on or after from.',
+  })
+  .refine(({ from, to }) => daysBetween(from, to) < MAX_DAYS, {
+    path: ['to'],
+    message: `Ask for up to ${MAX_DAYS} days at a time.`,
+  })
 
 /** A due date in the person's own time zone; no time means "any time that day". */
 export const DueSchema = z.object({

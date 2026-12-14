@@ -130,7 +130,7 @@ Where it applies: a marketing landing page (taste skill fits here), and the same
 - [x] Asks before another page, the back button or a reload drops unsaved changes
 - [x] The same states, keyboard, theme, size and `ux-audit` checks; tests for the category colours and order
 
-Left for later: notification settings come with the reminders in Phase 6, because nothing sends any yet. Study days are saved, but no screen uses them yet; the Daily Planner (Phase 4) is the first that can.
+Left for later: notification settings come with the reminders in Phase 6, because nothing sends any yet. Study days were only saved at first; the Daily Planner (Phase 4) is the first screen that uses them.
 
 ### Frontend 5 · Task board and archive ✅ (2026-12-13, branch `frontend/board`)
 - [x] My Tasks as a list or a board, with the same search and filters; each device remembers the last one used
@@ -175,7 +175,15 @@ Pages are listed in `client/src/app/lazy-pages.ts`. Import a page from there, ne
 ## Part C — After the MVP (backend + frontend together)
 
 ### Phase 4 · Daily productivity
-- [ ] Daily Planner: ScheduleBlock time blocks, timeline view, planned vs completed, link block → task
+- [x] Daily Planner ✅ (2026-12-13, branch `phase-4/planner`)
+  - [x] Time blocks for classes, study, exercise, breaks and the rest, each with a category and, when useful, a task
+  - [x] Weekly repeats on chosen days, with an optional last day. One day can be changed, moved or removed; a change to later days leaves earlier ones as they were
+  - [x] The day as a timeline that also shows the free time, what is on now and blocks at the same time
+  - [x] Planned and done, in hours, for the day and by category. An unfinished day is only ever described in hours
+  - [x] Open tasks due by that day that have no time set aside yet, ready to plan
+  - [x] Time blocks in the calendar (with a filter) and today's plan on the dashboard
+  - [x] On phones, More in the bottom bar opens Planner, Academics and Settings
+  - [x] The same states, keyboard, theme and size checks; tests for the API, the timeline and the suggested times
 - [ ] Habits: Habit + HabitCheckIn, current/best streak, weekly consistency, month heatmap (neutral tone for missed days)
 - [ ] Goals: semester/monthly goals, milestones, progress bars
 

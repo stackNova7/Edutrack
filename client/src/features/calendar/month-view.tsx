@@ -1,6 +1,8 @@
+import { ClockIcon } from '@phosphor-icons/react'
 import { cn } from 'cn'
 import { Link } from 'react-router'
 import { Card } from '@/components/ui/status'
+import { plannedMinutes, shortHours } from '@/features/planner/timeline'
 import { dayNumber, formatDate } from '@/lib/dates'
 import { useRoomyGrid } from '@/lib/use-media'
 import { AddToDay } from './add-to-day'
@@ -78,11 +80,13 @@ function RoomyDay({
   state,
   today,
   entriesOn,
+  blocksOn,
   addressOf,
   openEntry,
   openingId,
 }: DayProps & ReturnType<typeof useOpenEntry>) {
   const entries = entriesOn(date)
+  const blocks = blocksOn(date)
   const isOutside = !isInPeriod(state, date)
   // "2 more" takes a line as well, so it only replaces two or more entries.
   const important = byImportance(entries).slice(0, ENTRIES_SHOWN - 1)
@@ -108,8 +112,17 @@ function RoomyDay({
           )}
         >
           <span aria-hidden>{numberOf(date)}</span>
-          <span className="sr-only">{describeDay(date, today, entries)}</span>
+          <span className="sr-only">{describeDay(date, today, entries, blocks)}</span>
         </Link>
+        {blocks.length > 0 && (
+          <span
+            aria-hidden
+            className="absolute top-1 right-1.5 flex items-center gap-1 text-xs whitespace-nowrap text-muted-foreground tabular-nums"
+          >
+            <ClockIcon className="size-4" />
+            {shortHours(plannedMinutes(blocks))}
+          </span>
+        )}
         {shown.map((entry) => (
           <EntryButton
             key={entry.id}
@@ -138,7 +151,7 @@ function RoomyDay({
 }
 
 /** A day to tap, with marks for what's on it. */
-function SmallDay({ date, state, today, entriesOn, addressOf }: DayProps) {
+function SmallDay({ date, state, today, entriesOn, blocksOn, addressOf }: DayProps) {
   const entries = entriesOn(date)
   const isOpen = date === state.date
   return (
@@ -155,7 +168,7 @@ function SmallDay({ date, state, today, entriesOn, addressOf }: DayProps) {
         <span aria-hidden className={numberStyle(date === today, !isInPeriod(state, date))}>
           {dayNumber(date)}
         </span>
-        <span className="sr-only">{describeDay(date, today, entries)}</span>
+        <span className="sr-only">{describeDay(date, today, entries, blocksOn(date))}</span>
         <DayMarks entries={entries} />
       </Link>
     </td>

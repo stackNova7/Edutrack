@@ -3,6 +3,7 @@ import {
   BooksIcon,
   CalendarBlankIcon,
   CheckSquareOffsetIcon,
+  ClockIcon,
   GearSixIcon,
   GraduationCapIcon,
   type Icon,
@@ -17,7 +18,7 @@ export interface AppPage {
   alsoKnownAs: string
 }
 
-// Phones show the first four in the bottom bar, and keep Settings in the account menu.
+// Phones show the first three in the bottom bar, and list the others under More.
 export const PAGES: AppPage[] = [
   { to: '/', label: 'Dashboard', icon: SquaresFourIcon, alsoKnownAs: 'home today overview' },
   { to: '/tasks', label: 'My Tasks', icon: CheckSquareOffsetIcon, alsoKnownAs: 'todo list board' },
@@ -26,6 +27,12 @@ export const PAGES: AppPage[] = [
     label: 'Calendar',
     icon: CalendarBlankIcon,
     alsoKnownAs: 'month week day schedule dates',
+  },
+  {
+    to: '/planner',
+    label: 'Planner',
+    icon: ClockIcon,
+    alsoKnownAs: 'day plan schedule time blocks timetable classes',
   },
   {
     to: '/academics',

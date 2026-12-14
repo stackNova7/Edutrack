@@ -15,8 +15,9 @@ const SECTIONS = [
           password is stored as a hash, a one-way code, so nobody can read it back, including us.
         </li>
         <li>
-          <strong>Your planner:</strong> what you type into it, such as tasks, categories, subjects,
-          coursework, notes and links, with the dates and when you finished things.
+          <strong>Your planner:</strong> what you type into it, such as tasks, time blocks,
+          categories, subjects, coursework, notes and links, with the dates, the times and when you
+          finished things.
         </li>
         <li>
           <strong>Your settings:</strong> your time zone, study days and the first day of your week.

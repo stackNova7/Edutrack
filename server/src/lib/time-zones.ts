@@ -68,6 +68,16 @@ export function startOfWeek(zone: string, from: Date, weekStartsOn: 'mon' | 'sun
   return startOfDay(zone, from, -(weekStartsOn === 'mon' ? weekday - 1 : weekday % 7))
 }
 
+export const WEEKDAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const
+
+/** The day of the week a YYYY-MM-DD date falls on. */
+export const weekdayOf = (date: string) =>
+  WEEKDAYS[dayIn(date, 'utc').weekday - 1] as (typeof WEEKDAYS)[number]
+
+/** The date `days` after a YYYY-MM-DD date. */
+export const addDays = (date: string, days: number): string =>
+  dayIn(date, 'utc').plus({ days }).toFormat('yyyy-MM-dd')
+
 /** How many days `to` is after `from`; both are YYYY-MM-DD dates. */
 export function daysBetween(from: string, to: string): number {
   return dayIn(to, 'utc').diff(dayIn(from, 'utc'), 'days').days

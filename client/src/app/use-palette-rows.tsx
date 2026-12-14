@@ -69,7 +69,7 @@ export function usePaletteRows(typed: string) {
   const text = typed.trim()
   const commands = useCommands(text)
   const { tasks, coursework, ...search } = useFound(text)
-  const { newTask, newCoursework } = useAddNew()
+  const { newTask, newCoursework, newBlock } = useAddNew()
 
   const adding: PaletteRow[] = [
     { id: 'new-task', icon: <PlusIcon />, title: 'New task', run: () => newTask() },
@@ -79,6 +79,7 @@ export function usePaletteRows(typed: string) {
       title: 'New coursework',
       run: () => newCoursework(),
     },
+    { id: 'new-block', icon: <PlusIcon />, title: 'New time block', run: () => newBlock() },
   ]
   const wantsNew = adding.filter(({ title }) => matches(text, `${title} add create`))
   const withTitle: PaletteRow[] = [
@@ -95,6 +96,13 @@ export function usePaletteRows(typed: string) {
       title: `New coursework “${text}”`,
       isExtra: true,
       run: () => newCoursework(text),
+    },
+    {
+      id: 'new-block',
+      icon: <PlusIcon />,
+      title: `New time block “${text}”`,
+      isExtra: true,
+      run: () => newBlock(text),
     },
   ]
 

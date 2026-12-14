@@ -1,56 +1,14 @@
-import { cn } from 'cn'
-import { dayTab } from '@/components/day-tab'
 import { Choice } from '@/components/ui/choice'
 import { Field } from '@/components/ui/field'
 import { Select } from '@/components/ui/input'
-import { timeZones, WEEKDAYS, weekdayName, weekFrom } from '@/lib/dates'
-import type { Preferences, Weekday } from '@/lib/types'
+import { WeekdayPicker, type WeekdayPickerProps } from '@/components/weekday-picker'
+import { timeZones, weekdayName } from '@/lib/dates'
+import type { Preferences } from '@/lib/types'
 
 // How someone's week runs. Setup asks for these first, and Settings changes them later.
 
-interface StudyDaysProps {
-  weekStartsOn: Preferences['weekStartsOn']
-  chosen: Weekday[]
-  onChange: (days: Weekday[]) => void
-  /** For the row of days itself. */
-  className?: string
-}
-
-export const StudyDays = ({ weekStartsOn, chosen, onChange, className }: StudyDaysProps) => (
-  <fieldset>
-    <legend className="text-sm font-semibold">My usual study days</legend>
-    <div
-      className={cn(
-        'mt-3 grid h-18 grid-cols-7 items-end gap-1 border-b border-input sm:gap-1.5',
-        className,
-      )}
-    >
-      {weekFrom(weekStartsOn).map((day) => (
-        <label
-          key={day}
-          className={cn(
-            dayTab,
-            'grid h-13 content-center justify-items-center border-input bg-card text-sm transition-colors duration-150 hover:bg-secondary has-checked:h-18 has-checked:border-primary has-checked:bg-primary has-checked:font-semibold has-checked:text-primary-foreground has-focus-visible:z-10 has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring',
-          )}
-        >
-          <input
-            type="checkbox"
-            className="sr-only"
-            checked={chosen.includes(day)}
-            onChange={({ target }) =>
-              onChange(
-                WEEKDAYS.filter((other) =>
-                  other === day ? target.checked : chosen.includes(other),
-                ),
-              )
-            }
-          />
-          <span aria-hidden>{weekdayName(day, 'short')}</span>
-          <span className="sr-only">{weekdayName(day)}</span>
-        </label>
-      ))}
-    </div>
-  </fieldset>
+export const StudyDays = (props: Omit<WeekdayPickerProps, 'legend'>) => (
+  <WeekdayPicker legend="My usual study days" {...props} />
 )
 
 interface WeekStartProps {

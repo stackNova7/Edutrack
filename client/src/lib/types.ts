@@ -156,6 +156,35 @@ export type CalendarEntry =
       subject: SubjectRef | null
     })
 
+/** A stretch of time set aside for something, on one of its days. */
+export interface Block {
+  id: string
+  date: string
+  title: string
+  start: string
+  /** "00:00" is the midnight that ends the day. */
+  end: string
+  minutes: number
+  isCompleted: boolean
+  category: CategoryRef | null
+  task: { id: string; title: string; status: TaskStatus } | null
+  /** Null for a block on a single day; `until` is null when it goes on for good. */
+  repeat: { days: Weekday[]; until: string | null } | null
+}
+
+export interface BlockInput {
+  title: string
+  date: string
+  start: string
+  end: string
+  categoryId: string | null
+  taskId: string | null
+  repeat: Block['repeat']
+}
+
+/** Which days of a repeating block a change is for. Earlier days never change. */
+export type BlockScope = 'day' | 'following'
+
 export interface Dashboard {
   date: string
   today: { total: number; completed: number; tasks: Task[] }

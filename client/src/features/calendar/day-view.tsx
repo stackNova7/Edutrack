@@ -2,7 +2,7 @@ import { WeekStrip } from '@/components/day-tab'
 import { Card } from '@/components/ui/status'
 import { distanceLabel } from './calendar-view'
 import { DaySection } from './day-section'
-import { DayTabLink } from './day-tab-link'
+import { CalendarTab } from './day-tab-link'
 import type { ViewProps } from './view-props'
 
 /** One day, under the tabs of its week. */
@@ -14,7 +14,7 @@ export function DayView(props: ViewProps) {
         <WeekStrip className="mt-4 border-0 px-1 sm:px-6">
           {props.weeks[0]?.map((day) => (
             <li key={day}>
-              <DayTabLink date={day} {...props} isOpen={day === date} showMarks />
+              <CalendarTab date={day} {...props} isOpen={day === date} showMarks />
             </li>
           ))}
         </WeekStrip>

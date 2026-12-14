@@ -3,6 +3,7 @@ import { cn } from 'cn'
 import { Button } from '@/components/ui/button'
 import { Menu, MenuContent, MenuItem, MenuLabel, MenuTrigger } from '@/components/ui/menu'
 import { useItemSheet } from '@/features/academics/item-sheet-context'
+import { useBlockSheet } from '@/features/planner/block-sheet-context'
 import { useTaskSheet } from '@/features/tasks/task-sheet-context'
 import { longDate } from '@/lib/dates'
 
@@ -12,10 +13,11 @@ interface AddToDayProps {
   inGrid?: 'month' | 'week'
 }
 
-/** Adds a task or coursework that is due on a day. */
+/** Adds something that is due on a day, or plans time on it. */
 export function AddToDay({ date, inGrid }: AddToDayProps) {
   const { addTask } = useTaskSheet()
   const { addItem } = useItemSheet()
+  const { addBlock } = useBlockSheet()
   const label = `Add to ${longDate(date)}`
 
   return (
@@ -53,6 +55,7 @@ export function AddToDay({ date, inGrid }: AddToDayProps) {
         <MenuLabel>{label}</MenuLabel>
         <MenuItem onSelect={() => addTask({ date })}>Task</MenuItem>
         <MenuItem onSelect={() => addItem({ date })}>Coursework</MenuItem>
+        <MenuItem onSelect={() => addBlock({ date })}>Time block</MenuItem>
       </MenuContent>
     </Menu>
   )

@@ -1,20 +1,19 @@
-import { CaretLeftIcon, CaretRightIcon } from '@phosphor-icons/react'
+import { ClockIcon } from '@phosphor-icons/react'
 import { useEffect, useRef } from 'react'
 import { useSearchParams } from 'react-router'
 import { ViewTabs } from '@/components/list-page'
-import { Button } from '@/components/ui/button'
-import { IconButton } from '@/components/ui/icon-button'
+import { PeriodHeader } from '@/components/period-header'
 import { Card, LoadError } from '@/components/ui/status'
 import { todayIn } from '@/lib/dates'
 import { toggled } from '@/lib/list-filters'
-import { useCalendar, useUser } from '@/lib/queries'
+import { useCalendar, useSchedule, useUser } from '@/lib/queries'
 import { useRoomyGrid } from '@/lib/use-media'
 import {
   type CalendarState,
+  type Filter,
+  FILTER_LABELS,
+  FILTERS,
   isInPeriod,
-  KIND_LABELS,
-  type Kind,
-  KINDS,
   kindOf,
   periodSummary,
   periodTitle,
@@ -44,7 +43,7 @@ function useFocusOnNewView(view: View) {
   }, [view])
 }
 
-/** Tasks and coursework by the day they're due. */
+/** Tasks and coursework by the day they're due, and the time planned around them. */
 export function CalendarPage() {
   const { timeZone, preferences } = useUser()
   const { weekStartsOn } = preferences
@@ -56,25 +55,25 @@ export function CalendarPage() {
 
   const weeks = weeksShown(state, weekStartsOn)
   const days = weeks.flat()
-  const calendar = useCalendar(days[0] ?? today, days.at(-1) ?? today)
+  const range = [days[0] ?? today, days.at(-1) ?? today] as const
+  const calendar = useCalendar(...range)
+  const schedule = useSchedule(...range)
+  const blocks = state.hidden.includes('plan') ? [] : (schedule.data ?? [])
   const loaded = calendar.data?.entries ?? []
   const entries = loaded.filter((entry) => !state.hidden.includes(kindOf(entry)))
   const inPeriod = (from: typeof loaded) =>
     from.filter((entry) => isInPeriod(state, entry.due.date))
 
   const searchWith = (changes: Partial<CalendarState>) => toAddress({ ...state, ...changes }, today)
-  const step = (direction: 1 | -1) =>
-    setSearch(searchWith({ date: stepFrom(state, direction, today) }))
 
   const title = periodTitle(state, weekStartsOn, today)
   const shown = inPeriod(entries)
-  const period = VIEWS[state.view].label.toLowerCase()
   const CurrentView = VIEW_COMPONENTS[state.view]
   const kindFilter = (
     <KindFilter
       hidden={state.hidden}
-      onToggle={(kind) =>
-        setSearch(searchWith({ hidden: toggled(state.hidden, kind) }), { replace: true })
+      onToggle={(filter) =>
+        setSearch(searchWith({ hidden: toggled(state.hidden, filter) }), { replace: true })
       }
     />
   )
@@ -82,37 +81,18 @@ export function CalendarPage() {
   return (
     <>
       <title>{`${title} · Calendar · EduTrack`}</title>
-      <div className="flex items-start justify-between gap-3">
-        <h1 className="min-w-0 pt-1 text-2xl break-words sm:text-3xl md:text-4xl">
-          <span className="sr-only">Calendar: </span>
-          {title}
-        </h1>
-        <div className="flex shrink-0 items-center">
-          <Button
-            variant="outline"
-            size="small"
-            className="mr-1"
-            onClick={() => setSearch(searchWith({ date: today }))}
-          >
-            Today
-          </Button>
-          <IconButton label={`Previous ${period}`} onClick={() => step(-1)}>
-            <CaretLeftIcon aria-hidden weight="bold" />
-          </IconButton>
-          <IconButton label={`Next ${period}`} onClick={() => step(1)}>
-            <CaretRightIcon aria-hidden weight="bold" />
-          </IconButton>
-        </div>
-      </div>
-      <p role="status" className="mt-1 min-h-6 text-muted-foreground tabular-nums">
-        {calendar.data && (
-          <>
-            <span className="sr-only">{title}: </span>
-            {periodSummary(shown, inPeriod(loaded).length - shown.length)}
-          </>
-        )}
-        {calendar.isPending && <span className="appears-late">Loading…</span>}
-      </p>
+      <PeriodHeader
+        page="Calendar"
+        title={title}
+        period={VIEWS[state.view].label.toLowerCase()}
+        onToday={() => setSearch(searchWith({ date: today }))}
+        onStep={(direction) => setSearch(searchWith({ date: stepFrom(state, direction, today) }))}
+        summary={
+          calendar.data &&
+          periodSummary(shown, inPeriod(calendar.data.entries).length - shown.length)
+        }
+        isLoading={calendar.isPending}
+      />
 
       <div className="flex items-end justify-between gap-6">
         <div className="min-w-0 flex-1">
@@ -126,19 +106,21 @@ export function CalendarPage() {
         {isRoomy && kindFilter}
       </div>
 
-      {calendar.isError && !calendar.data && (
-        <Card className="mt-4">
-          <LoadError
-            title="What’s due didn’t load"
-            error={calendar.error}
-            onRetry={() => void calendar.refetch()}
-          />
-        </Card>
-      )}
+      {[
+        { query: calendar, title: 'What’s due didn’t load' },
+        { query: schedule, title: 'Your time blocks didn’t load' },
+      ]
+        .filter(({ query }) => query.isError && !query.data)
+        .map(({ query, title }) => (
+          <Card key={title} className="mt-4">
+            <LoadError title={title} error={query.error} onRetry={() => void query.refetch()} />
+          </Card>
+        ))}
       <CurrentView
         {...{ state, today, weeks }}
         status={calendar.data ? 'success' : calendar.status}
         entriesOn={(date) => entries.filter((entry) => entry.due.date === date)}
+        blocksOn={(date) => blocks.filter((block) => block.date === date)}
         addressOf={(changes) => ({ search: searchWith(changes).toString() })}
       />
       {!isRoomy && <div className="mt-4">{kindFilter}</div>}
@@ -147,24 +129,28 @@ export function CalendarPage() {
 }
 
 interface KindFilterProps {
-  hidden: Kind[]
-  onToggle: (kind: Kind) => void
+  hidden: Filter[]
+  onToggle: (filter: Filter) => void
 }
 
-/** The key to the marks, where each kind can also be left out. */
+/** The key to the marks, where each of them can also be left out. */
 const KindFilter = ({ hidden, onToggle }: KindFilterProps) => (
   <fieldset className="flex flex-wrap items-center gap-x-5">
     <legend className="sr-only">Show in the calendar</legend>
-    {KINDS.map((kind) => (
-      <label key={kind} className="flex min-h-11 items-center gap-2">
+    {FILTERS.map((filter) => (
+      <label key={filter} className="flex min-h-11 items-center gap-2">
         <input
           type="checkbox"
           className="size-5 accent-primary"
-          checked={!hidden.includes(kind)}
-          onChange={() => onToggle(kind)}
+          checked={!hidden.includes(filter)}
+          onChange={() => onToggle(filter)}
         />
-        <KindMark kind={kind} />
-        {KIND_LABELS[kind]}
+        {filter === 'plan' ? (
+          <ClockIcon aria-hidden className="size-4" />
+        ) : (
+          <KindMark kind={filter} />
+        )}
+        {FILTER_LABELS[filter]}
       </label>
     ))}
   </fieldset>
