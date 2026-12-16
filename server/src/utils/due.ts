@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { daysBetween, dueInstant, isSupportedDate, localDue } from '../lib/time-zones.js'
+import { daysBetween, dueInstant, isSupportedDate, localDue, WEEKDAYS } from '../lib/time-zones.js'
 
 // Due dates as clients send and read them. Tasks and academic items follow the same rules.
 
@@ -10,6 +10,14 @@ export const DateSchema = z
 export const TimeSchema = z
   .string({ error: 'Use a 24-hour time like 18:30.' })
   .regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Use a 24-hour time like 18:30.')
+
+/** The days of the week something happens on. */
+export const WeekdaysSchema = z
+  .array(z.enum(WEEKDAYS, { error: 'Use mon, tue, wed, thu, fri, sat or sun.' }), {
+    error: 'Choose at least one day.',
+  })
+  .min(1, 'Choose at least one day.')
+  .refine((days) => new Set(days).size === days.length, 'Each day can only be listed once.')
 
 /** A month grid is 42 days; this leaves room for a client that loads the months around it. */
 const MAX_DAYS = 92

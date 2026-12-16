@@ -7,6 +7,7 @@ import {
   GearSixIcon,
   GraduationCapIcon,
   type Icon,
+  RepeatIcon,
   SquaresFourIcon,
 } from '@phosphor-icons/react'
 
@@ -33,6 +34,12 @@ export const PAGES: AppPage[] = [
     label: 'Planner',
     icon: ClockIcon,
     alsoKnownAs: 'day plan schedule time blocks timetable classes',
+  },
+  {
+    to: '/habits',
+    label: 'Habits',
+    icon: RepeatIcon,
+    alsoKnownAs: 'routines streaks check in daily',
   },
   {
     to: '/academics',

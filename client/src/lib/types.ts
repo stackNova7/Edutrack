@@ -185,6 +185,27 @@ export interface BlockInput {
 /** Which days of a repeating block a change is for. Earlier days never change. */
 export type BlockScope = 'day' | 'following'
 
+/** On chosen days of the week, or a number of times a week on any days. */
+export interface Habit {
+  id: string
+  name: string
+  /** How much to do each time, in the person's own words. */
+  target: string | null
+  /** Empty when it's a number of times a week. */
+  days: Weekday[]
+  timesPerWeek: number | null
+  /** The first day that counts. Days before it were never missed. */
+  startsOn: string
+  /** Days in a row, or weeks in a row for a number of times a week. */
+  streak: { unit: 'day' | 'week'; current: number; best: number }
+  /** The days it was done, among the ones asked for. */
+  checkIns: string[]
+}
+
+export type HabitInput = { name: string; target: string | null } & (
+  { days: Weekday[] } | { timesPerWeek: number }
+)
+
 export interface Dashboard {
   date: string
   today: { total: number; completed: number; tasks: Task[] }

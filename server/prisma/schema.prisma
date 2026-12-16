@@ -36,6 +36,7 @@ model User {
   tasks         Task[]
   academicItems AcademicItem[]
   blocks        ScheduleBlock[]
+  habits        Habit[]
 }
 
 /// One signed-in device. The refresh token is stored only as a SHA-256 hash and is
@@ -274,4 +275,38 @@ model ScheduleBlockDay {
   block ScheduleBlock @relation(fields: [blockId], references: [id], onDelete: Cascade)
 
   @@unique([blockId, date])
+}
+
+/// Something to do regularly: either on chosen days of the week, or a number of times a week
+/// on any days. Streaks are never stored; they are worked out from the check-ins.
+model Habit {
+  id           String    @id @default(uuid(7)) @db.Uuid
+  userId       String    @db.Uuid
+  name         String
+  /// How much to do each time, in the owner's words, e.g. "20 pages".
+  target       String?
+  /// The days it is for; empty when it is a number of times a week.
+  days         Weekday[]
+  /// From 1 to 7; null when it is on chosen days.
+  timesPerWeek Int?
+  /// The owner's date when they added it. Days before it were never missed.
+  startsOn     DateTime  @db.Date
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  user     User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  checkIns HabitCheckIn[]
+
+  @@index([userId])
+}
+
+/// A habit done on one day. A day without a row has simply not been checked in.
+model HabitCheckIn {
+  habitId   String   @db.Uuid
+  date      DateTime @db.Date
+  createdAt DateTime @default(now())
+
+  habit Habit @relation(fields: [habitId], references: [id], onDelete: Cascade)
+
+  @@id([habitId, date])
 }

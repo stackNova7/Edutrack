@@ -1,15 +1,20 @@
 import { CheckIcon } from '@phosphor-icons/react'
+import { cn } from 'cn'
 
 interface TickBoxProps {
   label: string
   checked: boolean
   onChange: () => void
+  /** For a label elsewhere that ticks it too. */
+  id?: string
+  className?: string
 }
 
 /** A round tick box with a 44px target. */
-export const TickBox = ({ label, checked, onChange }: TickBoxProps) => (
-  <label className="relative z-10 grid size-11 shrink-0 place-items-center">
+export const TickBox = ({ label, checked, onChange, id, className }: TickBoxProps) => (
+  <label className={cn('relative z-10 grid size-11 shrink-0 place-items-center', className)}>
     <input
+      id={id}
       type="checkbox"
       aria-label={label}
       checked={checked}
