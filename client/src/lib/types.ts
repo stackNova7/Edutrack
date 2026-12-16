@@ -206,6 +206,52 @@ export type HabitInput = { name: string; target: string | null } & (
   { days: Weekday[] } | { timesPerWeek: number }
 )
 
+/** A stretch of study named and dated once, for goals to use. Both days are included. */
+export interface Semester {
+  id: string
+  name: string
+  startsOn: string
+  endsOn: string
+  goalCount: number
+}
+
+export type SemesterInput = Pick<Semester, 'name' | 'startsOn' | 'endsOn'>
+
+export interface Milestone {
+  id: string
+  title: string
+  isCompleted: boolean
+  position: number
+}
+
+/** The month or semester a goal is for, with its first and last day. */
+export type GoalPeriod = { startsOn: string; endsOn: string } & (
+  { kind: 'month'; month: string } | { kind: 'semester'; semesterId: string; name: string }
+)
+
+/** Something to reach in a month or a semester, by its milestones or by a number. */
+export interface Goal {
+  id: string
+  title: string
+  period: GoalPeriod
+  measure:
+    | { kind: 'milestones' }
+    | { kind: 'number'; target: number; current: number; unit: string | null }
+  /** Empty for a goal measured by a number. */
+  milestones: Milestone[]
+  progress: { done: number; total: number; percent: number }
+  /** A goal whose time ran out is "ended", with whatever it reached. */
+  status: 'upcoming' | 'active' | 'reached' | 'ended'
+}
+
+/** A goal as it is sent: for one month or one semester. */
+export type GoalInput = { title: string } & ({ month: string } | { semesterId: string }) & {
+    target?: number
+    current?: number
+    unit?: string | null
+    milestones?: string[]
+  }
+
 export interface Dashboard {
   date: string
   today: { total: number; completed: number; tasks: Task[] }

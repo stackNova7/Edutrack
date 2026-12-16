@@ -16,8 +16,8 @@ const SECTIONS = [
         </li>
         <li>
           <strong>Your planner:</strong> what you type into it, such as tasks, time blocks, habits,
-          categories, subjects, coursework, notes and links, with the dates, the times, when you
-          finished things and the days you checked a habit in.
+          goals and their milestones, semesters, categories, subjects, coursework, notes and links,
+          with the dates, the times, when you finished things and the days you checked a habit in.
         </li>
         <li>
           <strong>Your settings:</strong> your time zone, study days and the first day of your week.
@@ -151,7 +151,7 @@ const SECTIONS = [
 export const PrivacyPage = () => (
   <LegalPage
     title="Privacy Policy"
-    updated="2026-12-14"
+    updated="2026-12-16"
     intro={
       <p>
         This page says what EduTrack keeps about you, why, and how to have it deleted. EduTrack is

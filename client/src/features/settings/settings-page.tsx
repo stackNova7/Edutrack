@@ -7,6 +7,7 @@ import { DeviceSettingsForm } from './device-settings-form'
 import { PasswordForm } from './password-form'
 import { ProfileForm } from './profile-form'
 import { Section } from './section'
+import { SemestersEditor } from './semesters-editor'
 import { WeekForm } from './week-form'
 
 const SECTIONS = {
@@ -14,6 +15,7 @@ const SECTIONS = {
   password: 'Password',
   week: 'Your week',
   categories: 'Categories',
+  semesters: 'Semesters',
   device: 'On this device',
 }
 
@@ -62,6 +64,13 @@ export function SettingsPage() {
             intro="The groups you sort tasks into. Menus list them in this order."
           >
             <CategoriesEditor />
+          </Section>
+          <Section
+            id="semesters"
+            title={SECTIONS.semesters}
+            intro="Name and date each semester once, and you can set goals for all of it."
+          >
+            <SemestersEditor />
           </Section>
           <Section
             id="device"
