@@ -1,6 +1,7 @@
 import { useLocation, useSearchParams } from 'react-router'
 import { useItemSheet } from '@/features/academics/item-sheet-context'
 import { readCalendar, readDate } from '@/features/calendar/calendar-view'
+import { useHabitSheet } from '@/features/habits/habit-sheet-context'
 import { useBlockSheet } from '@/features/planner/block-sheet-context'
 import { useTaskSheet } from '@/features/tasks/task-sheet-context'
 import { todayIn } from '@/lib/dates'
@@ -26,6 +27,7 @@ export function useAddNew() {
   const { addTask } = useTaskSheet()
   const { addItem } = useItemSheet()
   const { addBlock } = useBlockSheet()
+  const { addHabit } = useHabitSheet()
   const [search] = useSearchParams()
   const date = useOpenDay()
   return {
@@ -34,5 +36,6 @@ export function useAddNew() {
     newCoursework: (title?: string) =>
       addItem({ title, date, subjectId: onlyChoice(search, 'subject') }),
     newBlock: (title?: string) => addBlock({ title, date }),
+    newHabit: (name?: string) => addHabit({ name }),
   }
 }

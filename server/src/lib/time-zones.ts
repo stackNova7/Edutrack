@@ -82,3 +82,7 @@ export const addDays = (date: string, days: number): string =>
 export function daysBetween(from: string, to: string): number {
   return dayIn(to, 'utc').diff(dayIn(from, 'utc'), 'days').days
 }
+
+/** DATE columns come back as midnight UTC on that day. */
+export const toDate = (date: string) => new Date(`${date}T00:00:00Z`)
+export const fromDate = (date: Date) => date.toISOString().slice(0, 10)

@@ -1,5 +1,6 @@
 import type { Prisma } from '../../generated/prisma/client.js'
-import { fromDate, isRepeating } from './occurrences.js'
+import { fromDate } from '../../lib/time-zones.js'
+import { isRepeating } from './occurrences.js'
 
 export const blockSelect = {
   id: true,

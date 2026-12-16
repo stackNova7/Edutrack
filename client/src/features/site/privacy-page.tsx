@@ -15,9 +15,9 @@ const SECTIONS = [
           password is stored as a hash, a one-way code, so nobody can read it back, including us.
         </li>
         <li>
-          <strong>Your planner:</strong> what you type into it, such as tasks, time blocks,
-          categories, subjects, coursework, notes and links, with the dates, the times and when you
-          finished things.
+          <strong>Your planner:</strong> what you type into it, such as tasks, time blocks, habits,
+          categories, subjects, coursework, notes and links, with the dates, the times, when you
+          finished things and the days you checked a habit in.
         </li>
         <li>
           <strong>Your settings:</strong> your time zone, study days and the first day of your week.
@@ -151,7 +151,7 @@ const SECTIONS = [
 export const PrivacyPage = () => (
   <LegalPage
     title="Privacy Policy"
-    updated="2026-12-13"
+    updated="2026-12-14"
     intro={
       <p>
         This page says what EduTrack keeps about you, why, and how to have it deleted. EduTrack is

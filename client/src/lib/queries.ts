@@ -21,6 +21,8 @@ import type {
   Category,
   CategoryRef,
   Dashboard,
+  Habit,
+  HabitInput,
   Preferences,
   Subject,
   SubjectInput,
@@ -147,6 +149,14 @@ export function useKnownBlocks() {
     [client],
   )
 }
+
+/** Every habit, with its check-ins from one day to another. */
+export const useHabits = (from: string, to: string) =>
+  useQuery({
+    queryKey: ['habits', from, to],
+    queryFn: async ({ signal }) =>
+      (await api<{ habits: Habit[] }>(`/habits?from=${from}&to=${to}`, { signal })).habits,
+  })
 
 export const useCategories = () =>
   useQuery({
@@ -354,6 +364,26 @@ export const useCompleteBlock = () =>
     ['schedule'],
     ({ id, date, completed }: { id: string; date: string; completed: boolean }) =>
       api(`/schedule/${id}/days/${date}`, { method: 'PUT', body: { completed } }),
+  )
+
+export const useCreateHabit = () =>
+  useChange(['habits'], (body: HabitInput) =>
+    api<{ habit: Habit }>('/habits', { method: 'POST', body }),
+  )
+
+export const useUpdateHabit = () =>
+  useChange(['habits'], ({ id, ...body }: HabitInput & { id: string }) =>
+    api<{ habit: Habit }>(`/habits/${id}`, { method: 'PATCH', body }),
+  )
+
+export const useDeleteHabit = () =>
+  useChange(['habits'], (id: string) => api(`/habits/${id}`, { method: 'DELETE' }))
+
+export const useCheckInHabit = () =>
+  useChange(
+    ['habits'],
+    ({ id, date, completed }: { id: string; date: string; completed: boolean }) =>
+      api(`/habits/${id}/days/${date}`, { method: 'PUT', body: { completed } }),
   )
 
 // Subjects show up inside coursework and the other way round, so both reload together.

@@ -1,7 +1,7 @@
 import { Router } from 'express'
 import type { Prisma } from '../../generated/prisma/client.js'
 import { prisma } from '../../lib/prisma.js'
-import { addDays } from '../../lib/time-zones.js'
+import { addDays, fromDate, toDate } from '../../lib/time-zones.js'
 import { invalidFields } from '../../utils/app-error.js'
 import { DateRangeSchema, DateSchema } from '../../utils/due.js'
 import { idParam, notFound } from '../../utils/params.js'
@@ -11,12 +11,10 @@ import { blockSelect, toBlockView, toMinute } from './block.view.js'
 import {
   firstDay,
   fitsPattern,
-  fromDate,
   isRepeating,
   occurrences,
   type Pattern,
   patternOf,
-  toDate,
 } from './occurrences.js'
 import {
   CompleteBlockSchema,

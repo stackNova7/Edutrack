@@ -1,6 +1,5 @@
 import { z } from 'zod'
-import { WEEKDAYS } from '../../lib/time-zones.js'
-import { DateSchema, TimeSchema } from '../../utils/due.js'
+import { DateSchema, TimeSchema, WeekdaysSchema } from '../../utils/due.js'
 
 const TitleSchema = z
   .string({ error: 'Give the block a title.' })
@@ -13,12 +12,7 @@ const TaskIdSchema = z.uuid({ error: 'Choose one of your tasks.' }).nullable()
 
 const RepeatSchema = z.object({
   /** The days of the week it happens on. */
-  days: z
-    .array(z.enum(WEEKDAYS, { error: 'Use mon, tue, wed, thu, fri, sat or sun.' }), {
-      error: 'Choose at least one day.',
-    })
-    .min(1, 'Choose at least one day.')
-    .refine((days) => new Set(days).size === days.length, 'Each day can only be listed once.'),
+  days: WeekdaysSchema,
   /** The last day it can happen; left out, it goes on until it's changed. */
   until: DateSchema.nullish(),
 })

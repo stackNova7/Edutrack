@@ -1,5 +1,5 @@
 import type { BlockDayState, Weekday } from '../../generated/prisma/client.js'
-import { addDays, weekdayOf } from '../../lib/time-zones.js'
+import { addDays, fromDate, weekdayOf } from '../../lib/time-zones.js'
 
 // A repeating block is stored once; these work out the days it happens on. Dates are
 // YYYY-MM-DD throughout, so they compare as text.
@@ -9,10 +9,6 @@ export interface Pattern {
   endsOn: string | null
   repeatsOn: Weekday[]
 }
-
-/** DATE columns come back as midnight UTC on that day. */
-export const toDate = (date: string) => new Date(`${date}T00:00:00Z`)
-export const fromDate = (date: Date) => date.toISOString().slice(0, 10)
 
 export const patternOf = (row: {
   startsOn: Date

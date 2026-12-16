@@ -184,7 +184,14 @@ Pages are listed in `client/src/app/lazy-pages.ts`. Import a page from there, ne
   - [x] Time blocks in the calendar (with a filter) and today's plan on the dashboard
   - [x] On phones, More in the bottom bar opens Planner, Academics and Settings
   - [x] The same states, keyboard, theme and size checks; tests for the API, the timeline and the suggested times
-- [ ] Habits: Habit + HabitCheckIn, current/best streak, weekly consistency, month heatmap (neutral tone for missed days)
+- [x] Habits ✅ (2026-12-14, branch `phase-4/habits`)
+  - [x] A habit is for chosen days, or for a number of times a week on any days, with an optional target such as "20 pages" beside its name
+  - [x] One tick a day, for today or any earlier day; days still to come can't be ticked
+  - [x] Current and best streak, worked out from the check-ins: in days for chosen days, in weeks for a number of times a week. Today and this week stay open until they're over
+  - [x] The week as a grid, with how often each habit was done, and the month in shades of orange for all habits or one
+  - [x] A day without a check-in is left plain and never called missed. A rest day doesn't count against a number of times a week
+  - [x] Today's habits on the dashboard, "New habit" in the command palette, Habits in the sidebar and under More
+  - [x] The same states, keyboard, theme and size checks; tests for the API, the streaks and the counts
 - [ ] Goals: semester/monthly goals, milestones, progress bars
 
 ### Phase 5 · Insights

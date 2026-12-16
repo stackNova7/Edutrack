@@ -2,7 +2,7 @@
 
 A workspace for students to plan their day, manage tasks and coursework, keep track of deadlines, build habits and see how they are progressing.
 
-Status: **the first screens are in place.** People can create an account, set up their planner, see their day on the dashboard, manage their tasks as a list or a board, keep track of their coursework, plan their day in time blocks, see what is due and planned on a calendar, jump to anything with Ctrl+K and change their settings, on a phone or a computer, in a light or dark theme. Visitors get a landing page where they can try an example day. The Terms of Service and the Privacy Policy are drafts: fill in [operator.ts](client/src/features/site/operator.ts) before going public (see [PLAN.md](PLAN.md)).
+Status: **the first screens are in place.** People can create an account, set up their planner, see their day on the dashboard, manage their tasks as a list or a board, keep track of their coursework, plan their day in time blocks, build habits and follow their streaks, see what is due and planned on a calendar, jump to anything with Ctrl+K and change their settings, on a phone or a computer, in a light or dark theme. Visitors get a landing page where they can try an example day. The Terms of Service and the Privacy Policy are drafts: fill in [operator.ts](client/src/features/site/operator.ts) before going public (see [PLAN.md](PLAN.md)).
 
 ## Stack
 
@@ -63,8 +63,8 @@ client/
     components/      shared parts, such as the list page and the side sheet with a form;
                      ui/ holds the buttons, fields, dialogs and menus
     features/        one folder per area: auth, setup, dashboard, tasks,
-                     academics, calendar, planner, settings, site (landing
-                     page, Terms and Privacy)
+                     academics, calendar, planner, habits, settings, site
+                     (landing page, Terms and Privacy)
     lib/             API client, queries, dates, forms
     index.css        colours, type and shape for both themes
   tests/             client tests
@@ -76,7 +76,7 @@ server/
     middleware/      error handling, cross-site request check
     modules/         one folder per feature: health, auth, users, categories, tasks,
                      academics (subjects and coursework), calendar, schedule
-                     (time blocks), dashboard
+                     (time blocks), habits, dashboard
     utils/
   tests/             API tests
 docker/              Postgres init scripts (creates the test database)
@@ -127,6 +127,11 @@ All routes are under `/api` and take and return JSON.
 | `PATCH /schedule/:id`                   | yes       | `on`, `scope?` and any block field → `{ block }`                                           |
 | `PUT /schedule/:id/days/:date`          | yes       | `{ completed }`: ticks one day's block off, or back → 204                                  |
 | `DELETE /schedule/:id?on=&scope=`       | yes       | Removes one day's block, or that day's and every later one → 204                           |
+| `GET /habits?from=&to=`                 | yes       | `{ from, to, today, timeZone, habits }`: every habit, with its check-ins in that range     |
+| `POST /habits`                          | yes       | `name`, optionally `target`, and either `days` or `timesPerWeek` → 201 `{ habit }`         |
+| `PATCH /habits/:id`                     | yes       | Any habit field → `{ habit }`                                                              |
+| `PUT /habits/:id/days/:date`            | yes       | `{ completed }`: checks one day in, or takes it back → 204                                 |
+| `DELETE /habits/:id`                    | yes       | Deletes the habit and its check-ins for good → 204                                         |
 | `GET /dashboard`                        | yes       | Today's tasks, next deadlines, overdue counts and the week's progress                      |
 
 How sign-in works, for the client:
@@ -161,6 +166,14 @@ How the planner works, for the client:
 - **Repeating blocks** have `repeat: { days: ["mon", "wed"], until }`, with `until: null` for no end. They are stored once; `GET /schedule` lists one entry per day, so the same `id` comes back with different dates.
 - **Changing one:** `on` is the day being changed. With `scope: "day"` (the default) that day becomes a block of its own, with its own `id`. With `"following"`, that day and every later one change. Earlier days never do, so what was done stays on record.
 - **Limits:** up to 92 days per request.
+
+How habits work, for the client:
+
+- **How often** is either `days` (`["mon", "wed"]`) or `timesPerWeek` (1 to 7, on any days). Send one of the two; in a `PATCH`, the one sent replaces the other. The unused one comes back as `[]` or `null`.
+- **Check-ins** are whole days in the person's time zone, at most one a day. Any day up to `today` can be checked in, also one from before the habit was added, and `startsOn` then moves back to it.
+- **`streak`** is `{ unit, current, best }` over the whole history, not only the range asked for. With `days` it counts chosen days in a row and skips the others. With `timesPerWeek` it counts weeks that reached the number, from the person's `weekStartsOn` day. Today and this week can add to a streak but don't end one.
+- **Changing how often** counts every streak again by the new rule. Nothing about the old one is kept.
+- **Limits:** 50 habits per person and up to 92 days per request.
 
 ## Conventions
 
