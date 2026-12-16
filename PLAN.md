@@ -192,7 +192,15 @@ Pages are listed in `client/src/app/lazy-pages.ts`. Import a page from there, ne
   - [x] A day without a check-in is left plain and never called missed. A rest day doesn't count against a number of times a week
   - [x] Today's habits on the dashboard, "New habit" in the command palette, Habits in the sidebar and under More
   - [x] The same states, keyboard, theme and size checks; tests for the API, the streaks and the counts
-- [ ] Goals: semester/monthly goals, milestones, progress bars
+- [x] Goals ✅ (2026-12-16, branch `phase-4/goals`)
+  - [x] A goal is for one month, or for a semester whose name and dates are set once in Settings and used again
+  - [x] Each goal is measured by milestones to tick off, or by a number to reach in its own unit, such as 12 books. The choice stays once the goal exists
+  - [x] A progress bar on every goal, with "3 of 5 milestones" or "4 of 12 books", the days left, and the next milestone
+  - [x] Goals grouped by month or semester into Now, Coming up and Earlier. A goal whose time ran out says "Ended at 60%", in grey, never that it failed
+  - [x] A +1 button for number goals, and milestones ticked, added and removed straight from the goal's sheet
+  - [x] A semester can't be deleted while goals use it; its goals have to move first
+  - [x] Goals under way on the dashboard, ending soonest first; "New goal" in the command palette, Goals in the sidebar and under More
+  - [x] The same states, keyboard, theme and size checks; tests for the API, the labels and the grouping
 
 ### Phase 5 · Insights
 - [ ] TimeEntry + focus timer (start/stop, linked to task)

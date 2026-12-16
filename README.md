@@ -2,7 +2,7 @@
 
 A workspace for students to plan their day, manage tasks and coursework, keep track of deadlines, build habits and see how they are progressing.
 
-Status: **the first screens are in place.** People can create an account, set up their planner, see their day on the dashboard, manage their tasks as a list or a board, keep track of their coursework, plan their day in time blocks, build habits and follow their streaks, see what is due and planned on a calendar, jump to anything with Ctrl+K and change their settings, on a phone or a computer, in a light or dark theme. Visitors get a landing page where they can try an example day. The Terms of Service and the Privacy Policy are drafts: fill in [operator.ts](client/src/features/site/operator.ts) before going public (see [PLAN.md](PLAN.md)).
+Status: **the first screens are in place.** People can create an account, set up their planner, see their day on the dashboard, manage their tasks as a list or a board, keep track of their coursework, plan their day in time blocks, build habits and follow their streaks, set goals for a month or a semester and watch them fill in, see what is due and planned on a calendar, jump to anything with Ctrl+K and change their settings, on a phone or a computer, in a light or dark theme. Visitors get a landing page where they can try an example day. The Terms of Service and the Privacy Policy are drafts: fill in [operator.ts](client/src/features/site/operator.ts) before going public (see [PLAN.md](PLAN.md)).
 
 ## Stack
 
@@ -63,7 +63,7 @@ client/
     components/      shared parts, such as the list page and the side sheet with a form;
                      ui/ holds the buttons, fields, dialogs and menus
     features/        one folder per area: auth, setup, dashboard, tasks,
-                     academics, calendar, planner, habits, settings, site
+                     academics, calendar, planner, habits, goals, settings, site
                      (landing page, Terms and Privacy)
     lib/             API client, queries, dates, forms
     index.css        colours, type and shape for both themes
@@ -76,7 +76,7 @@ server/
     middleware/      error handling, cross-site request check
     modules/         one folder per feature: health, auth, users, categories, tasks,
                      academics (subjects and coursework), calendar, schedule
-                     (time blocks), habits, dashboard
+                     (time blocks), habits, goals (with semesters), dashboard
     utils/
   tests/             API tests
 docker/              Postgres init scripts (creates the test database)
@@ -132,6 +132,15 @@ All routes are under `/api` and take and return JSON.
 | `PATCH /habits/:id`                     | yes       | Any habit field → `{ habit }`                                                              |
 | `PUT /habits/:id/days/:date`            | yes       | `{ completed }`: checks one day in, or takes it back → 204                                 |
 | `DELETE /habits/:id`                    | yes       | Deletes the habit and its check-ins for good → 204                                         |
+| `GET /semesters`                        | yes       | `{ semesters }`: each with `name, startsOn, endsOn` and how many goals use it              |
+| `POST /semesters`                       | yes       | `name, startsOn, endsOn` → 201 `{ semester }`                                              |
+| `PATCH /semesters/:id`                  | yes       | Any semester field → `{ semester }`                                                        |
+| `DELETE /semesters/:id`                 | yes       | → 204, or 409 `IN_USE` while goals use it                                                  |
+| `GET /goals`                            | yes       | `{ today, goals }`: every goal with its milestones and progress, by when its period starts |
+| `POST /goals`                           | yes       | `title`, `month` or `semesterId`, and `milestones` or `target, current, unit` → 201        |
+| `PATCH /goals/:id`                      | yes       | Any goal field but how it's measured → `{ goal }`                                          |
+| `DELETE /goals/:id`                     | yes       | Deletes the goal and its milestones for good → 204                                         |
+| `POST /goals/:id/milestones`            | yes       | `title` → 201 `{ milestone }`; `PATCH` and `DELETE` on `/:milestoneId`, `PUT /order`       |
 | `GET /dashboard`                        | yes       | Today's tasks, next deadlines, overdue counts and the week's progress                      |
 
 How sign-in works, for the client:
@@ -174,6 +183,14 @@ How habits work, for the client:
 - **`streak`** is `{ unit, current, best }` over the whole history, not only the range asked for. With `days` it counts chosen days in a row and skips the others. With `timesPerWeek` it counts weeks that reached the number, from the person's `weekStartsOn` day. Today and this week can add to a streak but don't end one.
 - **Changing how often** counts every streak again by the new rule. Nothing about the old one is kept.
 - **Limits:** 50 habits per person and up to 92 days per request.
+
+How goals work, for the client:
+
+- **The period** is either `month` (`"2026-12"`) or `semesterId`, one of the person's semesters. Send one; in a `PATCH`, the one sent replaces the other. Every goal comes back with `period.startsOn` and `period.endsOn`, both days included.
+- **The measure** is milestones (send `milestones`, a list of titles, or none) or a number (send `target`, and optionally `current` and `unit`). It can't change once the goal exists, so milestone routes answer 409 `MEASURED_BY_NUMBER` on a number goal, and number fields are refused on a milestone goal.
+- **`progress`** is `{ done, total, percent }`: milestones ticked of all of them, or `current` of `target`. `percent` stops at 100, and numbers keep two decimals.
+- **`status`** is worked out, never stored: `reached` once done meets total, else `upcoming` before the period, `ended` after it, and `active` during it. An ended goal keeps what it reached.
+- **Limits:** 100 goals, 30 milestones per goal and 20 semesters per person; a semester is at most 366 days.
 
 ## Conventions
 

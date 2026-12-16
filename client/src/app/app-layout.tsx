@@ -8,6 +8,7 @@ import { Menu, MenuContent, MenuItem, MenuTrigger } from '@/components/ui/menu'
 import { SkipLink } from '@/components/skip-link'
 import { Wordmark } from '@/components/wordmark'
 import { ItemSheetProvider } from '@/features/academics/item-sheet'
+import { GoalSheetProvider } from '@/features/goals/goal-sheet'
 import { HabitSheetProvider } from '@/features/habits/habit-sheet'
 import { BlockSheetProvider } from '@/features/planner/block-sheet'
 import { CategoryDot } from '@/features/tasks/task-details'
@@ -25,10 +26,10 @@ const isAcademic = (pathname: string) => pathname.startsWith('/academics')
 
 /**
  * What the orange button and the N key add: coursework on the Academics pages, a time block in the
- * planner, a habit on the Habits page, a task everywhere else.
+ * planner, a habit on the Habits page, a goal on the Goals page, a task everywhere else.
  */
 function useNewButton() {
-  const { newTask, newCoursework, newBlock, newHabit } = useAddNew()
+  const { newTask, newCoursework, newBlock, newHabit, newGoal } = useAddNew()
   const { pathname } = useLocation()
   if (isAcademic(pathname)) {
     return { label: 'New coursework', shortLabel: 'New work', add: () => newCoursework() }
@@ -38,6 +39,9 @@ function useNewButton() {
   }
   if (pathname === '/habits') {
     return { label: 'New habit', shortLabel: 'New habit', add: () => newHabit() }
+  }
+  if (pathname === '/goals') {
+    return { label: 'New goal', shortLabel: 'New goal', add: () => newGoal() }
   }
   return { label: 'New task', shortLabel: 'New task', add: () => newTask() }
 }
@@ -70,7 +74,9 @@ const Sheets = ({ children }: { children: ReactNode }) => (
     <TaskSheetProvider>
       <ItemSheetProvider>
         <BlockSheetProvider>
-          <HabitSheetProvider>{children}</HabitSheetProvider>
+          <HabitSheetProvider>
+            <GoalSheetProvider>{children}</GoalSheetProvider>
+          </HabitSheetProvider>
         </BlockSheetProvider>
       </ItemSheetProvider>
     </TaskSheetProvider>

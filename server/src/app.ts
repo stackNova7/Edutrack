@@ -15,6 +15,8 @@ import { createRateLimiters } from './modules/auth/rate-limits.js'
 import { createCalendarRouter } from './modules/calendar/calendar.routes.js'
 import { createCategoriesRouter } from './modules/categories/categories.routes.js'
 import { createDashboardRouter } from './modules/dashboard/dashboard.routes.js'
+import { createGoalsRouter } from './modules/goals/goals.routes.js'
+import { createSemestersRouter } from './modules/goals/semesters.routes.js'
 import { createHabitsRouter } from './modules/habits/habits.routes.js'
 import { healthRouter } from './modules/health/health.routes.js'
 import { createScheduleRouter } from './modules/schedule/schedule.routes.js'
@@ -69,6 +71,8 @@ export function createApp({ rateLimits = true }: AppOptions = {}): Express {
   app.use('/api/calendar', createCalendarRouter())
   app.use('/api/schedule', createScheduleRouter())
   app.use('/api/habits', createHabitsRouter())
+  app.use('/api/semesters', createSemestersRouter())
+  app.use('/api/goals', createGoalsRouter())
   app.use('/api/dashboard', createDashboardRouter())
 
   app.use(notFound)

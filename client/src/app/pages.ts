@@ -4,6 +4,7 @@ import {
   CalendarBlankIcon,
   CheckSquareOffsetIcon,
   ClockIcon,
+  FlagIcon,
   GearSixIcon,
   GraduationCapIcon,
   type Icon,
@@ -42,6 +43,12 @@ export const PAGES: AppPage[] = [
     alsoKnownAs: 'routines streaks check in daily',
   },
   {
+    to: '/goals',
+    label: 'Goals',
+    icon: FlagIcon,
+    alsoKnownAs: 'targets milestones semester month progress',
+  },
+  {
     to: '/academics',
     label: 'Academics',
     icon: GraduationCapIcon,
@@ -51,7 +58,7 @@ export const PAGES: AppPage[] = [
     to: '/settings',
     label: 'Settings',
     icon: GearSixIcon,
-    alsoKnownAs: 'profile account password email categories time zone',
+    alsoKnownAs: 'profile account password email categories time zone semesters',
   },
 ]
 

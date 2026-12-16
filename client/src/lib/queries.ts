@@ -21,8 +21,13 @@ import type {
   Category,
   CategoryRef,
   Dashboard,
+  Goal,
+  GoalInput,
   Habit,
   HabitInput,
+  Milestone,
+  Semester,
+  SemesterInput,
   Preferences,
   Subject,
   SubjectInput,
@@ -156,6 +161,20 @@ export const useHabits = (from: string, to: string) =>
     queryKey: ['habits', from, to],
     queryFn: async ({ signal }) =>
       (await api<{ habits: Habit[] }>(`/habits?from=${from}&to=${to}`, { signal })).habits,
+  })
+
+export const useSemesters = () =>
+  useQuery({
+    queryKey: ['semesters'],
+    queryFn: async ({ signal }) =>
+      (await api<{ semesters: Semester[] }>('/semesters', { signal })).semesters,
+  })
+
+/** Every goal, with its milestones, sorted by when its month or semester starts. */
+export const useGoals = () =>
+  useQuery({
+    queryKey: ['goals'],
+    queryFn: async ({ signal }) => (await api<{ goals: Goal[] }>('/goals', { signal })).goals,
   })
 
 export const useCategories = () =>
@@ -385,6 +404,50 @@ export const useCheckInHabit = () =>
     ({ id, date, completed }: { id: string; date: string; completed: boolean }) =>
       api(`/habits/${id}/days/${date}`, { method: 'PUT', body: { completed } }),
   )
+
+// A goal shows its semester, and a semester counts its goals, so both reload together.
+const useGoalMutation = <Input, Output>(save: (input: Input) => Promise<Output>) =>
+  useChange(['goals', 'semesters'], save)
+
+export const useCreateSemester = () =>
+  useGoalMutation((body: SemesterInput) =>
+    api<{ semester: Semester }>('/semesters', { method: 'POST', body }),
+  )
+
+export const useUpdateSemester = () =>
+  useGoalMutation(({ id, ...body }: SemesterInput & { id: string }) =>
+    api<{ semester: Semester }>(`/semesters/${id}`, { method: 'PATCH', body }),
+  )
+
+export const useDeleteSemester = () =>
+  useGoalMutation((id: string) => api(`/semesters/${id}`, { method: 'DELETE' }))
+
+export const useCreateGoal = () =>
+  useGoalMutation((body: GoalInput) => api<{ goal: Goal }>('/goals', { method: 'POST', body }))
+
+export const useUpdateGoal = () =>
+  useGoalMutation(({ id, ...body }: Partial<Omit<GoalInput, 'milestones'>> & { id: string }) =>
+    api<{ goal: Goal }>(`/goals/${id}`, { method: 'PATCH', body }),
+  )
+
+export const useDeleteGoal = () =>
+  useGoalMutation((id: string) => api(`/goals/${id}`, { method: 'DELETE' }))
+
+export const useAddMilestone = (goalId: string) =>
+  useGoalMutation((title: string) =>
+    api<{ milestone: Milestone }>(`/goals/${goalId}/milestones`, {
+      method: 'POST',
+      body: { title },
+    }),
+  )
+
+export const useUpdateMilestone = (goalId: string) =>
+  useGoalMutation(({ id, isCompleted }: Pick<Milestone, 'id' | 'isCompleted'>) =>
+    api(`/goals/${goalId}/milestones/${id}`, { method: 'PATCH', body: { isCompleted } }),
+  )
+
+export const useDeleteMilestone = (goalId: string) =>
+  useGoalMutation((id: string) => api(`/goals/${goalId}/milestones/${id}`, { method: 'DELETE' }))
 
 // Subjects show up inside coursework and the other way round, so both reload together.
 const useAcademicMutation = <Input, Output>(save: (input: Input) => Promise<Output>) =>

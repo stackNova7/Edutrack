@@ -37,6 +37,8 @@ model User {
   academicItems AcademicItem[]
   blocks        ScheduleBlock[]
   habits        Habit[]
+  semesters     Semester[]
+  goals         Goal[]
 }
 
 /// One signed-in device. The refresh token is stored only as a SHA-256 hash and is
@@ -309,4 +311,64 @@ model HabitCheckIn {
   habit Habit @relation(fields: [habitId], references: [id], onDelete: Cascade)
 
   @@id([habitId, date])
+}
+
+// ---------------------------------------------------------------- Phase 4: goals
+
+/// A stretch of study the owner names and dates once, e.g. "Spring 2027", for goals to use.
+model Semester {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  userId    String   @db.Uuid
+  name      String
+  startsOn  DateTime @db.Date
+  /// The last day, included.
+  endsOn    DateTime @db.Date
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user  User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// A semester with goals can't be deleted until they move or go.
+  goals Goal[]
+
+  @@unique([userId, name])
+}
+
+/// Something to reach within one month or one semester: exactly one of the two is set.
+/// It is measured by its milestones, or by a number when targetValue is set.
+model Goal {
+  id           String    @id @default(uuid(7)) @db.Uuid
+  userId       String    @db.Uuid
+  title        String
+  /// The first day of the month it is for.
+  month        DateTime? @db.Date
+  semesterId   String?   @db.Uuid
+  /// Set for a goal measured by a number, such as 12 books; null for one measured by milestones.
+  targetValue  Float?
+  currentValue Float?
+  /// What the number counts, in the owner's words, e.g. "books".
+  unit         String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  semester   Semester?   @relation(fields: [semesterId], references: [id], onDelete: Restrict)
+  milestones Milestone[]
+
+  @@index([userId])
+  @@index([semesterId])
+}
+
+model Milestone {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  goalId      String   @db.Uuid
+  title       String
+  isCompleted Boolean  @default(false)
+  /// 0-based order within the goal.
+  position    Int
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  goal Goal @relation(fields: [goalId], references: [id], onDelete: Cascade)
+
+  @@index([goalId, position])
 }
