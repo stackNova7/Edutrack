@@ -39,6 +39,7 @@ const routes: RouteObject[] = [
                   { path: '/tasks', Component: pages.TasksPage },
                   { path: '/tasks/archive', Component: pages.ArchivePage },
                   { path: '/calendar', Component: pages.CalendarPage },
+                  { path: '/planner', Component: pages.PlannerPage },
                   { path: '/academics', Component: pages.AcademicsPage },
                   { path: '/academics/subjects', Component: pages.SubjectsPage },
                   { path: '/settings', Component: pages.SettingsPage },

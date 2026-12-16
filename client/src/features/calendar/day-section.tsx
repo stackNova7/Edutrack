@@ -2,15 +2,16 @@ import { useId } from 'react'
 import { longDate } from '@/lib/dates'
 import { AddToDay } from './add-to-day'
 import { DayList } from './day-list'
+import { PlannedTime } from './planned-time'
 import type { ViewProps } from './view-props'
 
-interface DaySectionProps extends Pick<ViewProps, 'today' | 'entriesOn' | 'status'> {
+interface DaySectionProps extends Pick<ViewProps, 'today' | 'entriesOn' | 'blocksOn' | 'status'> {
   date: string
   title?: string
 }
 
-/** One day as a list: its name, a way to add to it, and what's due. */
-export function DaySection({ date, today, title, entriesOn, status }: DaySectionProps) {
+/** One day as a list: its name, a way to add to it, what's due and what's planned. */
+export function DaySection({ date, today, title, entriesOn, blocksOn, status }: DaySectionProps) {
   const headingId = useId()
   return (
     <section aria-labelledby={headingId}>
@@ -26,6 +27,7 @@ export function DaySection({ date, today, title, entriesOn, status }: DaySection
         <AddToDay date={date} />
       </div>
       <DayList date={date} entries={entriesOn(date)} status={status} />
+      <PlannedTime date={date} today={today} blocks={blocksOn(date)} />
     </section>
   )
 }

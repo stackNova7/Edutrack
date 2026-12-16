@@ -2,6 +2,7 @@ import {
   addDays,
   dayLabel,
   daysBetween,
+  durationLabel,
   formatDate,
   isDate,
   longDate,
@@ -10,8 +11,9 @@ import {
   weekOf,
   weeksOfMonth,
 } from '@/lib/dates'
+import { plannedMinutes } from '@/features/planner/timeline'
 import { splitList } from '@/lib/list-filters'
-import type { CalendarEntry } from '@/lib/types'
+import type { Block, CalendarEntry } from '@/lib/types'
 
 // What the calendar shows, kept in the page address so links, reloads and the back button work.
 
@@ -26,6 +28,11 @@ export type View = keyof typeof VIEWS
 export const KIND_LABELS = { task: 'Tasks', coursework: 'Coursework', exam: 'Exams' } as const
 export type Kind = keyof typeof KIND_LABELS
 export const KINDS = Object.keys(KIND_LABELS) as Kind[]
+
+/** What can be left out: each kind of entry, and the time blocks from the planner. */
+export const FILTER_LABELS = { ...KIND_LABELS, plan: 'Time blocks' } as const
+export type Filter = keyof typeof FILTER_LABELS
+export const FILTERS = Object.keys(FILTER_LABELS) as Filter[]
 
 export const kindOf = (entry: CalendarEntry): Kind => {
   if (entry.kind === 'task') return 'task'
@@ -44,21 +51,26 @@ export interface CalendarState {
   view: View
   /** The day that is open, or the one that says which week or month is. */
   date: string
-  hidden: Kind[]
+  hidden: Filter[]
 }
 
 // The API takes dates from 2000 to 2100, and a month reaches a few days into its neighbours.
 const isInRange = (date: string) => date >= '2001-01-01' && date <= '2099-12-31'
 
-/** Reads an address, ignoring anything it doesn't know. Without a date it's about today. */
+/** The day an address is about: today, unless it names another one. */
+export function readDate(search: URLSearchParams, today: string) {
+  const date = search.get('date') ?? ''
+  return isDate(date) && isInRange(date) ? date : today
+}
+
+/** Reads an address, ignoring anything it doesn't know. */
 export function readCalendar(search: URLSearchParams, today: string): CalendarState {
   const view = search.get('view') ?? ''
-  const date = search.get('date') ?? ''
   const hidden = splitList(search.get('hide'))
   return {
     view: Object.hasOwn(VIEWS, view) ? (view as View) : 'month',
-    date: isDate(date) && isInRange(date) ? date : today,
-    hidden: KINDS.filter((kind) => hidden.includes(kind)),
+    date: readDate(search, today),
+    hidden: FILTERS.filter((filter) => hidden.includes(filter)),
   }
 }
 
@@ -88,12 +100,13 @@ export function isInPeriod({ view, date }: CalendarState, day: string) {
   return view === 'week' || monthStart(day) === monthStart(date)
 }
 
+/** "Sunday 13 December", with the year if it's another one. */
+export const dayTitle = (date: string, today: string) =>
+  date.slice(0, 4) === today.slice(0, 4) ? longDate(date) : `${longDate(date)} ${date.slice(0, 4)}`
+
 export function periodTitle({ view, date }: CalendarState, startsOn: 'mon' | 'sun', today: string) {
   if (view === 'month') return formatDate(date, { month: 'long', year: 'numeric' })
-  if (view === 'day') {
-    const isThisYear = date.slice(0, 4) === today.slice(0, 4)
-    return isThisYear ? longDate(date) : `${longDate(date)} ${date.slice(0, 4)}`
-  }
+  if (view === 'day') return dayTitle(date, today)
   const week = weekOf(date, startsOn)
   return rangeLabel(week[0] ?? date, week[6] ?? date)
 }
@@ -118,13 +131,19 @@ export function distanceLabel(date: string, today: string) {
 }
 
 /** What a screen reader hears for a day in the grid, where sighted people see the marks. */
-export function describeDay(date: string, today: string, entries: CalendarEntry[]) {
+export function describeDay(
+  date: string,
+  today: string,
+  entries: CalendarEntry[],
+  blocks: Block[],
+) {
   const exams = entries.filter((entry) => kindOf(entry) === 'exam').length
   return [
     longDate(date),
     date === today && 'today',
     entries.length > 0 && `${entries.length} due`,
     exams > 0 && `${exams} ${exams === 1 ? 'exam' : 'exams'}`,
+    blocks.length > 0 && `${durationLabel(plannedMinutes(blocks))} planned`,
   ]
     .filter(Boolean)
     .join(', ')

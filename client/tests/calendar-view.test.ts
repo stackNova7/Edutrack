@@ -150,8 +150,8 @@ describe('summaries', () => {
   })
 
   it('describes a day to a screen reader', () => {
-    expect(describeDay(today, today, [])).toContain('today')
-    expect(describeDay('2026-12-17', today, [task('a'), item('b', 'exam')])).toMatch(
+    expect(describeDay(today, today, [], [])).toContain('today')
+    expect(describeDay('2026-12-17', today, [task('a'), item('b', 'exam')], [])).toMatch(
       /2 due, 1 exam$/,
     )
   })

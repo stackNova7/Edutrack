@@ -35,6 +35,7 @@ model User {
   subjects      Subject[]
   tasks         Task[]
   academicItems AcademicItem[]
+  blocks        ScheduleBlock[]
 }
 
 /// One signed-in device. The refresh token is stored only as a SHA-256 hash and is
@@ -66,8 +67,9 @@ model Category {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  user  User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-  tasks Task[]
+  user   User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tasks  Task[]
+  blocks ScheduleBlock[]
 
   @@unique([userId, name])
 }
@@ -126,9 +128,10 @@ model Task {
   createdAt   DateTime     @default(now())
   updatedAt   DateTime     @updatedAt
 
-  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  category Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  user     User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category Category?       @relation(fields: [categoryId], references: [id], onDelete: SetNull)
   subtasks Subtask[]
+  blocks   ScheduleBlock[]
 
   @@index([userId, dueAt])
   @@index([userId, status])
@@ -209,4 +212,66 @@ model AcademicLink {
   item AcademicItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
 
   @@index([itemId, position])
+}
+
+// ---------------------------------------------------------------- Phase 4: daily planner
+
+enum Weekday {
+  mon
+  tue
+  wed
+  thu
+  fri
+  sat
+  sun
+}
+
+/// A stretch of time set aside for something: a class, study, exercise. It is either on one
+/// day or repeats every week. Days and times are kept as the owner reads them on a clock, not
+/// as moments, so a 9:00 class is still at 9:00 after they change time zone.
+model ScheduleBlock {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  userId      String    @db.Uuid
+  /// Deleting a category or a task keeps the blocks, without it.
+  categoryId  String?   @db.Uuid
+  taskId      String?   @db.Uuid
+  title       String
+  /// Minutes after midnight. A block ends by midnight, which is 1440.
+  startMinute Int
+  endMinute   Int
+  /// The first day it happens.
+  startsOn    DateTime  @db.Date
+  /// The last day it can happen: the same day when it doesn't repeat, null for no end.
+  endsOn      DateTime? @db.Date
+  /// The days of the week it repeats on; empty when it doesn't repeat.
+  repeatsOn   Weekday[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  user     User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category Category?          @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  task     Task?              @relation(fields: [taskId], references: [id], onDelete: SetNull)
+  days     ScheduleBlockDay[]
+
+  @@index([userId, startsOn])
+  @@index([categoryId])
+  @@index([taskId])
+}
+
+enum BlockDayState {
+  completed
+  /// Taken out of a repeating block for that day only.
+  removed
+}
+
+/// What became of a block on one day. Days without a row are simply planned.
+model ScheduleBlockDay {
+  id      String        @id @default(uuid(7)) @db.Uuid
+  blockId String        @db.Uuid
+  date    DateTime      @db.Date
+  state   BlockDayState
+
+  block ScheduleBlock @relation(fields: [blockId], references: [id], onDelete: Cascade)
+
+  @@unique([blockId, date])
 }

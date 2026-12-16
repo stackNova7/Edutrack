@@ -16,6 +16,7 @@ import { createCalendarRouter } from './modules/calendar/calendar.routes.js'
 import { createCategoriesRouter } from './modules/categories/categories.routes.js'
 import { createDashboardRouter } from './modules/dashboard/dashboard.routes.js'
 import { healthRouter } from './modules/health/health.routes.js'
+import { createScheduleRouter } from './modules/schedule/schedule.routes.js'
 import { createTasksRouter } from './modules/tasks/tasks.routes.js'
 import { createMeRouter } from './modules/users/me.routes.js'
 
@@ -65,6 +66,7 @@ export function createApp({ rateLimits = true }: AppOptions = {}): Express {
   app.use('/api/subjects', createSubjectsRouter())
   app.use('/api/academic-items', createAcademicItemsRouter())
   app.use('/api/calendar', createCalendarRouter())
+  app.use('/api/schedule', createScheduleRouter())
   app.use('/api/dashboard', createDashboardRouter())
 
   app.use(notFound)

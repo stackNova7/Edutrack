@@ -1,19 +1,21 @@
-import { MagnifyingGlassIcon, PlusIcon } from '@phosphor-icons/react'
+import { DotsThreeIcon, MagnifyingGlassIcon, PlusIcon } from '@phosphor-icons/react'
 import { cn } from 'cn'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useSearchParams } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { IconButton, Tooltips } from '@/components/ui/icon-button'
+import { Menu, MenuContent, MenuItem, MenuTrigger } from '@/components/ui/menu'
 import { SkipLink } from '@/components/skip-link'
 import { Wordmark } from '@/components/wordmark'
 import { ItemSheetProvider } from '@/features/academics/item-sheet'
+import { BlockSheetProvider } from '@/features/planner/block-sheet'
 import { CategoryDot } from '@/features/tasks/task-details'
 import { TaskSheetProvider } from '@/features/tasks/task-sheet'
 import { useTasksAddress } from '@/features/tasks/use-tasks-address'
 import { useShortcutSetting } from '@/lib/device-settings'
 import { useCategories, useSubjects } from '@/lib/queries'
 import { AccountMenu } from './account-menu'
-import { PAGES } from './pages'
+import { type AppPage, PAGES } from './pages'
 import { Palette } from './palette'
 import { useAddNew } from './use-add-new'
 import { PALETTE_KEYS, usePaletteShortcut, useShortcut } from './use-shortcuts'
@@ -21,15 +23,19 @@ import { PALETTE_KEYS, usePaletteShortcut, useShortcut } from './use-shortcuts'
 const isAcademic = (pathname: string) => pathname.startsWith('/academics')
 
 /**
- * What the orange button and the N key add: coursework on the Academics pages, a task everywhere
- * else.
+ * What the orange button and the N key add: coursework on the Academics pages, a time block in the
+ * planner, a task everywhere else.
  */
 function useNewButton() {
-  const { newTask, newCoursework } = useAddNew()
+  const { newTask, newCoursework, newBlock } = useAddNew()
   const { pathname } = useLocation()
-  return isAcademic(pathname)
-    ? { label: 'New coursework', shortLabel: 'New work', add: () => newCoursework() }
-    : { label: 'New task', shortLabel: 'New task', add: () => newTask() }
+  if (isAcademic(pathname)) {
+    return { label: 'New coursework', shortLabel: 'New work', add: () => newCoursework() }
+  }
+  if (pathname === '/planner') {
+    return { label: 'New time block', shortLabel: 'New block', add: () => newBlock() }
+  }
+  return { label: 'New task', shortLabel: 'New task', add: () => newTask() }
 }
 
 /**
@@ -58,7 +64,9 @@ export function AppLayout() {
 const Sheets = ({ children }: { children: ReactNode }) => (
   <Tooltips>
     <TaskSheetProvider>
-      <ItemSheetProvider>{children}</ItemSheetProvider>
+      <ItemSheetProvider>
+        <BlockSheetProvider>{children}</BlockSheetProvider>
+      </ItemSheetProvider>
     </TaskSheetProvider>
   </Tooltips>
 )
@@ -274,10 +282,13 @@ function MobileHeader({ onSearch }: { onSearch: () => void }) {
 const bottomItem =
   'grid min-h-14 content-center justify-items-center gap-0.5 rounded-md text-xs tracking-tight [&_svg]:size-6'
 
+const IN_BOTTOM_BAR = PAGES.slice(0, 3)
+const UNDER_MORE = PAGES.slice(3)
+
 function BottomBar() {
   const { shortLabel, add } = useNewButton()
   const tasksAddress = useTasksAddress()
-  const [dashboard, tasks, calendar, academics] = PAGES.map(({ to, label, icon: PageIcon }) => (
+  const [dashboard, tasks, calendar] = IN_BOTTOM_BAR.map(({ to, label, icon: PageIcon }) => (
     <NavLink
       key={to}
       to={to === '/tasks' ? tasksAddress() : to}
@@ -315,8 +326,50 @@ function BottomBar() {
           {shortLabel}
         </button>
         {calendar}
-        {academics}
+        <MorePages pages={UNDER_MORE} />
       </div>
     </nav>
+  )
+}
+
+/** The pages that don't fit in the bottom bar. On one of them, the button carries its name. */
+function MorePages({ pages }: { pages: AppPage[] }) {
+  const { pathname } = useLocation()
+  const open = pages.find(({ to }) => pathname.startsWith(to))
+  const OpenIcon = open?.icon
+  return (
+    <Menu>
+      <MenuTrigger
+        className={cn(
+          bottomItem,
+          'data-[state=open]:bg-foreground/7',
+          open ? 'font-semibold' : 'text-muted-foreground',
+        )}
+      >
+        {OpenIcon ? (
+          <OpenIcon aria-hidden weight="fill" />
+        ) : (
+          <DotsThreeIcon aria-hidden weight="bold" />
+        )}
+        <span>
+          {open && <span className="sr-only">{open.label}, </span>}
+          More
+        </span>
+      </MenuTrigger>
+      <MenuContent side="top" align="end" sideOffset={12}>
+        {pages.map(({ to, label, icon: PageIcon }) => (
+          <MenuItem key={to} asChild>
+            <Link
+              to={to}
+              aria-current={open?.to === to ? 'page' : undefined}
+              className={cn(open?.to === to && 'font-semibold')}
+            >
+              <PageIcon aria-hidden weight={open?.to === to ? 'fill' : 'regular'} />
+              {label}
+            </Link>
+          </MenuItem>
+        ))}
+      </MenuContent>
+    </Menu>
   )
 }

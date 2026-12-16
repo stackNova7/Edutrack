@@ -3,8 +3,9 @@ import { Card } from '@/components/ui/status'
 import { useRoomyGrid } from '@/lib/use-media'
 import { AddToDay } from './add-to-day'
 import { DaySection } from './day-section'
-import { DayTabLink } from './day-tab-link'
+import { CalendarTab } from './day-tab-link'
 import { EntryButton } from './entry'
+import { BlockButton } from './planned-time'
 import { useOpenEntry } from './use-open-entry'
 import type { ViewProps } from './view-props'
 
@@ -31,7 +32,7 @@ function WeekColumns({ week, ...props }: ViewProps & { week: string[] }) {
     <ol className="mt-4 grid grid-cols-7">
       {week.map((date, index) => (
         <li key={date} className="flex min-w-0 flex-col justify-end">
-          <DayTabLink date={date} {...props} />
+          <CalendarTab date={date} {...props} />
           <div
             className={cn(
               'relative min-h-96 flex-1 overflow-clip border border-r-0 bg-card p-1 pb-12',
@@ -49,6 +50,9 @@ function WeekColumns({ week, ...props }: ViewProps & { week: string[] }) {
                   isOpening={openingId === entry.id}
                   onOpen={() => openEntry(entry)}
                 />
+              ))}
+              {props.blocksOn(date).map((block) => (
+                <BlockButton key={block.id} block={block} />
               ))}
             </div>
             <AddToDay date={date} inGrid="week" />

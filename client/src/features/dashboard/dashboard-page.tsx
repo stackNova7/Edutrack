@@ -13,6 +13,7 @@ import { addDays, dayLabel, formatTime, greeting, longDate, todayIn } from '@/li
 import { useAcademicItems, useCalendar, useCreateTask, useDashboard, useUser } from '@/lib/queries'
 import type { CalendarEntry, Dashboard } from '@/lib/types'
 import { QuickAdd } from './quick-add'
+import { TodaysPlan } from './todays-plan'
 import { WeekProgress } from './week-progress'
 
 const COURSEWORK_TODAY = new URLSearchParams({ view: 'today', limit: '50' })
@@ -35,6 +36,7 @@ export function DashboardPage() {
       <div className="mt-6 grid items-start gap-8 lg:grid-cols-[1.6fr_1fr]">
         <Today dashboard={dashboard} today={today} />
         <div className="grid min-w-0 gap-9 lg:pt-5">
+          <TodaysPlan />
           {data && <WeekProgress week={data.week} today={today} />}
           <ComingUp today={today} />
         </div>

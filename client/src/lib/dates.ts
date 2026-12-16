@@ -26,6 +26,15 @@ export function todayIn(timeZone: string, now = new Date()) {
   return `${part('year')}-${part('month')}-${part('day')}`
 }
 
+/** The time in a time zone right now, such as "18:30". */
+export const timeIn = (timeZone: string, now = new Date()) =>
+  new Intl.DateTimeFormat('en-GB', {
+    timeZone,
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).format(now)
+
 export function addDays(date: string, days: number) {
   const moment = atNoon(date)
   moment.setUTCDate(moment.getUTCDate() + days)
@@ -126,6 +135,48 @@ export const formatTime = (time: string) =>
     .format(new Date(`2027-01-04T${time}:00Z`))
     // "6:00 PM" stays on one line.
     .replace(/\s/g, '\u00a0')
+
+const DAY_MINUTES = 24 * 60
+
+/** Minutes after midnight. As an end, "00:00" is the midnight that ends the day. */
+export function toMinutes(time: string, isEnd = false) {
+  const [hour = 0, minute = 0] = time.split(':').map(Number)
+  return hour * 60 + minute || (isEnd ? DAY_MINUTES : 0)
+}
+
+/** "18:30" for 1110. Anything past midnight stops there. */
+export function toTime(minutes: number) {
+  const part = (value: number) => String(value).padStart(2, '0')
+  const shown = Math.min(minutes, DAY_MINUTES) % DAY_MINUTES
+  return `${part(Math.floor(shown / 60))}:${part(shown % 60)}`
+}
+
+/** "1 h 30 min", "45 min". */
+export function durationLabel(minutes: number) {
+  const hours = Math.floor(minutes / 60)
+  const rest = minutes % 60
+  return [hours > 0 && `${hours}\u00a0h`, (rest > 0 || hours === 0) && `${rest}\u00a0min`]
+    .filter(Boolean)
+    .join('\u00a0')
+}
+
+/** "9:00 to 10:30". */
+export const timeRange = (start: string, end: string) =>
+  `${formatTime(start)} to ${formatTime(end)}`
+
+const listOf = (words: string[]) =>
+  words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} and ${words.at(-1)}`
+
+/** "Every day", "Every weekday", "Every Mon, Wed and Fri". */
+export function repeatLabel(days: Weekday[], startsOn: 'mon' | 'sun') {
+  if (days.length === 7) return 'Every day'
+  const isWeekend = (day: Weekday) => day === 'sat' || day === 'sun'
+  if (days.length === 5 && !days.some(isWeekend)) return 'Every weekday'
+  const [only, ...others] = weekFrom(startsOn).filter((day) => days.includes(day))
+  if (!only) return ''
+  if (others.length === 0) return `Every ${weekdayName(only)}`
+  return `Every ${listOf([only, ...others].map((day) => weekdayName(day, 'short')))}`
+}
 
 /** When a moment the API sent was, in the person's own time zone: "Yesterday, 18:30". */
 export function momentLabel(moment: string, timeZone: string, today: string) {

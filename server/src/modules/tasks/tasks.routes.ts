@@ -2,24 +2,14 @@ import { Router } from 'express'
 import type { Prisma } from '../../generated/prisma/client.js'
 import { prisma } from '../../lib/prisma.js'
 import { rethrowAs } from '../../lib/prisma-errors.js'
-import { invalidFields } from '../../utils/app-error.js'
 import { dueFields } from '../../utils/due.js'
 import { idParam, notFound } from '../../utils/params.js'
 import { currentAuth, requireAuth } from '../auth/require-auth.js'
+import { assertOwnCategory } from '../categories/own-category.js'
 import { createSubtasksRouter } from './subtasks.routes.js'
 import { taskOrderBy, taskWhere } from './task-filters.js'
 import { taskSelect, toTaskView } from './task.view.js'
 import { CreateTaskSchema, TaskListQuerySchema, UpdateTaskSchema } from './tasks.schemas.js'
-
-/** A category id from a client must name one of the person's own categories. */
-async function assertOwnCategory(userId: string, categoryId: string | null | undefined) {
-  if (categoryId === null || categoryId === undefined) return
-  const category = await prisma.category.findFirst({
-    where: { id: categoryId, userId },
-    select: { id: true },
-  })
-  if (!category) throw invalidFields({ categoryId: ['Choose one of your categories.'] })
-}
 
 export function createTasksRouter(): Router {
   const router = Router()

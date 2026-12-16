@@ -6,6 +6,7 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query'
+import { useCallback } from 'react'
 import { toast } from 'sonner'
 import { api, errorMessage, isSignedOut } from './api'
 import { endLocalSession, SESSION_KEY } from './query-client'
@@ -13,6 +14,9 @@ import type {
   AcademicInput,
   AcademicItem,
   AcademicPage,
+  Block,
+  BlockInput,
+  BlockScope,
   CalendarEntry,
   Category,
   CategoryRef,
@@ -123,6 +127,27 @@ export const useCalendar = (from: string, to: string) =>
       api<{ entries: CalendarEntry[] }>(`/calendar?from=${from}&to=${to}`, { signal }),
   })
 
+export const useSchedule = (from: string, to: string) =>
+  useQuery({
+    queryKey: ['schedule', from, to],
+    queryFn: async ({ signal }) =>
+      (await api<{ blocks: Block[] }>(`/schedule?from=${from}&to=${to}`, { signal })).blocks,
+  })
+
+/** The blocks of a day that some screen has loaded already, without asking the API. */
+export function useKnownBlocks() {
+  const client = useQueryClient()
+  return useCallback(
+    (date: string) => {
+      const loaded = client
+        .getQueriesData<Block[]>({ queryKey: ['schedule'] })
+        .find(([[, from, to], blocks]) => blocks && date >= String(from) && date <= String(to))
+      return loaded?.[1]?.filter((block) => block.date === date) ?? []
+    },
+    [client],
+  )
+}
+
 export const useCategories = () =>
   useQuery({
     queryKey: ['categories'],
@@ -218,7 +243,7 @@ function useChange<Input, Output>(
 const useTaskMutation = <Input, Output>(
   save: (input: Input) => Promise<Output>,
   mutationKey?: readonly string[],
-) => useChange(['tasks', 'dashboard', 'calendar', 'categories'], save, mutationKey)
+) => useChange(['tasks', 'dashboard', 'calendar', 'categories', 'schedule'], save, mutationKey)
 
 export const useCreateTask = () =>
   useTaskMutation((body: Partial<TaskInput> & { title: string; subtasks?: { title: string }[] }) =>
@@ -261,9 +286,9 @@ export const useUpdateSubtask = (taskId: string) =>
 export const useDeleteSubtask = (taskId: string) =>
   useTaskMutation((id: string) => api(`/tasks/${taskId}/subtasks/${id}`, { method: 'DELETE' }))
 
-// A category's name and colour show on every task that has it.
+// A category's name and colour show on everything that has it.
 const useCategoryMutation = <Input, Output>(save: (input: Input) => Promise<Output>) =>
-  useChange(['categories', 'tasks', 'dashboard', 'calendar'], save)
+  useChange(['categories', 'tasks', 'dashboard', 'calendar', 'schedule'], save)
 
 export const useCreateCategory = () =>
   useCategoryMutation((body: Omit<CategoryRef, 'id'>) =>
@@ -301,6 +326,35 @@ export function useOrderCategories() {
     },
   })
 }
+
+export const useCreateBlock = () =>
+  useChange(['schedule'], (body: BlockInput) =>
+    api<{ block: Block }>('/schedule', { method: 'POST', body }),
+  )
+
+/** The day being changed, and whether later days change with it. */
+interface BlockDay {
+  id: string
+  on: string
+  scope: BlockScope
+}
+
+export const useUpdateBlock = () =>
+  useChange(['schedule'], ({ id, ...body }: Partial<BlockInput> & BlockDay) =>
+    api<{ block: Block }>(`/schedule/${id}`, { method: 'PATCH', body }),
+  )
+
+export const useDeleteBlock = () =>
+  useChange(['schedule'], ({ id, on, scope }: BlockDay) =>
+    api(`/schedule/${id}?on=${on}&scope=${scope}`, { method: 'DELETE' }),
+  )
+
+export const useCompleteBlock = () =>
+  useChange(
+    ['schedule'],
+    ({ id, date, completed }: { id: string; date: string; completed: boolean }) =>
+      api(`/schedule/${id}/days/${date}`, { method: 'PUT', body: { completed } }),
+  )
 
 // Subjects show up inside coursework and the other way round, so both reload together.
 const useAcademicMutation = <Input, Output>(save: (input: Input) => Promise<Output>) =>
