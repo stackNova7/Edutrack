@@ -18,6 +18,7 @@ import { createDashboardRouter } from './modules/dashboard/dashboard.routes.js'
 import { createGoalsRouter } from './modules/goals/goals.routes.js'
 import { createSemestersRouter } from './modules/goals/semesters.routes.js'
 import { createHabitsRouter } from './modules/habits/habits.routes.js'
+import { createTimeRouter } from './modules/time/time.routes.js'
 import { healthRouter } from './modules/health/health.routes.js'
 import { createScheduleRouter } from './modules/schedule/schedule.routes.js'
 import { createTasksRouter } from './modules/tasks/tasks.routes.js'
@@ -71,6 +72,7 @@ export function createApp({ rateLimits = true }: AppOptions = {}): Express {
   app.use('/api/calendar', createCalendarRouter())
   app.use('/api/schedule', createScheduleRouter())
   app.use('/api/habits', createHabitsRouter())
+  app.use('/api/time-entries', createTimeRouter())
   app.use('/api/semesters', createSemestersRouter())
   app.use('/api/goals', createGoalsRouter())
   app.use('/api/dashboard', createDashboardRouter())

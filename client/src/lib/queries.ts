@@ -28,6 +28,9 @@ import type {
   Milestone,
   Semester,
   SemesterInput,
+  TimeEntries,
+  TimeEntry,
+  TimeEntryInput,
   Preferences,
   Subject,
   SubjectInput,
@@ -176,6 +179,23 @@ export const useGoals = () =>
     queryKey: ['goals'],
     queryFn: async ({ signal }) => (await api<{ goals: Goal[] }>('/goals', { signal })).goals,
   })
+
+/** The timer that is running, if one is. */
+export const useRunningTimer = () =>
+  useQuery({
+    queryKey: ['time', 'running'],
+    queryFn: async ({ signal }) =>
+      (await api<{ entry: TimeEntry | null }>('/time-entries/running', { signal })).entry,
+  })
+
+/** Ended time records of a range of days, or of one task, newest first. */
+export const useTimeEntries = (scope: { from: string; to: string } | { taskId: string }) => {
+  const search = new URLSearchParams(scope).toString()
+  return useQuery({
+    queryKey: ['time', 'list', search],
+    queryFn: ({ signal }) => api<TimeEntries>(`/time-entries?${search}`, { signal }),
+  })
+}
 
 export const useCategories = () =>
   useQuery({
@@ -448,6 +468,36 @@ export const useUpdateMilestone = (goalId: string) =>
 
 export const useDeleteMilestone = (goalId: string) =>
   useGoalMutation((id: string) => api(`/goals/${goalId}/milestones/${id}`, { method: 'DELETE' }))
+
+// Tracked time shows up beside tasks and in the planner, so they reload with it.
+const useTimeMutation = <Input, Output>(save: (input: Input) => Promise<Output>) =>
+  useChange(['time'], save)
+
+export const useStartTimer = () =>
+  useTimeMutation((body: { taskId?: string | null; label?: string | null }) =>
+    api<{ entry: TimeEntry; stopped: TimeEntry | null }>('/time-entries/timer/start', {
+      method: 'POST',
+      body,
+    }),
+  )
+
+export const useStopTimer = () =>
+  useTimeMutation(() =>
+    api<{ entry: TimeEntry }>('/time-entries/timer/stop', { method: 'POST', body: {} }),
+  )
+
+export const useAddTime = () =>
+  useTimeMutation((body: TimeEntryInput) =>
+    api<{ entry: TimeEntry }>('/time-entries', { method: 'POST', body }),
+  )
+
+export const useUpdateTime = () =>
+  useTimeMutation(({ id, ...body }: Partial<TimeEntryInput> & { id: string }) =>
+    api<{ entry: TimeEntry }>(`/time-entries/${id}`, { method: 'PATCH', body }),
+  )
+
+export const useDeleteTime = () =>
+  useTimeMutation((id: string) => api(`/time-entries/${id}`, { method: 'DELETE' }))
 
 // Subjects show up inside coursework and the other way round, so both reload together.
 const useAcademicMutation = <Input, Output>(save: (input: Input) => Promise<Output>) =>

@@ -10,6 +10,8 @@ import { Wordmark } from '@/components/wordmark'
 import { ItemSheetProvider } from '@/features/academics/item-sheet'
 import { GoalSheetProvider } from '@/features/goals/goal-sheet'
 import { HabitSheetProvider } from '@/features/habits/habit-sheet'
+import { FocusTimer } from '@/features/time/focus-timer'
+import { TimeSheetProvider } from '@/features/time/time-sheet'
 import { BlockSheetProvider } from '@/features/planner/block-sheet'
 import { CategoryDot } from '@/features/tasks/task-details'
 import { TaskSheetProvider } from '@/features/tasks/task-sheet'
@@ -71,15 +73,18 @@ export function AppLayout() {
 
 const Sheets = ({ children }: { children: ReactNode }) => (
   <Tooltips>
-    <TaskSheetProvider>
-      <ItemSheetProvider>
-        <BlockSheetProvider>
-          <HabitSheetProvider>
-            <GoalSheetProvider>{children}</GoalSheetProvider>
-          </HabitSheetProvider>
-        </BlockSheetProvider>
-      </ItemSheetProvider>
-    </TaskSheetProvider>
+    {/* Outermost, so the task sheet can open it on top of itself. */}
+    <TimeSheetProvider>
+      <TaskSheetProvider>
+        <ItemSheetProvider>
+          <BlockSheetProvider>
+            <HabitSheetProvider>
+              <GoalSheetProvider>{children}</GoalSheetProvider>
+            </HabitSheetProvider>
+          </BlockSheetProvider>
+        </ItemSheetProvider>
+      </TaskSheetProvider>
+    </TimeSheetProvider>
   </Tooltips>
 )
 
@@ -160,6 +165,7 @@ function Sidebar({ onSearch }: { onSearch: () => void }) {
           {PALETTE_KEYS.label}
         </kbd>
       </Button>
+      <FocusTimer place="sidebar" className="mt-2" />
       <nav aria-label="Main" className="mt-4 flex min-h-0 flex-1 flex-col">
         <ul className="grid gap-1">
           {PAGES.map(({ to, label, icon: PageIcon }) => (
@@ -282,6 +288,7 @@ function MobileHeader({ onSearch }: { onSearch: () => void }) {
         <Wordmark />
       </Link>
       <div className="flex items-center gap-1">
+        <FocusTimer place="header" />
         <IconButton label="Search" onClick={onSearch} aria-haspopup="dialog">
           <MagnifyingGlassIcon aria-hidden weight="bold" />
         </IconButton>

@@ -39,6 +39,7 @@ model User {
   habits        Habit[]
   semesters     Semester[]
   goals         Goal[]
+  timeEntries   TimeEntry[]
 }
 
 /// One signed-in device. The refresh token is stored only as a SHA-256 hash and is
@@ -135,6 +136,7 @@ model Task {
   category Category?       @relation(fields: [categoryId], references: [id], onDelete: SetNull)
   subtasks Subtask[]
   blocks   ScheduleBlock[]
+  times    TimeEntry[]
 
   @@index([userId, dueAt])
   @@index([userId, status])
@@ -371,4 +373,27 @@ model Milestone {
   goal Goal @relation(fields: [goalId], references: [id], onDelete: Cascade)
 
   @@index([goalId, position])
+}
+
+// ─── Phase 5: time tracking ─────────────────────────────────────────────────
+
+/// Time spent working, from the focus timer or added by hand. One without an end is the timer
+/// that is running; a person has at most one.
+model TimeEntry {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  userId    String    @db.Uuid
+  /// Deleting the task keeps the time, without it.
+  taskId    String?   @db.Uuid
+  /// What the time was for, when it isn't a task or says more than its title.
+  label     String?
+  startedAt DateTime
+  endedAt   DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  user User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  task Task? @relation(fields: [taskId], references: [id], onDelete: SetNull)
+
+  @@index([userId, startedAt])
+  @@index([taskId])
 }

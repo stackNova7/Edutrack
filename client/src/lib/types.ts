@@ -252,6 +252,35 @@ export type GoalInput = { title: string } & ({ month: string } | { semesterId: s
     milestones?: string[]
   }
 
+/** Time spent working, from the focus timer or added by hand. */
+export interface TimeEntry {
+  id: string
+  label: string | null
+  task: { id: string; title: string; status: TaskStatus } | null
+  startedAt: string
+  /** Null while the timer is running. */
+  endedAt: string | null
+  /** When it started, as the person reads it. A timer that ran past midnight ends the day after. */
+  date: string
+  start: string
+  end: string | null
+  seconds: number | null
+}
+
+export interface TimeEntries {
+  entries: TimeEntry[]
+  totalSeconds: number
+  running: TimeEntry | null
+}
+
+export interface TimeEntryInput {
+  date: string
+  start: string
+  end: string
+  label: string | null
+  taskId?: string | null
+}
+
 export interface Dashboard {
   date: string
   today: { total: number; completed: number; tasks: Task[] }
