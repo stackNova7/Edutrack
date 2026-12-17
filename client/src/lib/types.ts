@@ -293,3 +293,35 @@ export interface Dashboard {
     due: { total: number; completed: number }
   }
 }
+
+export interface AnalyticsDay {
+  date: string
+  completed: number
+  plannedMinutes: number
+  /** Of the planned time, the blocks that were marked done. */
+  plannedDoneMinutes: number
+  trackedMinutes: number
+}
+
+type Counts = { total: number; tasks: number; academicItems: number }
+
+/** How a stretch of days went, from the person's own records. */
+export interface Analytics {
+  from: string
+  to: string
+  today: string
+  completed: Counts
+  due: { total: number; completed: number; percent: number | null }
+  /** Right now, whatever the period. */
+  now: { open: Counts; overdue: Counts }
+  time: { plannedMinutes: number; plannedDoneMinutes: number; trackedMinutes: number }
+  days: AnalyticsDay[]
+  categories: {
+    category: CategoryRef | null
+    completed: number
+    plannedMinutes: number
+    trackedMinutes: number
+  }[]
+  habits: { id: string; name: string; done: number; expected: number; percent: number }[]
+  goals: Goal[]
+}

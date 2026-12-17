@@ -1,4 +1,5 @@
 import { cn } from 'cn'
+import { Link } from 'react-router'
 import { dayTab, WeekStrip } from '@/components/day-tab'
 import { formatDate, longDate } from '@/lib/dates'
 import type { Dashboard } from '@/lib/types'
@@ -44,6 +45,9 @@ export function WeekProgress({ week, today }: { week: Dashboard['week']; today: 
           </li>
         ))}
       </ol>
+      <Link to="/analytics" className="text-link mt-1 inline-block py-2.5">
+        See more in Analytics
+      </Link>
     </section>
   )
 }

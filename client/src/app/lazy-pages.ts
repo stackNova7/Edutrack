@@ -66,6 +66,10 @@ export const GoalsPage = lazyPage(
   async () => (await import('@/features/goals/goals-page')).GoalsPage,
   OpeningPage,
 )
+export const AnalyticsPage = lazyPage(
+  async () => (await import('@/features/analytics/analytics-page')).AnalyticsPage,
+  OpeningPage,
+)
 export const AcademicsPage = lazyPage(
   async () => (await import('@/features/academics/academics-page')).AcademicsPage,
   OpeningPage,
@@ -91,6 +95,7 @@ export const OPENED_NEXT = {
     PlannerPage,
     HabitsPage,
     GoalsPage,
+    AnalyticsPage,
     AcademicsPage,
     SettingsPage,
     ArchivePage,

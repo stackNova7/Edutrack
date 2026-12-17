@@ -14,6 +14,7 @@ import type {
   AcademicInput,
   AcademicItem,
   AcademicPage,
+  Analytics,
   Block,
   BlockInput,
   BlockScope,
@@ -128,6 +129,12 @@ export const useDashboard = () =>
   useQuery({
     queryKey: ['dashboard'],
     queryFn: ({ signal }) => api<Dashboard>('/dashboard', { signal }),
+  })
+
+export const useAnalytics = (from: string, to: string) =>
+  useQuery({
+    queryKey: ['analytics', from, to],
+    queryFn: ({ signal }) => api<Analytics>(`/analytics?from=${from}&to=${to}`, { signal }),
   })
 
 export const useCalendar = (from: string, to: string) =>
@@ -282,7 +289,8 @@ function useChange<Input, Output>(
     mutationFn,
     onSettled: (_output, error) => {
       const reloaded = Promise.all(
-        shownIn.map((key) => client.invalidateQueries({ queryKey: [key] })),
+        // Analytics adds up everything, so any change can move its numbers.
+        [...shownIn, 'analytics'].map((key) => client.invalidateQueries({ queryKey: [key] })),
       )
       return error ? undefined : reloaded
     },

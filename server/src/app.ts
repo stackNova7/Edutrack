@@ -14,6 +14,7 @@ import { createAuthRouter } from './modules/auth/auth.routes.js'
 import { createRateLimiters } from './modules/auth/rate-limits.js'
 import { createCalendarRouter } from './modules/calendar/calendar.routes.js'
 import { createCategoriesRouter } from './modules/categories/categories.routes.js'
+import { createAnalyticsRouter } from './modules/analytics/analytics.routes.js'
 import { createDashboardRouter } from './modules/dashboard/dashboard.routes.js'
 import { createGoalsRouter } from './modules/goals/goals.routes.js'
 import { createSemestersRouter } from './modules/goals/semesters.routes.js'
@@ -76,6 +77,7 @@ export function createApp({ rateLimits = true }: AppOptions = {}): Express {
   app.use('/api/semesters', createSemestersRouter())
   app.use('/api/goals', createGoalsRouter())
   app.use('/api/dashboard', createDashboardRouter())
+  app.use('/api/analytics', createAnalyticsRouter())
 
   app.use(notFound)
   app.use(errorHandler)

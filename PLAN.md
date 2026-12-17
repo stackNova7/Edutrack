@@ -210,7 +210,14 @@ Pages are listed in `client/src/app/lazy-pages.ts`. Import a page from there, ne
   - [x] Each task shows the time spent on it, its timer and its latest records; the planner shows a day's tracked time beside what was planned. Deleting a task keeps its time
   - [x] "Start the focus timer" and "Stop the focus timer" in the command palette
   - [x] The same states, keyboard, theme and size checks; tests for the API and the labels
-- [ ] Analytics: completed in period, pending/overdue, completion rate, weekly activity, category split, planned vs tracked time, habit + goal progress — all from real data; demo data clearly labelled
+- [x] Analytics ✅ (2026-12-17, branch `phase-5/analytics`)
+  - [x] One page for a week or a month, opening on this week, with arrows for earlier ones; the period stays in the address
+  - [x] At a glance: finished in the period, the share of what was due that is done, and what is open and overdue right now
+  - [x] Finished each day (a week) or each week (a month), and time planned beside time tracked, as bars on the week-strip line
+  - [x] By category, habits against what they asked for, and the goals of that month or semester
+  - [x] All from the person's own records; there is no demo data, and an empty period says what would fill it
+  - [x] In the sidebar, under More on a phone, in Ctrl+K, and linked from the dashboard's week chart. Any change reloads it
+  - [x] The same states, keyboard, theme and size checks; tests for the API and the period maths
 - [ ] Weekly review page
 
 ### Phase 6 · Automation
