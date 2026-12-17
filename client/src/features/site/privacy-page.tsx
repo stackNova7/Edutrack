@@ -41,9 +41,10 @@ const SECTIONS = [
     body: (
       <>
         <p>
-          We use it to show you your planner, to keep you signed in and to keep accounts safe. The
-          logs help us find faults. To stop people from guessing passwords, the server also counts
-          sign-ups and failed sign-ins by IP address and email address, for an hour at most.
+          We use it to show you your planner and its totals on the Analytics page, to keep you
+          signed in and to keep accounts safe. The logs help us find faults. To stop people from
+          guessing passwords, the server also counts sign-ups and failed sign-ins by IP address and
+          email address, for an hour at most.
         </p>
         <p>We don’t sell your data, show ads or build a profile of you.</p>
       </>
@@ -152,7 +153,7 @@ const SECTIONS = [
 export const PrivacyPage = () => (
   <LegalPage
     title="Privacy Policy"
-    updated="2026-12-16"
+    updated="2026-12-17"
     intro={
       <p>
         This page says what EduTrack keeps about you, why, and how to have it deleted. EduTrack is

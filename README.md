@@ -2,7 +2,7 @@
 
 A workspace for students to plan their day, manage tasks and coursework, keep track of deadlines, build habits and see how they are progressing.
 
-Status: **the first screens are in place.** People can create an account, set up their planner, see their day on the dashboard, manage their tasks as a list or a board, keep track of their coursework, plan their day in time blocks, build habits and follow their streaks, set goals for a month or a semester and watch them fill in, time their study with a focus timer, see what is due and planned on a calendar, jump to anything with Ctrl+K and change their settings, on a phone or a computer, in a light or dark theme. Visitors get a landing page where they can try an example day. The Terms of Service and the Privacy Policy are drafts: fill in [operator.ts](client/src/features/site/operator.ts) before going public (see [PLAN.md](PLAN.md)).
+Status: **the first screens are in place.** People can create an account, set up their planner, see their day on the dashboard, manage their tasks as a list or a board, keep track of their coursework, plan their day in time blocks, build habits and follow their streaks, set goals for a month or a semester and watch them fill in, time their study with a focus timer, look back on a week or a month in Analytics, see what is due and planned on a calendar, jump to anything with Ctrl+K and change their settings, on a phone or a computer, in a light or dark theme. Visitors get a landing page where they can try an example day. The Terms of Service and the Privacy Policy are drafts: fill in [operator.ts](client/src/features/site/operator.ts) before going public (see [PLAN.md](PLAN.md)).
 
 ## Stack
 
@@ -77,7 +77,7 @@ server/
     modules/         one folder per feature: health, auth, users, categories, tasks,
                      academics (subjects and coursework), calendar, schedule
                      (time blocks), habits, goals (with semesters), time (tracked
-                     time and the focus timer), dashboard
+                     time and the focus timer), analytics, dashboard
     utils/
   tests/             API tests
 docker/              Postgres init scripts (creates the test database)
@@ -148,6 +148,7 @@ All routes are under `/api` and take and return JSON.
 | `POST /time-entries/timer/stop`         | yes       | `{ entry }`, or 409 `NOT_RUNNING`                                                          |
 | `POST /time-entries`                    | yes       | Time added by hand: `date`, `start`, `end`, optional `taskId`, `label` → 201               |
 | `PATCH /time-entries/:id`               | yes       | Any of those fields → `{ entry }`; `DELETE` → 204                                          |
+| `GET /analytics`                        | yes       | `from` and `to`, up to 92 days → totals, per-day rows, categories, habits, goals           |
 | `GET /dashboard`                        | yes       | Today's tasks, next deadlines, overdue counts and the week's progress                      |
 
 How sign-in works, for the client:
@@ -205,6 +206,14 @@ How tracked time works, for the client:
 - **Times** are sent as `date`, `start` and `end` in the person's time zone, and come back the same way, with `startedAt`, `endedAt` and `seconds` too. A record that ran past midnight keeps its `date` and has an `end` before its `start`.
 - **A record** can't start or end in the future, last more than a day, or overlap another one, the running timer included (the error names the time it overlaps). Touching ends are fine. A running timer's `end` can't be set: stop it instead.
 - **Tasks:** a record may belong to one of the person's tasks. Deleting the task keeps the time, with `task: null`.
+
+How analytics are counted, for the client:
+
+- **Finished** work counts on the day it was marked done, or handed in for coursework, whenever it was due. **Due** counts what falls due in the period and how much of it is done; `percent` is null when nothing was due.
+- **`now`** is what is open and overdue at the moment of asking, whatever the period.
+- **Time:** planned minutes come from the time blocks on those days; tracked minutes from the time records, split at midnight, with the running timer counted up to now. Categories come from the task a record or block belongs to.
+- **Habits** count against what they ask for in the period, from the day they started: their chosen days, or their times a week as a share of the days. **Goals** are the ones whose month or semester overlaps the period.
+- Nothing is estimated or made up: an empty period comes back as zeros.
 
 ## Conventions
 

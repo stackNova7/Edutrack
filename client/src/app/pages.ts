@@ -2,6 +2,7 @@ import {
   ArchiveIcon,
   BooksIcon,
   CalendarBlankIcon,
+  ChartBarIcon,
   CheckSquareOffsetIcon,
   ClockIcon,
   FlagIcon,
@@ -47,6 +48,12 @@ export const PAGES: AppPage[] = [
     label: 'Goals',
     icon: FlagIcon,
     alsoKnownAs: 'targets milestones semester month progress',
+  },
+  {
+    to: '/analytics',
+    label: 'Analytics',
+    icon: ChartBarIcon,
+    alsoKnownAs: 'stats insights report progress time tracked completion rate charts',
   },
   {
     to: '/academics',
