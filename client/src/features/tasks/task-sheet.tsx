@@ -20,6 +20,7 @@ import {
   useUpdateTask,
 } from '@/lib/queries'
 import type { Task, TaskInput, TaskPriority, TaskStatus } from '@/lib/types'
+import { TaskTime } from '@/features/time/task-time'
 import { useForm } from '@/lib/use-form'
 import { useFormSheet } from '@/lib/use-form-sheet'
 import { PRIORITIES, PRIORITY_LABELS, STATUS_LABELS } from './labels'
@@ -252,7 +253,10 @@ function TaskForm({ task, start, onDirtyChange, onDone }: TaskFormProps) {
           </Field>
         </div>
         {task ? (
-          <SavedSubtasks task={task} draft={subtaskDraft} onDraftChange={changeSubtaskDraft} />
+          <>
+            <SavedSubtasks task={task} draft={subtaskDraft} onDraftChange={changeSubtaskDraft} />
+            <TaskTime task={task} />
+          </>
         ) : (
           <Subtasks
             draft={subtaskDraft}

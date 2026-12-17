@@ -203,7 +203,13 @@ Pages are listed in `client/src/app/lazy-pages.ts`. Import a page from there, ne
   - [x] The same states, keyboard, theme and size checks; tests for the API, the labels and the grouping
 
 ### Phase 5 · Insights
-- [ ] TimeEntry + focus timer (start/stop, linked to task)
+- [x] TimeEntry + focus timer ✅ (2026-12-16, branch `phase-5/focus-timer`)
+  - [x] A stopwatch, not a Pomodoro (that can come later): start it on its own or for a task, and it keeps running across pages and after a reload, because the server keeps the start time
+  - [x] Always in view: under Search in the sidebar, and in the top bar on a phone, with the time running and a stop button. Starting another one stops the first
+  - [x] Time added by hand, and every record fixable: its day, start and end, its note. A record can't be in the future, last over a day, or overlap other time, the running timer included
+  - [x] Each task shows the time spent on it, its timer and its latest records; the planner shows a day's tracked time beside what was planned. Deleting a task keeps its time
+  - [x] "Start the focus timer" and "Stop the focus timer" in the command palette
+  - [x] The same states, keyboard, theme and size checks; tests for the API and the labels
 - [ ] Analytics: completed in period, pending/overdue, completion rate, weekly activity, category split, planned vs tracked time, habit + goal progress — all from real data; demo data clearly labelled
 - [ ] Weekly review page
 

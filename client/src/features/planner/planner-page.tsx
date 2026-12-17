@@ -8,6 +8,7 @@ import { dayTitle, distanceLabel, readDate } from '@/features/calendar/calendar-
 import { addDays, durationLabel, longDate, weekdayName, weekdayOf, weekOf } from '@/lib/dates'
 import { useSchedule, useUser } from '@/lib/queries'
 import type { Block } from '@/lib/types'
+import { DayTime } from '@/features/time/day-time'
 import { useClock } from '@/lib/use-clock'
 import { useBlockSheet } from './block-sheet-context'
 import { DayBalance } from './day-balance'
@@ -91,6 +92,7 @@ export function PlannerPage() {
         {schedule.data && (
           <div className="grid min-w-0 gap-9 lg:pt-5">
             {blocks.length > 0 && date <= today && <DayBalance blocks={blocks} />}
+            {date <= today && <DayTime date={date} />}
             {date >= today && <TasksToPlan date={date} today={today} />}
           </div>
         )}

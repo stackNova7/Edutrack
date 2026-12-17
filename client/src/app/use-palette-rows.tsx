@@ -8,7 +8,9 @@ import {
   MoonIcon,
   PlusIcon,
   SignOutIcon,
+  StopIcon,
   SunIcon,
+  TimerIcon,
 } from '@phosphor-icons/react'
 import type { ReactNode } from 'react'
 import { useNavigate } from 'react-router'
@@ -18,6 +20,8 @@ import { STATUS_LABELS } from '@/features/tasks/labels'
 import { CategoryDot } from '@/features/tasks/task-details'
 import { useTaskSheet } from '@/features/tasks/task-sheet-context'
 import { useTasksAddress } from '@/features/tasks/use-tasks-address'
+import { entryTitle } from '@/features/time/time-labels'
+import { useFocusTimer } from '@/features/time/use-focus-timer'
 import { dueLabel, todayIn } from '@/lib/dates'
 import { type Theme, THEME_LABELS, useTheme } from '@/lib/device-settings'
 import {
@@ -70,6 +74,7 @@ export function usePaletteRows(typed: string) {
   const commands = useCommands(text)
   const { tasks, coursework, ...search } = useFound(text)
   const { newTask, newCoursework, newBlock, newHabit, newGoal } = useAddNew()
+  const timer = useFocusTimer()
 
   const adding: PaletteRow[] = [
     { id: 'new-task', icon: <PlusIcon />, title: 'New task', run: () => newTask() },
@@ -82,6 +87,19 @@ export function usePaletteRows(typed: string) {
     { id: 'new-block', icon: <PlusIcon />, title: 'New time block', run: () => newBlock() },
     { id: 'new-habit', icon: <PlusIcon />, title: 'New habit', run: () => newHabit() },
     { id: 'new-goal', icon: <PlusIcon />, title: 'New goal', run: () => newGoal() },
+    timer.entry
+      ? {
+          id: 'timer',
+          icon: <StopIcon />,
+          title: `Stop the focus timer for ${entryTitle(timer.entry)}`,
+          run: timer.stop,
+        }
+      : {
+          id: 'timer',
+          icon: <TimerIcon />,
+          title: 'Start the focus timer',
+          run: () => timer.start(),
+        },
   ]
   const wantsNew = adding.filter(({ title }) => matches(text, `${title} add create`))
   const withTitle: PaletteRow[] = [

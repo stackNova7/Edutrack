@@ -2,7 +2,7 @@
 
 A workspace for students to plan their day, manage tasks and coursework, keep track of deadlines, build habits and see how they are progressing.
 
-Status: **the first screens are in place.** People can create an account, set up their planner, see their day on the dashboard, manage their tasks as a list or a board, keep track of their coursework, plan their day in time blocks, build habits and follow their streaks, set goals for a month or a semester and watch them fill in, see what is due and planned on a calendar, jump to anything with Ctrl+K and change their settings, on a phone or a computer, in a light or dark theme. Visitors get a landing page where they can try an example day. The Terms of Service and the Privacy Policy are drafts: fill in [operator.ts](client/src/features/site/operator.ts) before going public (see [PLAN.md](PLAN.md)).
+Status: **the first screens are in place.** People can create an account, set up their planner, see their day on the dashboard, manage their tasks as a list or a board, keep track of their coursework, plan their day in time blocks, build habits and follow their streaks, set goals for a month or a semester and watch them fill in, time their study with a focus timer, see what is due and planned on a calendar, jump to anything with Ctrl+K and change their settings, on a phone or a computer, in a light or dark theme. Visitors get a landing page where they can try an example day. The Terms of Service and the Privacy Policy are drafts: fill in [operator.ts](client/src/features/site/operator.ts) before going public (see [PLAN.md](PLAN.md)).
 
 ## Stack
 
@@ -76,7 +76,8 @@ server/
     middleware/      error handling, cross-site request check
     modules/         one folder per feature: health, auth, users, categories, tasks,
                      academics (subjects and coursework), calendar, schedule
-                     (time blocks), habits, goals (with semesters), dashboard
+                     (time blocks), habits, goals (with semesters), time (tracked
+                     time and the focus timer), dashboard
     utils/
   tests/             API tests
 docker/              Postgres init scripts (creates the test database)
@@ -141,6 +142,12 @@ All routes are under `/api` and take and return JSON.
 | `PATCH /goals/:id`                      | yes       | Any goal field but how it's measured → `{ goal }`                                          |
 | `DELETE /goals/:id`                     | yes       | Deletes the goal and its milestones for good → 204                                         |
 | `POST /goals/:id/milestones`            | yes       | `title` → 201 `{ milestone }`; `PATCH` and `DELETE` on `/:milestoneId`, `PUT /order`       |
+| `GET /time-entries`                     | yes       | `from` and `to`, or `taskId` → `{ entries, totalSeconds, running }`                        |
+| `GET /time-entries/running`             | yes       | `{ entry }`: the running timer, or `null`                                                  |
+| `POST /time-entries/timer/start`        | yes       | Optional `taskId`, `label` → 201 `{ entry, stopped }`; stops a running one                 |
+| `POST /time-entries/timer/stop`         | yes       | `{ entry }`, or 409 `NOT_RUNNING`                                                          |
+| `POST /time-entries`                    | yes       | Time added by hand: `date`, `start`, `end`, optional `taskId`, `label` → 201               |
+| `PATCH /time-entries/:id`               | yes       | Any of those fields → `{ entry }`; `DELETE` → 204                                          |
 | `GET /dashboard`                        | yes       | Today's tasks, next deadlines, overdue counts and the week's progress                      |
 
 How sign-in works, for the client:
@@ -191,6 +198,13 @@ How goals work, for the client:
 - **`progress`** is `{ done, total, percent }`: milestones ticked of all of them, or `current` of `target`. `percent` stops at 100, and numbers keep two decimals.
 - **`status`** is worked out, never stored: `reached` once done meets total, else `upcoming` before the period, `ended` after it, and `active` during it. An ended goal keeps what it reached.
 - **Limits:** 100 goals, 30 milestones per goal and 20 semesters per person; a semester is at most 366 days.
+
+How tracked time works, for the client:
+
+- **One timer runs at a time.** A record with `end: null` is the running timer; starting another stops it, and the answer says which one in `stopped`. Lists only hold ended records, and `running` comes beside them.
+- **Times** are sent as `date`, `start` and `end` in the person's time zone, and come back the same way, with `startedAt`, `endedAt` and `seconds` too. A record that ran past midnight keeps its `date` and has an `end` before its `start`.
+- **A record** can't start or end in the future, last more than a day, or overlap another one, the running timer included (the error names the time it overlaps). Touching ends are fine. A running timer's `end` can't be set: stop it instead.
+- **Tasks:** a record may belong to one of the person's tasks. Deleting the task keeps the time, with `task: null`.
 
 ## Conventions
 
