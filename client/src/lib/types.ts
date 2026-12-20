@@ -325,3 +325,21 @@ export interface Analytics {
   habits: { id: string; name: string; done: number; expected: number; percent: number }[]
   goals: Goal[]
 }
+
+export interface WeeklyReview {
+  /** The first day of the week it is about. */
+  weekOf: string
+  wentWell: string
+  toChange: string
+  nextFocus: string
+  updatedAt: string
+}
+
+export type ReviewNotes = Pick<WeeklyReview, 'wentWell' | 'toChange' | 'nextFocus'>
+
+/** One week's review, and the work due that week that is still open. */
+export interface WeekReview {
+  weekOf: string
+  review: WeeklyReview | null
+  slipped: { tasks: Task[]; academicItems: AcademicItem[] }
+}

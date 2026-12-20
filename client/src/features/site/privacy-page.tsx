@@ -16,9 +16,10 @@ const SECTIONS = [
         </li>
         <li>
           <strong>Your planner:</strong> what you type into it, such as tasks, time blocks, habits,
-          goals and their milestones, semesters, categories, subjects, coursework, notes and links,
-          with the dates, the times, when you finished things, the days you checked a habit in and
-          the time you track, with when it started and ended and what it was for.
+          weekly review notes, goals and their milestones, semesters, categories, subjects,
+          coursework, notes and links, with the dates, the times, when you finished things, the days
+          you checked a habit in and the time you track, with when it started and ended and what it
+          was for.
         </li>
         <li>
           <strong>Your settings:</strong> your time zone, study days and the first day of your week.

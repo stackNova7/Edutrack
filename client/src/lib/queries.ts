@@ -41,6 +41,9 @@ import type {
   TaskPage,
   TaskStatus,
   User,
+  ReviewNotes,
+  WeekReview,
+  WeeklyReview,
 } from './types'
 
 // --- Account ---
@@ -136,6 +139,24 @@ export const useAnalytics = (from: string, to: string) =>
     queryKey: ['analytics', from, to],
     queryFn: ({ signal }) => api<Analytics>(`/analytics?from=${from}&to=${to}`, { signal }),
   })
+
+export const useReviews = () =>
+  useQuery({
+    queryKey: ['reviews'],
+    queryFn: async ({ signal }) =>
+      (await api<{ reviews: WeeklyReview[] }>('/reviews', { signal })).reviews,
+  })
+
+export const useWeekReview = (weekOf: string) =>
+  useQuery({
+    queryKey: ['reviews', weekOf],
+    queryFn: ({ signal }) => api<WeekReview>(`/reviews/${weekOf}`, { signal }),
+  })
+
+export const useSaveReview = () =>
+  useChange([], ({ weekOf, ...body }: ReviewNotes & { weekOf: string }) =>
+    api<{ review: WeeklyReview | null }>(`/reviews/${weekOf}`, { method: 'PUT', body }),
+  )
 
 export const useCalendar = (from: string, to: string) =>
   useQuery({
@@ -289,8 +310,10 @@ function useChange<Input, Output>(
     mutationFn,
     onSettled: (_output, error) => {
       const reloaded = Promise.all(
-        // Analytics adds up everything, so any change can move its numbers.
-        [...shownIn, 'analytics'].map((key) => client.invalidateQueries({ queryKey: [key] })),
+        // Analytics and reviews add up everything, so any change can move them.
+        [...shownIn, 'analytics', 'reviews'].map((key) =>
+          client.invalidateQueries({ queryKey: [key] }),
+        ),
       )
       return error ? undefined : reloaded
     },

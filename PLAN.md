@@ -218,7 +218,13 @@ Pages are listed in `client/src/app/lazy-pages.ts`. Import a page from there, ne
   - [x] All from the person's own records; there is no demo data, and an empty period says what would fill it
   - [x] In the sidebar, under More on a phone, in Ctrl+K, and linked from the dashboard's week chart. Any change reloads it
   - [x] The same states, keyboard, theme and size checks; tests for the API and the period maths
-- [ ] Weekly review page
+- [x] Weekly review ✅ (2026-12-17, branch `phase-5/weekly-review`)
+  - [x] Opens on the week that just ended, with arrows for earlier ones and this week; the week stays in the address
+  - [x] The week in numbers, and the focus set in the review before it
+  - [x] What slipped: work due that week that is still open, each with Move (today or the next six days) and Mark done, both with Undo
+  - [x] Three notes saved per week: what went well, what to change, and a focus for next week. Saving them all empty removes the review
+  - [x] Every review listed to read again; in the sidebar, under More on a phone and in Ctrl+K
+  - [x] The same states, keyboard, theme and size checks; tests for the API and the week maths
 
 ### Phase 6 · Automation
 - [ ] Redis + BullMQ worker container

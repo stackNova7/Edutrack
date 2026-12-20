@@ -2,7 +2,7 @@
 
 A workspace for students to plan their day, manage tasks and coursework, keep track of deadlines, build habits and see how they are progressing.
 
-Status: **the first screens are in place.** People can create an account, set up their planner, see their day on the dashboard, manage their tasks as a list or a board, keep track of their coursework, plan their day in time blocks, build habits and follow their streaks, set goals for a month or a semester and watch them fill in, time their study with a focus timer, look back on a week or a month in Analytics, see what is due and planned on a calendar, jump to anything with Ctrl+K and change their settings, on a phone or a computer, in a light or dark theme. Visitors get a landing page where they can try an example day. The Terms of Service and the Privacy Policy are drafts: fill in [operator.ts](client/src/features/site/operator.ts) before going public (see [PLAN.md](PLAN.md)).
+Status: **the first screens are in place.** People can create an account, set up their planner, see their day on the dashboard, manage their tasks as a list or a board, keep track of their coursework, plan their day in time blocks, build habits and follow their streaks, set goals for a month or a semester and watch them fill in, time their study with a focus timer, look back on a week or a month in Analytics, review each week and set a focus for the next, see what is due and planned on a calendar, jump to anything with Ctrl+K and change their settings, on a phone or a computer, in a light or dark theme. Visitors get a landing page where they can try an example day. The Terms of Service and the Privacy Policy are drafts: fill in [operator.ts](client/src/features/site/operator.ts) before going public (see [PLAN.md](PLAN.md)).
 
 ## Stack
 
@@ -77,7 +77,8 @@ server/
     modules/         one folder per feature: health, auth, users, categories, tasks,
                      academics (subjects and coursework), calendar, schedule
                      (time blocks), habits, goals (with semesters), time (tracked
-                     time and the focus timer), analytics, dashboard
+                     time and the focus timer), analytics, reviews
+                     (weekly reviews), dashboard
     utils/
   tests/             API tests
 docker/              Postgres init scripts (creates the test database)
@@ -149,6 +150,9 @@ All routes are under `/api` and take and return JSON.
 | `POST /time-entries`                    | yes       | Time added by hand: `date`, `start`, `end`, optional `taskId`, `label` → 201               |
 | `PATCH /time-entries/:id`               | yes       | Any of those fields → `{ entry }`; `DELETE` → 204                                          |
 | `GET /analytics`                        | yes       | `from` and `to`, up to 92 days → totals, per-day rows, categories, habits, goals           |
+| `GET /reviews`                          | yes       | `{ reviews }`: every week with notes, newest first                                         |
+| `GET /reviews/:weekOf`                  | yes       | `{ weekOf, review, slipped: { tasks, academicItems } }` for a week that has started        |
+| `PUT /reviews/:weekOf`                  | yes       | `wentWell`, `toChange`, `nextFocus` → `{ review }`; all empty removes it                   |
 | `GET /dashboard`                        | yes       | Today's tasks, next deadlines, overdue counts and the week's progress                      |
 
 How sign-in works, for the client:
@@ -214,6 +218,12 @@ How analytics are counted, for the client:
 - **Time:** planned minutes come from the time blocks on those days; tracked minutes from the time records, split at midnight, with the running timer counted up to now. Categories come from the task a record or block belongs to.
 - **Habits** count against what they ask for in the period, from the day they started: their chosen days, or their times a week as a share of the days. **Goals** are the ones whose month or semester overlaps the period.
 - Nothing is estimated or made up: an empty period comes back as zeros.
+
+How weekly reviews work, for the client:
+
+- **`weekOf`** is the first day of a week, the way the person's weeks run (Monday or Sunday), and that week must have started. Any other date is a 400.
+- **Slipped** work is what was due that week, is past its due moment and is still open: tasks that aren't done or archived, and coursework not handed in or completed. Exams never slip. Move or finish them with the usual task and coursework routes.
+- **Notes** are up to 2,000 characters each. Saving all three empty deletes the review. The numbers beside a review come from `GET /analytics` for its seven days; nothing about them is stored.
 
 ## Conventions
 

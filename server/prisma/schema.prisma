@@ -40,6 +40,7 @@ model User {
   semesters     Semester[]
   goals         Goal[]
   timeEntries   TimeEntry[]
+  reviews       WeeklyReview[]
 }
 
 /// One signed-in device. The refresh token is stored only as a SHA-256 hash and is
@@ -396,4 +397,24 @@ model TimeEntry {
 
   @@index([userId, startedAt])
   @@index([taskId])
+}
+
+// ─── Phase 5: weekly review ─────────────────────────────────────────────────
+
+/// What the owner wrote looking back on one week, and their focus for the next. The numbers
+/// beside it are never stored: they are worked out from the records when the review is read.
+model WeeklyReview {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  userId    String   @db.Uuid
+  /// The first day of the week it is about, in the owner's own week.
+  weekOf    DateTime @db.Date
+  wentWell  String   @default("")
+  toChange  String   @default("")
+  nextFocus String   @default("")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, weekOf])
 }
