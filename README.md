@@ -2,7 +2,7 @@
 
 A workspace for students to plan their day, manage tasks and coursework, keep track of deadlines, build habits and see how they are progressing.
 
-Status: **the first screens are in place.** People can create an account, set up their planner, see their day on the dashboard, manage their tasks as a list or a board, keep track of their coursework, plan their day in time blocks, build habits and follow their streaks, set goals for a month or a semester and watch them fill in, time their study with a focus timer, look back on a week or a month in Analytics, review each week and set a focus for the next, see what is due and planned on a calendar, jump to anything with Ctrl+K and change their settings, on a phone or a computer, in a light or dark theme. Visitors get a landing page where they can try an example day. The Terms of Service and the Privacy Policy are drafts: fill in [operator.ts](client/src/features/site/operator.ts) before going public (see [PLAN.md](PLAN.md)).
+Status: **the first screens are in place.** People can create an account, set up their planner, see their day on the dashboard, manage their tasks as a list or a board, have tasks come back every week or month, keep track of their coursework, plan their day in time blocks, build habits and follow their streaks, set goals for a month or a semester and watch them fill in, time their study with a focus timer, look back on a week or a month in Analytics, review each week and set a focus for the next, see what is due and planned on a calendar, jump to anything with Ctrl+K and change their settings, on a phone or a computer, in a light or dark theme. Visitors get a landing page where they can try an example day. The Terms of Service and the Privacy Policy are drafts: fill in [operator.ts](client/src/features/site/operator.ts) before going public (see [PLAN.md](PLAN.md)).
 
 ## Stack
 
@@ -89,71 +89,71 @@ docker-compose.yml   local Postgres
 
 All routes are under `/api` and take and return JSON.
 
-| Route                                   | Signed in | What it does                                                                               |
-| --------------------------------------- | --------- | ------------------------------------------------------------------------------------------ |
-| `GET /health`                           | no        | API and database status                                                                    |
-| `POST /auth/signup`                     | no        | `{ name, email, password, timeZone? }` → 201 `{ user }`, signed in                         |
-| `POST /auth/signin`                     | no        | `{ email, password }` → `{ user }`                                                         |
-| `POST /auth/refresh`                    | no        | Renews the cookies → `{ user }`; a 401 means sign in again                                 |
-| `POST /auth/signout`                    | no        | Ends this device's session → 204                                                           |
-| `GET /me`                               | yes       | `{ user }`                                                                                 |
-| `PATCH /me`                             | yes       | Any of `name`, `timeZone`, `preferences`, or `email` with `currentPassword`                |
-| `POST /me/password`                     | yes       | `{ currentPassword, newPassword }`; signs out every other device                           |
-| `POST /me/onboarding`                   | yes       | `{ timeZone, preferences?, categories?, subjects? }`, once                                 |
-| `GET /categories`                       | yes       | Categories in order, each with its `openTaskCount`                                         |
-| `POST /categories`                      | yes       | `{ name, color }` → 201                                                                    |
-| `PATCH /categories/:id`                 | yes       | `name` and/or `color`                                                                      |
-| `PUT /categories/order`                 | yes       | `{ ids }`: every category id in its new order                                              |
-| `DELETE /categories/:id`                | yes       | Its tasks stay, without a category → 204                                                   |
-| `GET /tasks`                            | yes       | `{ tasks, total, limit, offset }`; filters below                                           |
-| `POST /tasks`                           | yes       | `title`, and optionally `description, status, priority, categoryId, due, subtasks` → 201   |
-| `GET /tasks/:id`                        | yes       | `{ task }`                                                                                 |
-| `PATCH /tasks/:id`                      | yes       | Any task field, or `archived: true/false`; `null` clears a field                           |
-| `DELETE /tasks/:id`                     | yes       | Deletes the task and its subtasks for good → 204                                           |
-| `POST /tasks/:id/subtasks`              | yes       | `{ title }` → 201                                                                          |
-| `PATCH /tasks/:id/subtasks/:subtaskId`  | yes       | `title` and/or `isCompleted`                                                               |
-| `PUT /tasks/:id/subtasks/order`         | yes       | `{ ids }`: every subtask id in its new order                                               |
-| `DELETE /tasks/:id/subtasks/:subtaskId` | yes       | → 204                                                                                      |
-| `GET /subjects`                         | yes       | Subjects from A to Z, each with its `openItemCount`                                        |
-| `POST /subjects`                        | yes       | `{ name, semester?, courseLabel? }` → 201                                                  |
-| `PATCH /subjects/:id`                   | yes       | Any subject field; `null` clears `semester` or `courseLabel`                               |
-| `DELETE /subjects/:id`                  | yes       | Its coursework stays, without a subject → 204                                              |
-| `GET /academic-items`                   | yes       | `{ items, total, limit, offset }`; filters below                                           |
-| `POST /academic-items`                  | yes       | `type`, `title`, and optionally `subjectId, instructions, notes, status, due, links` → 201 |
-| `GET /academic-items/:id`               | yes       | `{ item }`                                                                                 |
-| `PATCH /academic-items/:id`             | yes       | Any item field; `links` replaces the whole list; `null` clears a field                     |
-| `DELETE /academic-items/:id`            | yes       | Deletes the item and its links for good → 204                                              |
-| `GET /calendar?from=&to=`               | yes       | `{ from, to, timeZone, entries }`: tasks and coursework due in that range                  |
-| `GET /schedule?from=&to=`               | yes       | `{ from, to, timeZone, blocks }`: the time blocks planned in that range                    |
-| `POST /schedule`                        | yes       | `title, date, start, end`, and optionally `categoryId, taskId, repeat` → 201 `{ block }`   |
-| `PATCH /schedule/:id`                   | yes       | `on`, `scope?` and any block field → `{ block }`                                           |
-| `PUT /schedule/:id/days/:date`          | yes       | `{ completed }`: ticks one day's block off, or back → 204                                  |
-| `DELETE /schedule/:id?on=&scope=`       | yes       | Removes one day's block, or that day's and every later one → 204                           |
-| `GET /habits?from=&to=`                 | yes       | `{ from, to, today, timeZone, habits }`: every habit, with its check-ins in that range     |
-| `POST /habits`                          | yes       | `name`, optionally `target`, and either `days` or `timesPerWeek` → 201 `{ habit }`         |
-| `PATCH /habits/:id`                     | yes       | Any habit field → `{ habit }`                                                              |
-| `PUT /habits/:id/days/:date`            | yes       | `{ completed }`: checks one day in, or takes it back → 204                                 |
-| `DELETE /habits/:id`                    | yes       | Deletes the habit and its check-ins for good → 204                                         |
-| `GET /semesters`                        | yes       | `{ semesters }`: each with `name, startsOn, endsOn` and how many goals use it              |
-| `POST /semesters`                       | yes       | `name, startsOn, endsOn` → 201 `{ semester }`                                              |
-| `PATCH /semesters/:id`                  | yes       | Any semester field → `{ semester }`                                                        |
-| `DELETE /semesters/:id`                 | yes       | → 204, or 409 `IN_USE` while goals use it                                                  |
-| `GET /goals`                            | yes       | `{ today, goals }`: every goal with its milestones and progress, by when its period starts |
-| `POST /goals`                           | yes       | `title`, `month` or `semesterId`, and `milestones` or `target, current, unit` → 201        |
-| `PATCH /goals/:id`                      | yes       | Any goal field but how it's measured → `{ goal }`                                          |
-| `DELETE /goals/:id`                     | yes       | Deletes the goal and its milestones for good → 204                                         |
-| `POST /goals/:id/milestones`            | yes       | `title` → 201 `{ milestone }`; `PATCH` and `DELETE` on `/:milestoneId`, `PUT /order`       |
-| `GET /time-entries`                     | yes       | `from` and `to`, or `taskId` → `{ entries, totalSeconds, running }`                        |
-| `GET /time-entries/running`             | yes       | `{ entry }`: the running timer, or `null`                                                  |
-| `POST /time-entries/timer/start`        | yes       | Optional `taskId`, `label` → 201 `{ entry, stopped }`; stops a running one                 |
-| `POST /time-entries/timer/stop`         | yes       | `{ entry }`, or 409 `NOT_RUNNING`                                                          |
-| `POST /time-entries`                    | yes       | Time added by hand: `date`, `start`, `end`, optional `taskId`, `label` → 201               |
-| `PATCH /time-entries/:id`               | yes       | Any of those fields → `{ entry }`; `DELETE` → 204                                          |
-| `GET /analytics`                        | yes       | `from` and `to`, up to 92 days → totals, per-day rows, categories, habits, goals           |
-| `GET /reviews`                          | yes       | `{ reviews }`: every week with notes, newest first                                         |
-| `GET /reviews/:weekOf`                  | yes       | `{ weekOf, review, slipped: { tasks, academicItems } }` for a week that has started        |
-| `PUT /reviews/:weekOf`                  | yes       | `wentWell`, `toChange`, `nextFocus` → `{ review }`; all empty removes it                   |
-| `GET /dashboard`                        | yes       | Today's tasks, next deadlines, overdue counts and the week's progress                      |
+| Route                                   | Signed in | What it does                                                                                     |
+| --------------------------------------- | --------- | ------------------------------------------------------------------------------------------------ |
+| `GET /health`                           | no        | API and database status                                                                          |
+| `POST /auth/signup`                     | no        | `{ name, email, password, timeZone? }` → 201 `{ user }`, signed in                               |
+| `POST /auth/signin`                     | no        | `{ email, password }` → `{ user }`                                                               |
+| `POST /auth/refresh`                    | no        | Renews the cookies → `{ user }`; a 401 means sign in again                                       |
+| `POST /auth/signout`                    | no        | Ends this device's session → 204                                                                 |
+| `GET /me`                               | yes       | `{ user }`                                                                                       |
+| `PATCH /me`                             | yes       | Any of `name`, `timeZone`, `preferences`, or `email` with `currentPassword`                      |
+| `POST /me/password`                     | yes       | `{ currentPassword, newPassword }`; signs out every other device                                 |
+| `POST /me/onboarding`                   | yes       | `{ timeZone, preferences?, categories?, subjects? }`, once                                       |
+| `GET /categories`                       | yes       | Categories in order, each with its `openTaskCount`                                               |
+| `POST /categories`                      | yes       | `{ name, color }` → 201                                                                          |
+| `PATCH /categories/:id`                 | yes       | `name` and/or `color`                                                                            |
+| `PUT /categories/order`                 | yes       | `{ ids }`: every category id in its new order                                                    |
+| `DELETE /categories/:id`                | yes       | Its tasks stay, without a category → 204                                                         |
+| `GET /tasks`                            | yes       | `{ tasks, total, limit, offset }`; filters below                                                 |
+| `POST /tasks`                           | yes       | `title`, and optionally `description, status, priority, categoryId, due, repeat, subtasks` → 201 |
+| `GET /tasks/:id`                        | yes       | `{ task }`                                                                                       |
+| `PATCH /tasks/:id`                      | yes       | Any task field, or `archived: true/false`; `null` clears a field. → `{ task, next }`             |
+| `DELETE /tasks/:id`                     | yes       | Deletes the task and its subtasks for good → 204                                                 |
+| `POST /tasks/:id/subtasks`              | yes       | `{ title }` → 201                                                                                |
+| `PATCH /tasks/:id/subtasks/:subtaskId`  | yes       | `title` and/or `isCompleted`                                                                     |
+| `PUT /tasks/:id/subtasks/order`         | yes       | `{ ids }`: every subtask id in its new order                                                     |
+| `DELETE /tasks/:id/subtasks/:subtaskId` | yes       | → 204                                                                                            |
+| `GET /subjects`                         | yes       | Subjects from A to Z, each with its `openItemCount`                                              |
+| `POST /subjects`                        | yes       | `{ name, semester?, courseLabel? }` → 201                                                        |
+| `PATCH /subjects/:id`                   | yes       | Any subject field; `null` clears `semester` or `courseLabel`                                     |
+| `DELETE /subjects/:id`                  | yes       | Its coursework stays, without a subject → 204                                                    |
+| `GET /academic-items`                   | yes       | `{ items, total, limit, offset }`; filters below                                                 |
+| `POST /academic-items`                  | yes       | `type`, `title`, and optionally `subjectId, instructions, notes, status, due, links` → 201       |
+| `GET /academic-items/:id`               | yes       | `{ item }`                                                                                       |
+| `PATCH /academic-items/:id`             | yes       | Any item field; `links` replaces the whole list; `null` clears a field                           |
+| `DELETE /academic-items/:id`            | yes       | Deletes the item and its links for good → 204                                                    |
+| `GET /calendar?from=&to=`               | yes       | `{ from, to, timeZone, entries }`: tasks and coursework due in that range                        |
+| `GET /schedule?from=&to=`               | yes       | `{ from, to, timeZone, blocks }`: the time blocks planned in that range                          |
+| `POST /schedule`                        | yes       | `title, date, start, end`, and optionally `categoryId, taskId, repeat` → 201 `{ block }`         |
+| `PATCH /schedule/:id`                   | yes       | `on`, `scope?` and any block field → `{ block }`                                                 |
+| `PUT /schedule/:id/days/:date`          | yes       | `{ completed }`: ticks one day's block off, or back → 204                                        |
+| `DELETE /schedule/:id?on=&scope=`       | yes       | Removes one day's block, or that day's and every later one → 204                                 |
+| `GET /habits?from=&to=`                 | yes       | `{ from, to, today, timeZone, habits }`: every habit, with its check-ins in that range           |
+| `POST /habits`                          | yes       | `name`, optionally `target`, and either `days` or `timesPerWeek` → 201 `{ habit }`               |
+| `PATCH /habits/:id`                     | yes       | Any habit field → `{ habit }`                                                                    |
+| `PUT /habits/:id/days/:date`            | yes       | `{ completed }`: checks one day in, or takes it back → 204                                       |
+| `DELETE /habits/:id`                    | yes       | Deletes the habit and its check-ins for good → 204                                               |
+| `GET /semesters`                        | yes       | `{ semesters }`: each with `name, startsOn, endsOn` and how many goals use it                    |
+| `POST /semesters`                       | yes       | `name, startsOn, endsOn` → 201 `{ semester }`                                                    |
+| `PATCH /semesters/:id`                  | yes       | Any semester field → `{ semester }`                                                              |
+| `DELETE /semesters/:id`                 | yes       | → 204, or 409 `IN_USE` while goals use it                                                        |
+| `GET /goals`                            | yes       | `{ today, goals }`: every goal with its milestones and progress, by when its period starts       |
+| `POST /goals`                           | yes       | `title`, `month` or `semesterId`, and `milestones` or `target, current, unit` → 201              |
+| `PATCH /goals/:id`                      | yes       | Any goal field but how it's measured → `{ goal }`                                                |
+| `DELETE /goals/:id`                     | yes       | Deletes the goal and its milestones for good → 204                                               |
+| `POST /goals/:id/milestones`            | yes       | `title` → 201 `{ milestone }`; `PATCH` and `DELETE` on `/:milestoneId`, `PUT /order`             |
+| `GET /time-entries`                     | yes       | `from` and `to`, or `taskId` → `{ entries, totalSeconds, running }`                              |
+| `GET /time-entries/running`             | yes       | `{ entry }`: the running timer, or `null`                                                        |
+| `POST /time-entries/timer/start`        | yes       | Optional `taskId`, `label` → 201 `{ entry, stopped }`; stops a running one                       |
+| `POST /time-entries/timer/stop`         | yes       | `{ entry }`, or 409 `NOT_RUNNING`                                                                |
+| `POST /time-entries`                    | yes       | Time added by hand: `date`, `start`, `end`, optional `taskId`, `label` → 201                     |
+| `PATCH /time-entries/:id`               | yes       | Any of those fields → `{ entry }`; `DELETE` → 204                                                |
+| `GET /analytics`                        | yes       | `from` and `to`, up to 92 days → totals, per-day rows, categories, habits, goals                 |
+| `GET /reviews`                          | yes       | `{ reviews }`: every week with notes, newest first                                               |
+| `GET /reviews/:weekOf`                  | yes       | `{ weekOf, review, slipped: { tasks, academicItems } }` for a week that has started              |
+| `PUT /reviews/:weekOf`                  | yes       | `wentWell`, `toChange`, `nextFocus` → `{ review }`; all empty removes it                         |
+| `GET /dashboard`                        | yes       | Today's tasks, next deadlines, overdue counts and the week's progress                            |
 
 How sign-in works, for the client:
 
@@ -167,6 +167,8 @@ How tasks work, for the client:
 
 - **Values:** `status` is `todo`, `in_progress` or `completed`; `priority` is `low`, `medium`, `high` or `urgent`.
 - **Due dates** are sent as `{ "date": "2026-12-31", "time": "18:30" }` in the person's own time zone. Leave out `time` for "any time that day"; the task turns overdue at midnight. Answers add `at`, the exact moment, so the client never does time zone maths.
+- **Repeats** are sent as `{ "every": "week", "days": ["mon", "thu"] }` or `{ "every": "month", "day": 31 }`, with an optional last day, `until`. Shorter months use their last day. A repeat needs a due date, and clearing the date stops it.
+- **The next task** is added when a repeating one becomes `completed`, and comes back as `next` (otherwise null). It has the same details and unticked subtasks, and is due on the first date of the repeat that isn't over yet, so missed dates don't pile up. Reopening the finished task takes the next one back, unless someone has worked on it already; then the reopened one stops repeating.
 - **`GET /tasks` filters:** `view` (`today`, `upcoming` with `days`, `overdue`), `status`, `priority`, `categoryId` (or `none`), `dueFrom`, `dueTo`, `q`, `archived`. Separate several values with commas: `?status=todo,in_progress`.
 - **Sorting and paging:** `sort` (`due`, `priority`, `created`, `updated`), `order`, `limit` (up to 100) and `offset`.
 - **Limits:** 50 categories per person and 50 subtasks per task.

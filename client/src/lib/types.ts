@@ -46,6 +46,11 @@ export interface Subtask {
   isCompleted: boolean
 }
 
+/** When the next one is due once a task is done; `until` is the last day it can fall on. */
+export type TaskRepeat =
+  | { every: 'week'; days: Weekday[]; until: string | null }
+  | { every: 'month'; day: number; until: string | null }
+
 export interface Task {
   id: string
   title: string
@@ -56,6 +61,7 @@ export interface Task {
   category: CategoryRef | null
   due: Due | null
   isOverdue: boolean
+  repeat: TaskRepeat | null
   archived: boolean
   subtasks: Subtask[]
 }
@@ -74,6 +80,7 @@ export interface TaskInput {
   priority: TaskPriority
   categoryId: string | null
   due: { date: string; time?: string } | null
+  repeat?: TaskRepeat | null
 }
 
 export interface SubjectRef {

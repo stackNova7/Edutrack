@@ -18,14 +18,18 @@ import {
   useTask,
   useUpdateSubtask,
   useUpdateTask,
+  useUser,
 } from '@/lib/queries'
 import type { Task, TaskInput, TaskPriority, TaskStatus } from '@/lib/types'
 import { TaskTime } from '@/features/time/task-time'
 import { useForm } from '@/lib/use-form'
 import { useFormSheet } from '@/lib/use-form-sheet'
 import { PRIORITIES, PRIORITY_LABELS, STATUS_LABELS } from './labels'
+import { draftOf, repeatOf, repeatProblem } from './repeat'
+import { RepeatFields } from './repeat-fields'
 import { TaskSheetContext, type TaskStart } from './task-sheet-context'
 import { useArchiveTask } from './use-archive-task'
+import { useNextTaskNote } from './use-task-status'
 
 const MAX_SUBTASKS = 50
 
@@ -67,6 +71,10 @@ interface TaskFormProps {
 }
 
 function TaskForm({ task, start, onDirtyChange, onDone }: TaskFormProps) {
+  const { weekStartsOn } = useUser().preferences
+  const nextNote = useNextTaskNote()
+  // A finished task has passed its repeat on to the next one.
+  const canRepeat = task?.status !== 'completed'
   const categories = useCategories()
   const createTask = useCreateTask()
   const updateTask = useUpdateTask()
@@ -86,6 +94,7 @@ function TaskForm({ task, start, onDirtyChange, onDone }: TaskFormProps) {
       title: task?.title ?? start?.title ?? '',
       date: task?.due?.date ?? start?.date ?? '',
       time: task?.due?.time ?? '',
+      repeat: draftOf(canRepeat ? task?.repeat : null),
       priority: task?.priority ?? ('medium' as TaskPriority),
       categoryId: task?.categoryId ?? start?.categoryId ?? '',
       status: task?.status ?? start?.status ?? ('todo' as TaskStatus),
@@ -96,8 +105,14 @@ function TaskForm({ task, start, onDirtyChange, onDone }: TaskFormProps) {
         if (!title.trim()) return 'Give the task a title.'
         if (title.trim().length > 200) return 'Keep the title to 200 characters or fewer.'
       },
-      date: (date, { time }) =>
-        !date && time ? 'Pick a date to go with the time, or clear the time.' : undefined,
+      date: (date, { time, repeat }) => {
+        if (date) return
+        if (repeat.every !== 'never') {
+          return 'Pick a due date, so it’s clear when the next one is due.'
+        }
+        if (time) return 'Pick a date to go with the time, or clear the time.'
+      },
+      repeat: (repeat, { date }) => repeatProblem(repeat, date),
       description: (text) =>
         text.trim().length > 5000 ? 'Keep notes to 5,000 characters or fewer.' : undefined,
     },
@@ -119,6 +134,7 @@ function TaskForm({ task, start, onDirtyChange, onDone }: TaskFormProps) {
       due: values.date
         ? { date: values.date, ...(values.time && { time: values.time.slice(0, 5) }) }
         : null,
+      ...(canRepeat && { repeat: repeatOf(values.repeat, values.date) }),
     }
     const draft = subtaskDraft.trim()
     if (!task) {
@@ -131,8 +147,8 @@ function TaskForm({ task, start, onDirtyChange, onDone }: TaskFormProps) {
       if (archived !== undefined && archived !== task.archived) {
         await saveArchived(task, archived, input)
       } else {
-        await updateTask.mutateAsync({ id: task.id, ...input })
-        toast.success('Changes saved')
+        const { next } = await updateTask.mutateAsync({ id: task.id, ...input })
+        toast.success('Changes saved', { description: nextNote(next) })
       }
     }
     onDone()
@@ -185,6 +201,19 @@ function TaskForm({ task, start, onDirtyChange, onDone }: TaskFormProps) {
               )}
             </Field>
           </div>
+          {canRepeat && (
+            <RepeatFields
+              value={form.values.repeat}
+              dueDate={form.values.date}
+              error={form.errors.repeat}
+              weekStartsOn={weekStartsOn}
+              onChange={(repeat) => {
+                change('repeat', repeat)
+                // The date may have been asked for only because the task repeated.
+                if (repeat.every === 'never') change('date', form.values.date)
+              }}
+            />
+          )}
           <Field label="Priority">
             {(control) => (
               <Select
@@ -284,11 +313,14 @@ function TaskForm({ task, start, onDirtyChange, onDone }: TaskFormProps) {
               isCompact
               name={task.title}
               noun="task"
-              consequence={
+              consequence={[
+                canRepeat && task.repeat && 'It stops repeating.',
                 task.subtasks.length > 0
                   ? 'Its subtasks go too. You can’t get them back.'
-                  : 'You can’t get it back.'
-              }
+                  : 'You can’t get it back.',
+              ]
+                .filter(Boolean)
+                .join(' ')}
               onDelete={() => deleteTask.mutateAsync(task.id)}
               onDeleted={onDone}
             />

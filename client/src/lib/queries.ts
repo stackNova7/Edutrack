@@ -339,7 +339,9 @@ const UPDATE_TASK = ['update-task'] as const
 
 export const useUpdateTask = () =>
   useTaskMutation(
-    ({ id, ...body }: TaskChange) => api<{ task: Task }>(`/tasks/${id}`, { method: 'PATCH', body }),
+    ({ id, ...body }: TaskChange) =>
+      // `next` is the task that follows, when finishing a repeating one added it.
+      api<{ task: Task; next: Task | null }>(`/tasks/${id}`, { method: 'PATCH', body }),
     UPDATE_TASK,
   )
 
