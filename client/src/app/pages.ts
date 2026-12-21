@@ -9,6 +9,7 @@ import {
   GearSixIcon,
   GraduationCapIcon,
   type Icon,
+  NotebookIcon,
   RepeatIcon,
   SquaresFourIcon,
 } from '@phosphor-icons/react'
@@ -54,6 +55,12 @@ export const PAGES: AppPage[] = [
     label: 'Analytics',
     icon: ChartBarIcon,
     alsoKnownAs: 'stats insights report progress time tracked completion rate charts',
+  },
+  {
+    to: '/review',
+    label: 'Weekly review',
+    icon: NotebookIcon,
+    alsoKnownAs: 'look back reflect notes slipped missed next week focus',
   },
   {
     to: '/academics',
