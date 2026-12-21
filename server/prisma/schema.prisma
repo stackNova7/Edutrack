@@ -112,32 +112,53 @@ enum TaskPriority {
   urgent
 }
 
+enum RepeatUnit {
+  week
+  month
+}
+
 model Task {
-  id          String       @id @default(uuid(7)) @db.Uuid
-  userId      String       @db.Uuid
+  id             String       @id @default(uuid(7)) @db.Uuid
+  userId         String       @db.Uuid
   /// Deleting a category keeps its tasks, uncategorised.
-  categoryId  String?      @db.Uuid
-  title       String
-  description String?
-  status      TaskStatus   @default(todo)
-  priority    TaskPriority @default(medium)
+  categoryId     String?      @db.Uuid
+  title          String
+  description    String?
+  status         TaskStatus   @default(todo)
+  priority       TaskPriority @default(medium)
   /// When the task is due. A date without a time is stored as the last moment of that day
   /// in the owner's time zone (and moved if they change zone), so it turns overdue at midnight.
-  dueAt       DateTime?
+  dueAt          DateTime?
   /// False for "due on a day", true for "due at a time".
-  dueHasTime  Boolean      @default(false)
+  dueHasTime     Boolean      @default(false)
   /// Set when the status becomes completed; cleared if it is reopened.
-  completedAt DateTime?
+  completedAt    DateTime?
   /// Archived tasks are hidden from lists and views but kept.
-  archivedAt  DateTime?
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
+  archivedAt     DateTime?
+  /// Finishing a repeating task adds the next one. Null when it doesn't repeat; a task that
+  /// repeats always has a due date.
+  repeatUnit     RepeatUnit?
+  /// The days of the week it repeats on, for a weekly repeat.
+  repeatDays     Weekday[]
+  /// The day of the month (1 to 31), for a monthly repeat. Shorter months use their last day.
+  repeatMonthDay Int?
+  /// The last date the next one can fall on; null for no end.
+  repeatUntil    DateTime?    @db.Date
+  /// The date the repeat gave this task. Moving the due date earlier keeps it, so the same date
+  /// isn't handed out twice.
+  repeatDate     DateTime?    @db.Date
+  /// The finished task this one follows. Unique, so a task is only ever followed once.
+  repeatedFromId String?      @unique @db.Uuid
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
 
-  user     User            @relation(fields: [userId], references: [id], onDelete: Cascade)
-  category Category?       @relation(fields: [categoryId], references: [id], onDelete: SetNull)
-  subtasks Subtask[]
-  blocks   ScheduleBlock[]
-  times    TimeEntry[]
+  user         User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category     Category?       @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  repeatedFrom Task?           @relation("TaskRepeat", fields: [repeatedFromId], references: [id], onDelete: SetNull)
+  repeatedAs   Task?           @relation("TaskRepeat")
+  subtasks     Subtask[]
+  blocks       ScheduleBlock[]
+  times        TimeEntry[]
 
   @@index([userId, dueAt])
   @@index([userId, status])

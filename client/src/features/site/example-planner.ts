@@ -149,6 +149,7 @@ export const exampleTasks = (today: string): Task[] =>
       category,
       due: day === undefined ? null : { date: addDays(today, day), time: null },
       isOverdue: false,
+      repeat: null,
       archived: false,
       subtasks: Array.from({ length: total }, (_, step) => ({
         id: `${title} ${step}`,

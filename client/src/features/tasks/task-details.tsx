@@ -1,8 +1,9 @@
-import { FlagIcon, ListChecksIcon } from '@phosphor-icons/react'
+import { FlagIcon, ListChecksIcon, RepeatIcon } from '@phosphor-icons/react'
 import { cn } from 'cn'
 import { dueLabel, formatTime } from '@/lib/dates'
 import type { Task, TaskPriority } from '@/lib/types'
 import { PRIORITY_LABELS, STATUS_LABELS } from './labels'
+import { repeatWord } from './repeat'
 
 // Apart from the task row, because the landing page shows these without the row's buttons and
 // their tooltips.
@@ -19,6 +20,7 @@ export function TaskDetails({ task, today, hideDate, showStatus }: TaskDetailsPr
   const isLate = task.isOverdue && task.status !== 'completed'
   const subtasksDone = task.subtasks.filter((subtask) => subtask.isCompleted).length
   const time = task.due?.time && formatTime(task.due.time)
+  const repeats = repeatWord(task)
   const due = task.due && (hideDate ? time : dueLabel(task.due, today))
 
   return (
@@ -27,6 +29,12 @@ export function TaskDetails({ task, today, hideDate, showStatus }: TaskDetailsPr
         <li className={cn(isLate && 'font-semibold text-destructive')}>
           {isLate && 'Late: '}
           {due}
+        </li>
+      )}
+      {repeats && (
+        <li className="flex items-center gap-1.5">
+          <RepeatIcon aria-hidden className="size-4" />
+          {repeats}
         </li>
       )}
       {showStatus && <li>{STATUS_LABELS[task.status]}</li>}

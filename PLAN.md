@@ -228,7 +228,12 @@ Pages are listed in `client/src/app/lazy-pages.ts`. Import a page from there, ne
 
 ### Phase 6 · Automation
 - [ ] Redis + BullMQ worker container
-- [ ] Recurring tasks: recurrence rule on Task, then generate the next instance (idempotent jobs, no duplicates)
+- [x] Recurring tasks ✅ (2026-12-20, branch `phase-6/recurring-tasks`)
+  - [x] A task can repeat every week on chosen days or every month on a chosen day, with an optional last day
+  - [x] Finishing it adds the next one, so one copy is open at a time and missed dates don't pile up. No worker is needed for this
+  - [x] Never two next ones, even when it is finished twice at the same moment; Undo takes the next one back
+  - [x] Set in the task sheet; lists and the board show Daily, Weekly or Monthly, and the message after finishing says when the next one is due
+  - [x] Tests for the dates, the API and the form
 - [ ] Reminders: Notification model, in-app notification centre, email later; their choices go in Settings
 
 ### Phase 7 · AI assistant in the app (added 2026-12-13)

@@ -20,6 +20,7 @@ function task(id: string, status: TaskStatus, { due, priority = 'medium' }: Extr
     category: null,
     due: due ? { date, time } : null,
     isOverdue: false,
+    repeat: null,
     archived: false,
     subtasks: [],
   }

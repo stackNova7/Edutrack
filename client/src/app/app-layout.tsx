@@ -166,7 +166,10 @@ function Sidebar({ onSearch }: { onSearch: () => void }) {
         </kbd>
       </Button>
       <FocusTimer place="sidebar" className="mt-2" />
-      <nav aria-label="Main" className="mt-4 flex min-h-0 flex-1 flex-col">
+      <nav
+        aria-label="Main"
+        className="-mx-1 mt-3 mb-2 min-h-0 flex-1 [scrollbar-width:thin] overflow-y-auto px-1 pt-1"
+      >
         <ul className="grid gap-1">
           {PAGES.map(({ to, label, icon: PageIcon }) => (
             <li key={to}>
@@ -250,11 +253,11 @@ function FilterLinks({ title, page, filter, addressOf, links }: FilterLinksProps
 
   if (!links?.length) return null
   return (
-    <div className="mt-6 flex min-h-0 flex-1 flex-col max-lg:hidden">
+    <div className="mt-6 max-lg:hidden">
       <p id="sidebar-filters" className="px-3 pb-1 text-sm font-medium text-muted-foreground">
         {title}
       </p>
-      <ul aria-labelledby="sidebar-filters" className="-mx-1 min-h-0 overflow-y-auto px-1 pb-2">
+      <ul aria-labelledby="sidebar-filters" className="pb-2">
         {links.map(({ id, name, open, mark }) => (
           <li key={id}>
             <Link

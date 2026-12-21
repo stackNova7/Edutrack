@@ -1,5 +1,6 @@
 import type { Prisma } from '../../generated/prisma/client.js'
 import { dueView } from '../../utils/due.js'
+import { repeatView } from './repeat.js'
 
 export const subtaskSelect = {
   id: true,
@@ -25,6 +26,10 @@ export const taskSelect = {
   dueHasTime: true,
   completedAt: true,
   archivedAt: true,
+  repeatUnit: true,
+  repeatDays: true,
+  repeatMonthDay: true,
+  repeatUntil: true,
   createdAt: true,
   updatedAt: true,
   subtasks: { select: subtaskSelect, orderBy: subtaskOrder },
@@ -47,6 +52,7 @@ export function toTaskView(task: TaskRow, zone: string, now: Date) {
     category: task.category,
     due: dueView(task, zone),
     isOverdue: isTaskOverdue(task, now),
+    repeat: repeatView(task),
     completedAt: task.completedAt,
     archived: task.archivedAt !== null,
     archivedAt: task.archivedAt,

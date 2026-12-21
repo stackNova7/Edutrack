@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { TaskPriority, TaskStatus } from '../../generated/prisma/client.js'
-import { DueSchema } from '../../utils/due.js'
+import { DateSchema, DueSchema, WeekdaysSchema } from '../../utils/due.js'
 import {
   dueRangeError,
   dueRangeInOrder,
@@ -29,6 +29,26 @@ const DescriptionSchema = z
 
 const CategoryIdSchema = z.uuid({ error: 'Choose one of your categories.' }).nullable()
 
+const UntilSchema = DateSchema.nullish()
+
+const RepeatSchema = z.discriminatedUnion(
+  'every',
+  [
+    z.object({ every: z.literal('week'), days: WeekdaysSchema, until: UntilSchema }),
+    z.object({
+      every: z.literal('month'),
+      /** Shorter months use their last day. */
+      day: z
+        .int('Choose a day of the month, 1 to 31.')
+        .min(1, 'Choose a day of the month, 1 to 31.')
+        .max(31, 'Choose a day of the month, 1 to 31.'),
+      until: UntilSchema,
+    }),
+  ],
+  { error: 'Repeat every week or every month.' },
+)
+export type RepeatInput = z.infer<typeof RepeatSchema>
+
 export const SubtaskTitleSchema = z
   .string({ error: 'Give the subtask a title.' })
   .trim()
@@ -42,6 +62,7 @@ export const CreateTaskSchema = z.object({
   priority: PrioritySchema.default('medium'),
   categoryId: CategoryIdSchema.optional(),
   due: DueSchema.nullable().optional(),
+  repeat: RepeatSchema.nullable().optional(),
   subtasks: z
     .array(z.object({ title: SubtaskTitleSchema, isCompleted: z.boolean().default(false) }))
     .max(MAX_SUBTASKS, `A task can have up to ${MAX_SUBTASKS} subtasks.`)
@@ -56,6 +77,8 @@ export const UpdateTaskSchema = z
     priority: PrioritySchema.optional(),
     categoryId: CategoryIdSchema.optional(),
     due: DueSchema.nullable().optional(),
+    /** null stops it repeating, and so does clearing the due date. */
+    repeat: RepeatSchema.nullable().optional(),
     /** true hides the task from lists and views; false brings it back. */
     archived: z.boolean({ error: 'Use true or false.' }).optional(),
   })
