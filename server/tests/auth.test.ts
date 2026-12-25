@@ -43,7 +43,15 @@ describe('POST /api/auth/signup', () => {
       preferences: {
         studyDays: ['mon', 'tue', 'wed', 'thu', 'fri'],
         weekStartsOn: 'mon',
-        notifications: { taskReminders: true, reminderMinutesBefore: 60, dailySummary: false },
+        notifications: {
+          taskReminders: true,
+          reminderMinutesBefore: 60,
+          dailySummary: true,
+          summaryTime: '08:00',
+          lateReminders: true,
+          blockReminders: true,
+          blockMinutesBefore: 10,
+        },
       },
       onboarded: false,
       onboardedAt: null,

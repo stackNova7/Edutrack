@@ -6,14 +6,16 @@ import { errorMessage } from '@/lib/api'
 import { academicItemQuery, taskQuery } from '@/lib/queries'
 import type { CalendarEntry } from '@/lib/types'
 
-/** Opens a calendar entry in its sheet. Entries only carry the basics, so the rest loads first. */
+type Entry = Pick<CalendarEntry, 'kind' | 'id' | 'title'>
+
+/** Opens a task or coursework in its sheet. Entries only carry the basics, so the rest loads first. */
 export function useOpenEntry() {
   const client = useQueryClient()
   const { editTask } = useTaskSheet()
   const { editItem } = useItemSheet()
 
   const opening = useMutation({
-    mutationFn: async ({ kind, id }: CalendarEntry) => {
+    mutationFn: async ({ kind, id }: Entry) => {
       if (kind === 'task') editTask(await client.fetchQuery(taskQuery(id)))
       else editItem(await client.fetchQuery(academicItemQuery(id)))
     },
@@ -22,7 +24,7 @@ export function useOpenEntry() {
   })
 
   return {
-    openEntry: (entry: CalendarEntry) => opening.mutate(entry),
+    openEntry: (entry: Entry) => opening.mutate(entry),
     openingId: opening.isPending ? opening.variables.id : undefined,
   }
 }

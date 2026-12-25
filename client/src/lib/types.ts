@@ -9,6 +9,11 @@ export interface Preferences {
     taskReminders: boolean
     reminderMinutesBefore: number
     dailySummary: boolean
+    /** When the summary comes, and reminders for work due on a day without a time. */
+    summaryTime: string
+    lateReminders: boolean
+    blockReminders: boolean
+    blockMinutesBefore: number
   }
 }
 
@@ -350,3 +355,23 @@ export interface WeekReview {
   review: WeeklyReview | null
   slipped: { tasks: Task[]; academicItems: AcademicItem[] }
 }
+
+interface ReminderBase {
+  id: string
+  /** The moment it came. */
+  at: string
+  isRead: boolean
+}
+
+/** Something the worker reminds of. The API leaves out those that don't hold any more. */
+export type Reminder = ReminderBase &
+  (
+    | {
+        kind: 'due' | 'late'
+        work: { id: string; title: string; due: Due } & (
+          { kind: 'task'; type: null } | { kind: 'academic'; type: AcademicType }
+        )
+      }
+    | { kind: 'block'; block: Block }
+    | { kind: 'summary'; dueCount: number; lateCount: number }
+  )

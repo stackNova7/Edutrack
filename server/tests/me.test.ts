@@ -24,7 +24,7 @@ describe('PATCH /api/me', () => {
     const res = await agent.patch('/api/me').send({
       name: 'Asha R.',
       timeZone: 'Europe/London',
-      preferences: { weekStartsOn: 'sun', notifications: { dailySummary: true } },
+      preferences: { weekStartsOn: 'sun', notifications: { taskReminders: false } },
     })
 
     expect(res.status).toBe(200)
@@ -34,7 +34,7 @@ describe('PATCH /api/me', () => {
       preferences: {
         studyDays: ['mon', 'tue', 'wed', 'thu', 'fri'],
         weekStartsOn: 'sun',
-        notifications: { taskReminders: true, reminderMinutesBefore: 60, dailySummary: true },
+        notifications: { taskReminders: false, reminderMinutesBefore: 60, dailySummary: true },
       },
     })
     expect(userOf(await agent.get('/api/me')).preferences.weekStartsOn).toBe('sun')

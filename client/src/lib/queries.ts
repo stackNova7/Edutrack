@@ -33,6 +33,7 @@ import type {
   TimeEntry,
   TimeEntryInput,
   Preferences,
+  Reminder,
   Subject,
   SubjectInput,
   Subtask,
@@ -292,6 +293,15 @@ export const academicItemQuery = (id: string) =>
       (await api<{ item: AcademicItem }>(`/academic-items/${id}`, { signal })).item,
   })
 
+/** The reminders that still hold, newest first. Asks again every minute while the page is open. */
+export const useReminders = () =>
+  useQuery({
+    queryKey: ['reminders'],
+    queryFn: async ({ signal }) =>
+      (await api<{ notifications: Reminder[] }>('/notifications', { signal })).notifications,
+    refetchInterval: 60_000,
+  })
+
 // --- Changing things ---
 
 /**
@@ -310,8 +320,9 @@ function useChange<Input, Output>(
     mutationFn,
     onSettled: (_output, error) => {
       const reloaded = Promise.all(
-        // Analytics and reviews add up everything, so any change can move them.
-        [...shownIn, 'analytics', 'reviews'].map((key) =>
+        // Analytics and reviews add up everything, so any change can move them. A reminder goes
+        // once its work is finished or moved.
+        [...shownIn, 'analytics', 'reviews', 'reminders'].map((key) =>
           client.invalidateQueries({ queryKey: [key] }),
         ),
       )
@@ -450,6 +461,21 @@ export const useUpdateHabit = () =>
 
 export const useDeleteHabit = () =>
   useChange(['habits'], (id: string) => api(`/habits/${id}`, { method: 'DELETE' }))
+
+/** Marks reminders as read, on screen first. If saving fails, they are simply new again. */
+export function useReadReminders() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (ids: string[]) => api('/notifications/read', { method: 'POST', body: { ids } }),
+    onMutate: async (ids) => {
+      await client.cancelQueries({ queryKey: ['reminders'] })
+      client.setQueryData<Reminder[]>(['reminders'], (reminders) =>
+        reminders?.map((one) => (ids.includes(one.id) ? { ...one, isRead: true } : one)),
+      )
+    },
+    onSettled: () => client.invalidateQueries({ queryKey: ['reminders'] }),
+  })
+}
 
 export const useCheckInHabit = () =>
   useChange(

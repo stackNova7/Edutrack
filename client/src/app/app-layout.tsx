@@ -10,6 +10,8 @@ import { Wordmark } from '@/components/wordmark'
 import { ItemSheetProvider } from '@/features/academics/item-sheet'
 import { GoalSheetProvider } from '@/features/goals/goal-sheet'
 import { HabitSheetProvider } from '@/features/habits/habit-sheet'
+import { ReminderBell } from '@/features/reminders/reminder-bell'
+import { RemindersPanel } from '@/features/reminders/reminders-panel'
 import { FocusTimer } from '@/features/time/focus-timer'
 import { TimeSheetProvider } from '@/features/time/time-sheet'
 import { BlockSheetProvider } from '@/features/planner/block-sheet'
@@ -54,19 +56,22 @@ function useNewButton() {
  */
 export function AppLayout() {
   const [isSearchOpen, setIsSearchOpen] = useState(false)
+  const [areRemindersOpen, setAreRemindersOpen] = useState(false)
   const openSearch = () => setIsSearchOpen(true)
+  const openReminders = () => setAreRemindersOpen(true)
   usePaletteShortcut(isSearchOpen, () => setIsSearchOpen(!isSearchOpen))
 
   return (
     <Sheets>
       <SkipLink />
       <div className="md:flex">
-        <MobileHeader onSearch={openSearch} />
-        <Sidebar onSearch={openSearch} />
+        <MobileHeader onSearch={openSearch} onReminders={openReminders} />
+        <Sidebar onSearch={openSearch} onReminders={openReminders} />
         <PageArea />
         <BottomBar />
       </div>
       <Palette open={isSearchOpen} onOpenChange={setIsSearchOpen} />
+      <RemindersPanel open={areRemindersOpen} onOpenChange={setAreRemindersOpen} />
     </Sheets>
   )
 }
@@ -119,7 +124,12 @@ function PageArea() {
 const sidebarButton = 'w-full max-lg:h-14 max-lg:flex-col max-lg:gap-0.5 max-lg:px-0 max-lg:text-xs'
 const sidebarKey = 'ml-auto font-sans text-sm font-medium max-lg:hidden'
 
-function Sidebar({ onSearch }: { onSearch: () => void }) {
+interface ShellProps {
+  onSearch: () => void
+  onReminders: () => void
+}
+
+function Sidebar({ onSearch, onReminders }: ShellProps) {
   const { label, shortLabel, add } = useNewButton()
   const { pathname } = useLocation()
   const [shortcuts] = useShortcutSetting()
@@ -128,16 +138,19 @@ function Sidebar({ onSearch }: { onSearch: () => void }) {
 
   return (
     <header className="sticky top-0 hidden h-dvh w-22 shrink-0 flex-col border-r px-2 pt-4 pb-3 md:flex lg:w-64 lg:px-4">
-      <Link
-        to="/"
-        className="flex min-h-11 shrink-0 items-center justify-center rounded-sm lg:justify-start lg:px-3"
-      >
-        <Wordmark className="hidden lg:inline" />
-        <span aria-hidden className="text-2xl font-semibold lg:hidden">
-          E
-        </span>
-        <span className="sr-only lg:hidden">EduTrack</span>
-      </Link>
+      <div className="flex shrink-0 items-center justify-between max-lg:flex-col">
+        <Link
+          to="/"
+          className="flex min-h-11 items-center justify-center rounded-sm max-lg:w-full lg:px-3"
+        >
+          <Wordmark className="hidden lg:inline" />
+          <span aria-hidden className="text-2xl font-semibold lg:hidden">
+            E
+          </span>
+          <span className="sr-only lg:hidden">EduTrack</span>
+        </Link>
+        <ReminderBell onClick={onReminders} />
+      </div>
       <Button
         className={cn('mt-4', sidebarButton)}
         onClick={add}
@@ -284,17 +297,25 @@ function FilterLinks({ title, page, filter, addressOf, links }: FilterLinksProps
   )
 }
 
-function MobileHeader({ onSearch }: { onSearch: () => void }) {
+function MobileHeader({ onSearch, onReminders }: ShellProps) {
   return (
-    <header className="flex items-center justify-between px-4 pt-2 sm:px-6 md:hidden">
-      <Link to="/" className="flex min-h-11 items-center">
-        <Wordmark />
+    <header className="group flex items-center justify-between px-4 pt-2 sm:px-6 md:hidden">
+      <Link to="/" className="flex min-h-11 min-w-8 items-center">
+        {/* A running timer needs the room on a narrow phone. */}
+        <Wordmark className="max-[26rem]:group-has-[[role=group]]:sr-only" />
+        <span
+          aria-hidden
+          className="hidden text-2xl font-semibold max-[26rem]:group-has-[[role=group]]:inline"
+        >
+          E
+        </span>
       </Link>
-      <div className="flex items-center gap-1">
+      <div className="flex items-center gap-1 max-[22rem]:gap-0">
         <FocusTimer place="header" />
         <IconButton label="Search" onClick={onSearch} aria-haspopup="dialog">
           <MagnifyingGlassIcon aria-hidden weight="bold" />
         </IconButton>
+        <ReminderBell onClick={onReminders} />
         <AccountMenu compact />
       </div>
     </header>

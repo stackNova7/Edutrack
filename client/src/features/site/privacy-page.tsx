@@ -22,7 +22,12 @@ const SECTIONS = [
           was for.
         </li>
         <li>
-          <strong>Your settings:</strong> your time zone, study days and the first day of your week.
+          <strong>Your settings:</strong> your time zone, study days, the first day of your week and
+          which reminders you want, and when.
+        </li>
+        <li>
+          <strong>Your reminders:</strong> what each one was about, when it came and when you read
+          it.
         </li>
         <li>
           <strong>Where you’re signed in:</strong> for each device, the browser and system it names
@@ -42,10 +47,10 @@ const SECTIONS = [
     body: (
       <>
         <p>
-          We use it to show you your planner and its totals on the Analytics page, to keep you
-          signed in and to keep accounts safe. The logs help us find faults. To stop people from
-          guessing passwords, the server also counts sign-ups and failed sign-ins by IP address and
-          email address, for an hour at most.
+          We use it to show you your planner and its totals on the Analytics page, to remind you of
+          what is due, late or about to start, to keep you signed in and to keep accounts safe. The
+          logs help us find faults. To stop people from guessing passwords, the server also counts
+          sign-ups and failed sign-ins by IP address and email address, for an hour at most.
         </p>
         <p>We don’t sell your data, show ads or build a profile of you.</p>
       </>
@@ -100,6 +105,7 @@ const SECTIONS = [
         <li>
           The record of a signed-in device is deleted once it has run out and you sign in again.
         </li>
+        <li>Reminders are deleted after 30 days, or with the work they are about.</li>
         <li>Server logs are deleted after {OPERATOR.logDays} days.</li>
       </ul>
     ),
@@ -154,7 +160,7 @@ const SECTIONS = [
 export const PrivacyPage = () => (
   <LegalPage
     title="Privacy Policy"
-    updated="2026-12-17"
+    updated="2026-12-21"
     intro={
       <p>
         This page says what EduTrack keeps about you, why, and how to have it deleted. EduTrack is
