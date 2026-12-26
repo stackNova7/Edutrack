@@ -1,5 +1,6 @@
 import {
   BookOpenIcon,
+  ChatTextIcon,
   CheckSquareOffsetIcon,
   GraduationCapIcon,
   type Icon,
@@ -16,6 +17,7 @@ import type { ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import { useItemSheet } from '@/features/academics/item-sheet-context'
 import { isFinished, TYPE_LABELS } from '@/features/academics/labels'
+import { useAssistant } from '@/features/assistant/assistant-context'
 import { STATUS_LABELS } from '@/features/tasks/labels'
 import { CategoryDot } from '@/features/tasks/task-details'
 import { useTaskSheet } from '@/features/tasks/task-sheet-context'
@@ -169,6 +171,7 @@ function useCommands(text: string): PaletteGroup[] {
   const tasksAddress = useTasksAddress()
   const [theme, setTheme] = useTheme()
   const signOut = useSignOut()
+  const assistant = useAssistant()
 
   const pageRow = ({ to, label, icon: PageIcon }: AppPage): PaletteRow => ({
     id: to,
@@ -178,7 +181,20 @@ function useCommands(text: string): PaletteGroup[] {
   })
 
   const pages = [...PAGES, ...INNER_PAGES]
-  if (!text) return [{ title: 'Go to', rows: pages.map(pageRow) }]
+  const askRow: PaletteRow = {
+    id: 'assistant',
+    icon: <ChatTextIcon />,
+    title: 'Ask the assistant',
+    run: assistant.open,
+  }
+  if (!text) {
+    return [
+      {
+        title: 'Go to',
+        rows: [...pages.map(pageRow), ...(assistant.isAvailable ? [askRow] : [])],
+      },
+    ]
+  }
 
   const themes = (Object.keys(THEME_LABELS) as Theme[]).filter((value) => value !== theme)
   const account: (PaletteRow & { alsoKnownAs: string })[] = [
@@ -208,6 +224,9 @@ function useCommands(text: string): PaletteGroup[] {
         ...pages
           .filter(({ label, alsoKnownAs }) => matches(text, `${label} ${alsoKnownAs}`))
           .map(pageRow),
+        ...(assistant.isAvailable && matches(text, `${askRow.title} ai chat bot help question`)
+          ? [askRow]
+          : []),
         ...(categories.data ?? [])
           .filter(({ name }) => matches(text, name))
           .map(({ id, name, color }) => ({

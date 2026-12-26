@@ -27,6 +27,8 @@ export const PreferencesSchema = z.object({
     .refine((days) => new Set(days).size === days.length, 'Each day can only be listed once.'),
   weekStartsOn: z.enum(['mon', 'sun']),
   notifications: NotificationsSchema,
+  /** Off until the student turns it on, as questions go to an outside AI service. */
+  assistant: z.boolean({ error: 'Use true or false.' }),
 })
 export type Preferences = z.infer<typeof PreferencesSchema>
 
@@ -48,6 +50,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
     blockReminders: true,
     blockMinutesBefore: 10,
   },
+  assistant: false,
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>

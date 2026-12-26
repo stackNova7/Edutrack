@@ -1,4 +1,4 @@
-import { DotsThreeIcon, MagnifyingGlassIcon, PlusIcon } from '@phosphor-icons/react'
+import { ChatTextIcon, DotsThreeIcon, MagnifyingGlassIcon, PlusIcon } from '@phosphor-icons/react'
 import { cn } from 'cn'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useSearchParams } from 'react-router'
@@ -8,6 +8,8 @@ import { Menu, MenuContent, MenuItem, MenuTrigger } from '@/components/ui/menu'
 import { SkipLink } from '@/components/skip-link'
 import { Wordmark } from '@/components/wordmark'
 import { ItemSheetProvider } from '@/features/academics/item-sheet'
+import { useAssistant } from '@/features/assistant/assistant-context'
+import { AssistantProvider } from '@/features/assistant/assistant-provider'
 import { GoalSheetProvider } from '@/features/goals/goal-sheet'
 import { HabitSheetProvider } from '@/features/habits/habit-sheet'
 import { ReminderBell } from '@/features/reminders/reminder-bell'
@@ -84,7 +86,9 @@ const Sheets = ({ children }: { children: ReactNode }) => (
         <ItemSheetProvider>
           <BlockSheetProvider>
             <HabitSheetProvider>
-              <GoalSheetProvider>{children}</GoalSheetProvider>
+              <GoalSheetProvider>
+                <AssistantProvider>{children}</AssistantProvider>
+              </GoalSheetProvider>
             </HabitSheetProvider>
           </BlockSheetProvider>
         </ItemSheetProvider>
@@ -134,6 +138,7 @@ function Sidebar({ onSearch, onReminders }: ShellProps) {
   const { pathname } = useLocation()
   const [shortcuts] = useShortcutSetting()
   const tasksAddress = useTasksAddress()
+  const assistant = useAssistant()
   useShortcut('n', add)
 
   return (
@@ -149,7 +154,14 @@ function Sidebar({ onSearch, onReminders }: ShellProps) {
           </span>
           <span className="sr-only lg:hidden">EduTrack</span>
         </Link>
-        <ReminderBell onClick={onReminders} />
+        <div className="flex max-lg:flex-col">
+          {assistant.isAvailable && (
+            <IconButton label="Ask the assistant" onClick={assistant.open} aria-haspopup="dialog">
+              <ChatTextIcon aria-hidden weight="bold" />
+            </IconButton>
+          )}
+          <ReminderBell onClick={onReminders} />
+        </div>
       </div>
       <Button
         className={cn('mt-4', sidebarButton)}
@@ -378,6 +390,7 @@ function BottomBar() {
 /** The pages that don't fit in the bottom bar. On one of them, the button carries its name. */
 function MorePages({ pages }: { pages: AppPage[] }) {
   const { pathname } = useLocation()
+  const assistant = useAssistant()
   const open = pages.find(({ to }) => pathname.startsWith(to))
   const OpenIcon = open?.icon
   return (
@@ -412,6 +425,12 @@ function MorePages({ pages }: { pages: AppPage[] }) {
             </Link>
           </MenuItem>
         ))}
+        {assistant.isAvailable && (
+          <MenuItem onSelect={assistant.open}>
+            <ChatTextIcon aria-hidden />
+            Ask the assistant
+          </MenuItem>
+        )}
       </MenuContent>
     </Menu>
   )

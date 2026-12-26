@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useBlocker, useLocation } from 'react-router'
 import { ConfirmDialog } from '@/components/ui/dialog'
+import { useAssistantState } from '@/lib/queries'
 import { useLeaveWarning } from '@/lib/use-leave-warning'
+import { AssistantForm } from './assistant-form'
 import { CategoriesEditor } from './categories-editor'
 import { DeviceSettingsForm } from './device-settings-form'
 import { PasswordForm } from './password-form'
@@ -16,6 +18,7 @@ const SECTIONS = {
   password: 'Password',
   week: 'Your week',
   reminders: 'Reminders',
+  assistant: 'Assistant',
   categories: 'Categories',
   semesters: 'Semesters',
   device: 'On this device',
@@ -25,7 +28,9 @@ export function SettingsPage() {
   const [isProfileDirty, setIsProfileDirty] = useState(false)
   const [isWeekDirty, setIsWeekDirty] = useState(false)
   const [areRemindersDirty, setAreRemindersDirty] = useState(false)
-  useOpenSection()
+  const hasAssistant = useAssistantState().data?.isAvailable ?? false
+  useOpenSection(hasAssistant)
+  const sections = Object.entries(SECTIONS).filter(([id]) => id !== 'assistant' || hasAssistant)
 
   return (
     <>
@@ -34,7 +39,7 @@ export function SettingsPage() {
       <div className="mt-4 lg:mt-6 lg:grid lg:grid-cols-[10rem_minmax(0,1fr)] lg:gap-8">
         <nav aria-label="Settings sections" className="lg:sticky lg:top-9 lg:self-start">
           <ul className="-mx-3 flex flex-wrap lg:grid">
-            {Object.entries(SECTIONS).map(([id, title]) => (
+            {sections.map(([id, title]) => (
               <li key={id}>
                 <Link
                   to={{ hash: id }}
@@ -68,6 +73,15 @@ export function SettingsPage() {
           >
             <RemindersForm onDirtyChange={setAreRemindersDirty} />
           </Section>
+          {hasAssistant && (
+            <Section
+              id="assistant"
+              title={SECTIONS.assistant}
+              intro="Answers questions about your planner and suggests changes to it."
+            >
+              <AssistantForm />
+            </Section>
+          )}
           <Section
             id="categories"
             title={SECTIONS.categories}
@@ -105,14 +119,18 @@ export function SettingsPage() {
 }
 
 /** Goes to the section named in the page address, for the eyes and for the keyboard. */
-function useOpenSection() {
+function useOpenSection(hasAssistant: boolean) {
   const { hash, key } = useLocation()
+  const opened = useRef<string>(null)
   useEffect(() => {
     const section = hash && document.getElementById(hash.slice(1))
-    if (!section) return
+    // The assistant's section comes a moment after the others. Opening any other a second time
+    // then would take the focus out of what someone is typing.
+    if (!section || opened.current === key) return
+    opened.current = key
     section.scrollIntoView()
     section.focus({ preventScroll: true })
-  }, [hash, key])
+  }, [hash, key, hasAssistant])
 }
 
 /** Asks before another page, a reload or a closed tab drops changes nobody saved. */
