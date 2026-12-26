@@ -1,0 +1,80 @@
+name: Checks
+
+# Runs for every push, so a pull request shows the result of its latest commit.
+on: push
+
+permissions:
+  contents: read
+
+# A newer push to the same branch makes the older run pointless. Every commit on main counts.
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+env:
+  # A throwaway database that lives as long as its job.
+  TEST_DATABASE_URL: postgresql://edutrack:edutrack@localhost:5432/edutrack_test
+  E2E_DATABASE_URL: postgresql://edutrack:edutrack@localhost:5432/edutrack_e2e
+
+jobs:
+  code:
+    name: Lint, types, build and client tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run format:check
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run build
+      - run: npm test -w client
+
+  api:
+    name: API tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services: &postgres
+      db:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: edutrack
+          POSTGRES_PASSWORD: edutrack
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U edutrack"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm test -w server
+
+  browser:
+    name: Browser tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services: *postgres
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: browser-test-results
+          path: e2e/results
+          retention-days: 7

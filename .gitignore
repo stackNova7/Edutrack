@@ -5,6 +5,7 @@ node_modules/
 dist/
 coverage/
 *.tsbuildinfo
+e2e/results/
 
 # Prisma generated client (rebuilt by `npm run db:generate`)
 server/src/generated/

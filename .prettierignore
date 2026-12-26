@@ -1,6 +1,7 @@
 node_modules
 dist
 coverage
+e2e/results
 package-lock.json
 server/src/generated
 server/prisma/migrations

@@ -5,7 +5,8 @@
   "description": "Student productivity and academic planning workspace",
   "workspaces": [
     "server",
-    "client"
+    "client",
+    "e2e"
   ],
   "engines": {
     "node": ">=22.12"
@@ -20,13 +21,14 @@
     "test": "npm run test --workspaces --if-present",
     "build": "npm run build --workspaces --if-present",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "test:e2e": "npm run test:e2e -w e2e"
   },
   "devDependencies": {
     "concurrently": "^10.1.0",
     "prettier": "^3.10.2"
   },
   "overrides": {
-    "effect": "3.22.6"
+    "mysql2": "^3.27.0"
   }
 }

@@ -8,7 +8,7 @@ import { currentAuth, requireAuth } from '../auth/require-auth.js'
 import { goalSelect, goalView } from '../goals/goal.view.js'
 import { occurrences, patternOf } from '../schedule/occurrences.js'
 import { overdueTasks } from '../tasks/task-filters.js'
-import { datesBetween, habitTally, percentOf, secondsByDay } from './tally.js'
+import { boundsOf, datesBetween, habitTally, percentOf, secondsByDay } from './tally.js'
 
 interface CategoryRef {
   id: string
@@ -168,9 +168,10 @@ export function createAnalyticsRouter(): Router {
       }
     }
 
-    const trackedOn = secondsByDay(entries, dates, timeZone, now)
+    const bounds = boundsOf(dates, timeZone)
+    const trackedOn = secondsByDay(entries, bounds, now)
     for (const entry of entries) {
-      const seconds = sum([...secondsByDay([entry], dates, timeZone, now).values()])
+      const seconds = sum([...secondsByDay([entry], bounds, now).values()])
       if (seconds > 0) tallyOf(entry.task?.category ?? null).trackedSeconds += seconds
     }
 
