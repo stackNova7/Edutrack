@@ -8,7 +8,8 @@ export const notFound: RequestHandler = (req, _res, next) => {
   next(new AppError(404, 'NOT_FOUND', `No route for ${req.method} ${req.path}`))
 }
 
-type BodyParserError = Error & { type?: string }
+/** What Express and its file server throw for a request they can't answer. */
+type HttpError = Error & { type?: string; status?: number }
 
 export const errorHandler: ErrorRequestHandler = (err: unknown, req, res, _next) => {
   if (err instanceof AppError) {
@@ -35,17 +36,28 @@ export const errorHandler: ErrorRequestHandler = (err: unknown, req, res, _next)
     return
   }
 
-  const bodyError = err as BodyParserError
-  if (bodyError.type === 'entity.parse.failed') {
+  const httpError = err as HttpError
+  if (httpError.type === 'entity.parse.failed') {
     res.status(400).json({
       error: { code: 'INVALID_JSON', message: 'The request body is not valid JSON.' },
     })
     return
   }
-  if (bodyError.type === 'entity.too.large') {
+  if (httpError.type === 'entity.too.large') {
     res.status(413).json({
       error: { code: 'PAYLOAD_TOO_LARGE', message: 'The request body is larger than 100 KB.' },
     })
+    return
+  }
+
+  if (httpError.status === 404) {
+    res.status(404).json({ error: { code: 'NOT_FOUND', message: `There is no ${req.path}` } })
+    return
+  }
+  if (httpError.status !== undefined && httpError.status >= 400 && httpError.status < 500) {
+    res
+      .status(httpError.status)
+      .json({ error: { code: 'BAD_REQUEST', message: 'The request could not be read.' } })
     return
   }
 

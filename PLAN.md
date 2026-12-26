@@ -253,17 +253,20 @@ Free providers, Groq checked on 2026-12-25 and Gemini on 2026-12-13:
 ### Phase 8 · Quality & launch
 - [x] Playwright E2E: sign up → add assignment → see it on calendar → complete it ✅ (2026-12-27, branch `phase-8/checks`), plus signing out, signing in and deleting the account
 - [x] Accessibility pass: the axe checker runs over every page in light and dark, on a computer and a phone, with every browser test run
-- [x] Security review ✅ (2026-12-27): owner checks on every address that names a record (now a test that a new address can't skip), sign-in, tokens, limits, links and dependencies. Fixed: a content security policy for the page, a limit on account downloads, the `mysql2` advisory. Left for the host: a general limit on requests, since the API only limits sign-ins, passwords and downloads
+- [x] Security review ✅ (2026-12-27): owner checks on every address that names a record (now a test that a new address can't skip), sign-in, tokens, limits, links and dependencies. Fixed: a content security policy for the page, a limit on account downloads, the `mysql2` advisory. The general limit on requests came with `phase-8/launch`
 - [x] Load check ✅ (2026-12-27): 10,000 tasks, 3,000 pieces of coursework and two years of habits and tracked time in one account, beside 100,000 other tasks. Pages' requests take about 0.1 s or less; a month of Analytics went from 0.68 s to 0.08 s
 - [x] GitHub Actions: formatting, lint, types, build and all tests on every push
-- [ ] Deploy, README with screenshots, backups
-- [ ] On the host: send the headers in `client/page-headers.ts` with every page, and compress what the API sends (a very full calendar month is 190 kB)
-- [ ] On the host: send `index.html` for every page address and never let browsers cache it, so people get the new version's files after an update; the files in `/assets` can be cached for a year
+- [x] Ready to deploy ✅ (2026-12-27, branch `phase-8/launch`): one image and `deploy/compose.yml` run everything on one server with HTTPS; steps in `docs/launch.md`; GitHub starts the same setup on every push
+- [x] The API serves the site: security headers, compression, pages checked for a new version each time, `/assets` cached for a year, and a general limit of 1,000 requests a minute per address
+- [x] Backups every day, kept 14 days, with a restore script that has been tried
+- [x] README with screenshots
+- [ ] Choose a server and an address, and put it online
+- [ ] Once online: copy the backups off the server as well
 - [x] Delete your account and download your data in Settings ✅ (2026-12-26, branch `phase-8/your-data`): the download is one JSON file with everything except the password; deleting asks for the password and removes everything at once
 - [x] A way back in for people who forget their password ✅ (2026-12-27, branch `phase-8/forgot-password`): a link by email, once, for an hour
 - [ ] Before launch: an account with an email service, its details in `SMTP_URL` and `EMAIL_FROM`, and a real email tried
 - [ ] Fill in `operator.ts` and have the Terms and the Privacy Policy checked by someone who knows the law
-- [ ] Update the Privacy Policy with whatever changed: the AI assistant, backups, the hosting company, message reminders
+- [x] The Privacy Policy says what the assistant, password emails and backups do. Message reminders are added with Phase 9
 - [ ] A picture and address for shared links (`og:image`, `og:url`) once there is a domain
 
 ### Phase 9 · Reminders by message (last, after launch)

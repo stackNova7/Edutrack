@@ -4,6 +4,13 @@ A workspace for students to plan their day, manage tasks and coursework, keep tr
 
 Status: **the first screens are in place.** People can create an account, set up their planner, see their day on the dashboard, manage their tasks as a list or a board, have tasks come back every week or month, keep track of their coursework, plan their day in time blocks, build habits and follow their streaks, set goals for a month or a semester and watch them fill in, time their study with a focus timer, look back on a week or a month in Analytics, review each week and set a focus for the next, see what is due and planned on a calendar, jump to anything with Ctrl+K, ask an assistant about their planner, and change their settings, on a phone or a computer, in a light or dark theme. Visitors get a landing page where they can try an example day. The Terms of Service and the Privacy Policy are drafts: fill in [operator.ts](client/src/features/site/operator.ts) before going public (see [PLAN.md](PLAN.md)).
 
+| Dashboard                                                                                               | Calendar                                                                                    |
+| ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| ![The dashboard: today's tasks, the next deadlines and the week so far](docs/screenshots/dashboard.png) | ![The calendar for a week, with coursework and planned time](docs/screenshots/calendar.png) |
+| ![Analytics for a week: tracked time by day and by category](docs/screenshots/analytics.png)            | ![My Tasks as a board in the dark theme](docs/screenshots/board.png)                        |
+
+To put it online, follow [docs/launch.md](docs/launch.md).
+
 ## Stack
 
 | Part      | Tools                                                                                |
@@ -102,6 +109,9 @@ e2e/                 browser tests: the main journey and an accessibility scan
 .github/workflows/   the checks GitHub runs on every push
 docker/              Postgres init scripts (creates the test database)
 docker-compose.yml   local Postgres and Redis
+Dockerfile           the image that runs live
+deploy/              the live setup for one server, with HTTPS and backups
+docs/                how to put it online, and screenshots
 ```
 
 ## API
@@ -294,5 +304,6 @@ How weekly reviews work, for the client:
 - The local database listens on `127.0.0.1:5432` only, with development-only credentials.
 - Every query for someone's data filters by the user id from their session, never one sent in the request.
 - Passwords are hashed with Argon2id. Refresh tokens are stored only as SHA-256 hashes and replaced each time they are used.
-- The site's page may only load from the site itself: [page-headers.ts](client/page-headers.ts) has the security policy, `npm run preview` sends it, and the browser tests fail when something breaks it. The host has to send the same headers.
-- Sign-up, sign-in, current-password checks and account downloads are rate-limited. Requests that change data must come from `CLIENT_ORIGIN`.
+- Pages may only load from the site itself: [security-headers.ts](server/src/middleware/security-headers.ts) has the policy, and the browser tests fail when something breaks it.
+- With `CLIENT_DIST` set, the API serves the built site as well. That's how it runs live and in the browser tests; in development Vite does it.
+- Each address can send 1,000 requests a minute. Sign-up, sign-in, current-password checks, password emails and account downloads have lower limits of their own. Requests that change data must come from `CLIENT_ORIGIN`.

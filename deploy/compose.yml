@@ -1,0 +1,120 @@
+# EduTrack on one server. docs/launch.md has the steps.
+name: edutrack-live
+
+x-app: &app
+  image: edutrack
+  init: true
+  restart: unless-stopped
+  environment: &settings
+    DATABASE_URL: postgresql://edutrack:${POSTGRES_PASSWORD:?Set it in deploy/.env}@db:5432/edutrack
+    REDIS_URL: redis://redis:6379
+    JWT_SECRET: ${JWT_SECRET:?Set it in deploy/.env}
+    CLIENT_ORIGIN: https://${SITE_ADDRESS:?Set it in deploy/.env}
+    # Caddy is the one proxy in front.
+    TRUST_PROXY: 1
+    SMTP_URL: ${SMTP_URL:-}
+    EMAIL_FROM: ${EMAIL_FROM:-}
+    AI_API_KEY: ${AI_API_KEY:-}
+    AI_BASE_URL: ${AI_BASE_URL:-https://api.groq.com/openai/v1}
+    AI_MODEL: ${AI_MODEL:-openai/gpt-oss-120b}
+    ASSISTANT_DAILY_QUESTIONS: ${ASSISTANT_DAILY_QUESTIONS:-10}
+  # In the system's journal, which can delete by age. The Privacy Policy promises a number of days.
+  logging: &logging { driver: journald }
+
+services:
+  # The only one the internet can reach.
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports: ['80:80', '443:443', '443:443/udp']
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+    depends_on:
+      app: { condition: service_healthy }
+    logging: *logging
+
+  app:
+    <<: *app
+    build: ..
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    healthcheck:
+      # An error, or no answer, ends it with 1.
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://localhost:4000/api/health').then((r) => process.exit(r.ok ? 0 : 1))"
+      interval: 15s
+      timeout: 5s
+      retries: 4
+      start_period: 20s
+      start_interval: 1s
+
+  worker:
+    <<: *app
+    command: ['node', 'dist/worker.js']
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+
+  # Brings the database up to date before a new version starts, then stops.
+  migrate:
+    <<: *app
+    build: ..
+    restart: 'no'
+    command: ['npx', 'prisma', 'migrate', 'deploy']
+    depends_on:
+      db: { condition: service_healthy }
+
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: edutrack
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: edutrack
+    volumes: ['db-data:/var/lib/postgresql/data']
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U edutrack -d edutrack']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    logging: *logging
+
+  # Only the reminder schedule, which the worker sets up again when it starts.
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    # BullMQ needs every key to stay until it removes it.
+    command: ['redis-server', '--maxmemory-policy', 'noeviction', '--save', '']
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    logging: *logging
+
+  backup:
+    image: postgres:17-alpine
+    init: true
+    restart: unless-stopped
+    entrypoint: ['sh', '/backup.sh']
+    environment:
+      PGHOST: db
+      PGUSER: edutrack
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: edutrack
+    volumes:
+      - ./backup.sh:/backup.sh:ro
+      - ./backups:/backups
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    logging: *logging
+
+volumes:
+  db-data:
+  certificates:

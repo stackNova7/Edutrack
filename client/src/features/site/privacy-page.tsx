@@ -159,6 +159,10 @@ const SECTIONS = [
           it leaves the database straight away, reminders and signed-in devices included.
         </li>
         <li>
+          We copy the database every day, in case something goes wrong. What you delete is still in
+          the older copies until they are deleted too, 15 days later at most.
+        </li>
+        <li>
           The record of a signed-in device is deleted once it has run out and you sign in again.
         </li>
         <li>

@@ -19,6 +19,7 @@ export default defineConfig({
       JWT_SECRET: 'test-only-secret-that-is-at-least-32-characters',
       CLIENT_ORIGIN: 'http://localhost:5173',
       TRUST_PROXY: '0',
+      CLIENT_DIST: '',
       // No test may reach a real AI service, whatever the local .env says.
       AI_API_KEY: '',
       // Nor send a real email.

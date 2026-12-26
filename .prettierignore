@@ -1,5 +1,6 @@
 node_modules
 dist
+deploy/backups
 coverage
 e2e/results
 package-lock.json

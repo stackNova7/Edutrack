@@ -1,0 +1,13 @@
+.git
+.github
+**/node_modules
+**/dist
+**/coverage
+**/*.tsbuildinfo
+server/src/generated
+e2e/results
+docs
+# Secrets and people's data stay out of the image.
+**/.env
+**/.env.*
+deploy

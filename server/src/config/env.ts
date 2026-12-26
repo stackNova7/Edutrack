@@ -18,6 +18,8 @@ const EnvSchema = z
     /** Only the reminder worker connects to it. */
     REDIS_URL: z.url({ protocol: /^rediss?$/ }).default('redis://localhost:6379'),
     CLIENT_ORIGIN: z.url().default('http://localhost:5173'),
+    /** The built client. With it, the API serves the whole site; Vite does that in development. */
+    CLIENT_DIST: z.string().trim().optional(),
     JWT_SECRET: z.string().min(32, 'JWT_SECRET must be at least 32 characters long.'),
     // The AI service behind the assistant. Without a key there is no assistant.
     AI_API_KEY: z.string().trim().optional(),

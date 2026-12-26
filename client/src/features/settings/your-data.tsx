@@ -37,7 +37,7 @@ export function YourData() {
       <div className="grid max-w-prose justify-items-start gap-3 border-t pt-6">
         <h3 className="text-base">Delete your account</h3>
         <p className="text-muted-foreground">
-          This deletes your account and everything in it. Nobody can bring it back, including us.
+          This deletes your account and everything in it. It can’t be undone.
         </p>
         <Button variant="danger" onClick={() => setIsAsking(true)}>
           <TrashIcon aria-hidden />

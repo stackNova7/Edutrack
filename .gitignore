@@ -15,6 +15,9 @@ server/src/generated/
 .env.*
 !.env.example
 
+# Copies of the live database
+deploy/backups/
+
 # Logs and OS clutter
 *.log
 npm-debug.log*

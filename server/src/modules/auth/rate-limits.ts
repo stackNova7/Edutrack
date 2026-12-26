@@ -3,6 +3,8 @@ import { type AugmentedRequest, type Options, ipKeyGenerator, rateLimit } from '
 import { AppError } from '../../utils/app-error.js'
 
 export interface RateLimiters {
+  /** Every request, so one address can't keep the server busy. */
+  everything: RequestHandler
   signUp: RequestHandler
   signInPerIp: RequestHandler
   signInPerEmail: RequestHandler
@@ -57,6 +59,7 @@ export function createRateLimiters({ enabled }: { enabled: boolean }): RateLimit
   if (!enabled) {
     const pass: RequestHandler = (_req, _res, next) => next()
     return {
+      everything: pass,
       signUp: pass,
       signInPerIp: pass,
       signInPerEmail: pass,
@@ -79,6 +82,14 @@ export function createRateLimiters({ enabled }: { enabled: boolean }): RateLimit
   })
 
   return {
+    // High, because a whole school can share one address.
+    everything: rateLimit({
+      ...shared,
+      identifier: 'everything',
+      windowMs: MINUTE,
+      limit: 1000,
+    }),
+
     signUp: rateLimit({ ...shared, identifier: 'sign-up', windowMs: 60 * MINUTE, limit: 20 }),
 
     // Failed sign-ins only: a successful one doesn't count against anyone.

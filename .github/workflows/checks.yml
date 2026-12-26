@@ -59,6 +59,32 @@ jobs:
       - run: npm ci
       - run: npm test -w server
 
+  package:
+    name: Live setup starts
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: deploy
+    steps:
+      - uses: actions/checkout@v7
+      - name: Start it as on a server
+        run: |
+          {
+            echo SITE_ADDRESS=localhost
+            echo POSTGRES_PASSWORD=$(openssl rand -hex 32)
+            echo JWT_SECRET=$(openssl rand -hex 32)
+          } > .env
+          docker compose up -d --build --wait
+      - run: curl --fail --insecure --retry 5 --retry-all-errors https://localhost/api/health
+      - name: Back up and restore
+        run: |
+          docker compose exec -T backup sh /backup.sh once
+          ./restore.sh "$(sudo ls backups | tail -1)"
+          curl --fail --insecure --retry 5 --retry-all-errors https://localhost/api/health
+      - if: failure()
+        run: docker compose logs --tail 50
+
   browser:
     name: Browser tests
     runs-on: ubuntu-latest

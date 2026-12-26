@@ -1,7 +1,7 @@
+import compression from 'compression'
 import cookieParser from 'cookie-parser'
 import cors from 'cors'
 import express, { type Express, type Request } from 'express'
-import helmet from 'helmet'
 import type { IncomingMessage } from 'node:http'
 import { pinoHttp } from 'pino-http'
 import { env } from './config/env.js'
@@ -9,6 +9,8 @@ import { logger } from './lib/logger.js'
 import { type Mailer, mailerFromEnv } from './lib/mailer.js'
 import { errorHandler, notFound } from './middleware/error-handler.js'
 import { originCheck } from './middleware/origin-check.js'
+import { securityHeaders } from './middleware/security-headers.js'
+import { site } from './middleware/site.js'
 import { createAcademicItemsRouter } from './modules/academics/academic-items.routes.js'
 import { createSubjectsRouter } from './modules/academics/subjects.routes.js'
 import { type AiService, aiServiceFromEnv } from './modules/assistant/ai-service.js'
@@ -40,6 +42,8 @@ export interface AppOptions {
   ai?: AiService | null
   /** What sends emails; null for nothing. Tests pass a stand-in. */
   mailer?: Mailer | null
+  /** The folder with the built client, to serve the site as well as the API. */
+  clientFolder?: string | undefined
 }
 
 /** Builds the Express app without listening, so tests can drive it directly. */
@@ -47,11 +51,13 @@ export function createApp({
   rateLimits = true,
   ai = aiServiceFromEnv(),
   mailer = mailerFromEnv(),
+  clientFolder = env.CLIENT_DIST,
 }: AppOptions = {}): Express {
   const app = express()
   app.set('trust proxy', env.TRUST_PROXY)
 
-  app.use(helmet())
+  app.use(securityHeaders)
+  app.use(compression())
   app.use(cors({ origin: env.CLIENT_ORIGIN, credentials: true }))
   app.use(
     pinoHttp({
@@ -66,9 +72,9 @@ export function createApp({
       }),
     }),
   )
+  if (clientFolder) app.use(site(clientFolder))
   app.use(originCheck(env.CLIENT_ORIGIN))
   app.use(cookieParser())
-  app.use(express.json({ limit: '100kb' }))
   // API answers are personal; no browser or proxy should keep a copy.
   app.use('/api', (_req, res, next) => {
     res.set('Cache-Control', 'no-store')
@@ -77,6 +83,8 @@ export function createApp({
 
   const limits = createRateLimiters({ enabled: rateLimits })
   app.use('/api/health', healthRouter)
+  app.use('/api', limits.everything)
+  app.use(express.json({ limit: '100kb' }))
   app.use('/api/auth', createAuthRouter(limits, mailer))
   app.use('/api/me', createMeRouter(limits))
   app.use('/api/categories', createCategoriesRouter())
