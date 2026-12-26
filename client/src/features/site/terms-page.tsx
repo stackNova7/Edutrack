@@ -46,6 +46,18 @@ const SECTIONS = [
     ),
   },
   {
+    id: 'assistant',
+    title: 'Check the assistant’s answers',
+    body: (
+      <p>
+        If you turn on the assistant, an AI writes its answers, and they can be wrong or leave
+        something out. Look at a change before you accept it, and don’t rely on an answer alone for
+        a deadline or an exam. It can be out of reach, and each account can ask only a limited
+        number of questions a day.
+      </p>
+    ),
+  },
+  {
     id: 'fair-use',
     title: 'What isn’t allowed',
     body: (
@@ -122,7 +134,7 @@ const SECTIONS = [
 export const TermsPage = () => (
   <LegalPage
     title="Terms of Service"
-    updated="2026-12-21"
+    updated="2026-12-25"
     intro={
       <p>
         These are the rules for using EduTrack, and you agree to them when you create an account.

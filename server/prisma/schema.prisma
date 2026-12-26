@@ -30,18 +30,19 @@ model User {
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
 
-  sessions      Session[]
-  categories    Category[]
-  subjects      Subject[]
-  tasks         Task[]
-  academicItems AcademicItem[]
-  blocks        ScheduleBlock[]
-  habits        Habit[]
-  semesters     Semester[]
-  goals         Goal[]
-  timeEntries   TimeEntry[]
-  reviews       WeeklyReview[]
-  notifications Notification[]
+  sessions       Session[]
+  categories     Category[]
+  subjects       Subject[]
+  tasks          Task[]
+  academicItems  AcademicItem[]
+  blocks         ScheduleBlock[]
+  habits         Habit[]
+  semesters      Semester[]
+  goals          Goal[]
+  timeEntries    TimeEntry[]
+  reviews        WeeklyReview[]
+  notifications  Notification[]
+  assistantUsage AssistantUsage?
 }
 
 /// One signed-in device. The refresh token is stored only as a SHA-256 hash and is
@@ -490,4 +491,14 @@ model Notification {
   @@index([taskId])
   @@index([academicItemId])
   @@index([blockId])
+}
+
+/// How many questions someone asked the assistant on their latest day of using it. What was
+/// asked and answered isn't kept.
+model AssistantUsage {
+  userId    String   @id @db.Uuid
+  date      DateTime @db.Date
+  questions Int
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }

@@ -15,6 +15,8 @@ export interface Preferences {
     blockReminders: boolean
     blockMinutesBefore: number
   }
+  /** Whether they turned the assistant on. */
+  assistant: boolean
 }
 
 export interface User {
@@ -375,3 +377,43 @@ export type Reminder = ReminderBase &
     | { kind: 'block'; block: Block }
     | { kind: 'summary'; dueCount: number; lateCount: number }
   )
+
+export interface AssistantState {
+  /** Whether this EduTrack has an AI service to ask. */
+  isAvailable: boolean
+  dailyQuestions: number
+  questionsLeft: number
+}
+
+export type SuggestedField =
+  | { field: 'due'; from: Due | null; to: Due | null }
+  | {
+      field: 'title' | 'priority' | 'status' | 'category' | 'subject'
+      from: string | null
+      to: string | null
+    }
+
+/** A change the assistant proposes. Nothing is saved until the student accepts it. */
+export interface Suggestion {
+  id: string
+  action: 'add' | 'change'
+  kind: 'task' | 'academic'
+  /** The work to change; null for something new. */
+  workId: string | null
+  title: string
+  type: AcademicType | null
+  fields: SuggestedField[]
+  /** What to send to the usual address for tasks or coursework. */
+  input: Partial<TaskInput> | Partial<AcademicInput>
+}
+
+export interface AssistantAnswer {
+  text: string
+  suggestions: Suggestion[]
+  questionsLeft: number
+}
+
+export interface ChatMessage {
+  from: 'student' | 'assistant'
+  text: string
+}

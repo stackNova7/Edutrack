@@ -2,17 +2,18 @@
 
 A workspace for students to plan their day, manage tasks and coursework, keep track of deadlines, build habits and see how they are progressing.
 
-Status: **the first screens are in place.** People can create an account, set up their planner, see their day on the dashboard, manage their tasks as a list or a board, have tasks come back every week or month, keep track of their coursework, plan their day in time blocks, build habits and follow their streaks, set goals for a month or a semester and watch them fill in, time their study with a focus timer, look back on a week or a month in Analytics, review each week and set a focus for the next, see what is due and planned on a calendar, jump to anything with Ctrl+K and change their settings, on a phone or a computer, in a light or dark theme. Visitors get a landing page where they can try an example day. The Terms of Service and the Privacy Policy are drafts: fill in [operator.ts](client/src/features/site/operator.ts) before going public (see [PLAN.md](PLAN.md)).
+Status: **the first screens are in place.** People can create an account, set up their planner, see their day on the dashboard, manage their tasks as a list or a board, have tasks come back every week or month, keep track of their coursework, plan their day in time blocks, build habits and follow their streaks, set goals for a month or a semester and watch them fill in, time their study with a focus timer, look back on a week or a month in Analytics, review each week and set a focus for the next, see what is due and planned on a calendar, jump to anything with Ctrl+K, ask an assistant about their planner, and change their settings, on a phone or a computer, in a light or dark theme. Visitors get a landing page where they can try an example day. The Terms of Service and the Privacy Policy are drafts: fill in [operator.ts](client/src/features/site/operator.ts) before going public (see [PLAN.md](PLAN.md)).
 
 ## Stack
 
-| Part     | Tools                                                                                |
-| -------- | ------------------------------------------------------------------------------------ |
-| Client   | React 19, TypeScript, Vite, Tailwind CSS 4, Radix UI, React Router 8, TanStack Query |
-| API      | Node.js, Express 5, TypeScript, Zod, Pino                                            |
-| Database | PostgreSQL 17 (Docker for local development), Prisma 7                               |
-| Worker   | BullMQ on Redis 7 (Docker for local development), for reminders                      |
-| Quality  | ESLint (type-aware), Prettier, Vitest + Supertest                                    |
+| Part      | Tools                                                                                |
+| --------- | ------------------------------------------------------------------------------------ |
+| Client    | React 19, TypeScript, Vite, Tailwind CSS 4, Radix UI, React Router 8, TanStack Query |
+| API       | Node.js, Express 5, TypeScript, Zod, Pino                                            |
+| Database  | PostgreSQL 17 (Docker for local development), Prisma 7                               |
+| Worker    | BullMQ on Redis 7 (Docker for local development), for reminders                      |
+| Assistant | Any AI service with an OpenAI-style chat API; set up for Groq                        |
+| Quality   | ESLint (type-aware), Prettier, Vitest + Supertest                                    |
 
 ## Requirements
 
@@ -35,6 +36,8 @@ npm run dev
 In development the client calls `/api/...` and Vite forwards those requests to the API.
 
 Reminders come from a separate program, the worker. The API runs without it and without Redis; reminders then wait until it's back. To run it alone, use `npm run dev:worker -w server`, or `npm run start:worker -w server` after a build.
+
+The assistant needs a key for an AI service. Create a free one at https://console.groq.com and put it in `server/.env` as `AI_API_KEY`; without a key, EduTrack hides the assistant. `AI_BASE_URL` and `AI_MODEL` choose another service, and `ASSISTANT_DAILY_QUESTIONS` sets how many questions each person gets a day. If you change the service, change `AI_COMPANY` in [what-is-sent.tsx](client/src/features/assistant/what-is-sent.tsx) and check what the Privacy Policy says about it.
 
 The `JWT_SECRET` in `.env.example` is fine on your own computer. The server refuses to start with it in production; `.env.example` shows how to generate a real one.
 
@@ -67,7 +70,7 @@ client/
                      ui/ holds the buttons, fields, dialogs and menus
     features/        one folder per area: auth, setup, dashboard, tasks,
                      academics, calendar, planner, habits, goals, reminders,
-                     settings, site
+                     assistant, settings, site
                      (landing page, Terms and Privacy)
     lib/             API client, queries, dates, forms
     index.css        colours, type and shape for both themes
@@ -84,7 +87,8 @@ server/
                      academics (subjects and coursework), calendar, schedule
                      (time blocks), habits, goals (with semesters), time (tracked
                      time and the focus timer), analytics, reviews
-                     (weekly reviews), notifications (reminders), dashboard
+                     (weekly reviews), notifications (reminders), assistant,
+                     dashboard
     utils/
   tests/             API tests
 docker/              Postgres init scripts (creates the test database)
@@ -161,6 +165,8 @@ All routes are under `/api` and take and return JSON.
 | `PUT /reviews/:weekOf`                  | yes       | `wentWell`, `toChange`, `nextFocus` → `{ review }`; all empty removes it                         |
 | `GET /notifications`                    | yes       | `{ notifications }`: the reminders that still hold, newest first, up to 50                       |
 | `POST /notifications/read`              | yes       | `{ ids }`: marks up to 200 of the person's own as read → 204                                     |
+| `GET /assistant`                        | yes       | `{ isAvailable, dailyQuestions, questionsLeft }`                                                 |
+| `POST /assistant/messages`              | yes       | `{ messages: [{ from, text }] }` → `{ text, suggestions, questionsLeft }`                        |
 | `GET /dashboard`                        | yes       | Today's tasks, next deadlines, overdue counts and the week's progress                            |
 
 How sign-in works, for the client:
@@ -188,6 +194,16 @@ How reminders work:
 - **Kinds:** `due` (before tasks, coursework and exams), `late` (once, when the due time passes; not for exams), `summary` (each morning, unless nothing is due or late) and `block` (before a planned time block).
 - **Settings** are in `preferences.notifications`: `taskReminders` with `reminderMinutesBefore` (up to 7 days), `lateReminders`, `dailySummary`, `summaryTime`, and `blockReminders` with `blockMinutesBefore` (up to 60). Work due on a day without a time is announced at `summaryTime` that day, or that many whole days before.
 - **`GET /notifications`** leaves out a reminder once its work is finished or moved, or its block is over. They are deleted after 30 days.
+
+How the assistant works:
+
+- **Off by default.** `POST /assistant/messages` answers 403 `ASSISTANT_OFF` until `preferences.assistant` is true, and 503 `ASSISTANT_UNAVAILABLE` when the server has no key.
+- **It can't save anything.** The model gets two lookups and `suggest_changes`. The server checks each suggestion and returns it with `fields` (what changes, `from` and `to`) and `input`. When the person accepts, the client sends `input` to the usual task or coursework route, so the usual rules apply.
+- **What the model sees:** titles, dates, status, priority, category, subject and type of the person's own work, and their planned blocks, under short refs instead of ids. Never descriptions, notes, links, names or email addresses. `answer.ts` and `planner-tools.ts` decide this; the Privacy Policy lists it, so change both together.
+- **Nothing is stored** but how many questions were asked that day. The client keeps the conversation and sends up to 13 messages, ending with the question (up to 1,000 characters).
+- **Limits:** 429 `NO_QUESTIONS_LEFT` when the day's questions are used up. 503 `ASSISTANT_BUSY` and 502 `ASSISTANT_FAILED` give the question back.
+- **Answers are plain text.** Don't render them as Markdown or HTML: a link or picture in one could carry planner data to another site.
+- **Another service** needs changes only in `ai-service.ts`.
 
 How coursework, the calendar and the dashboard work, for the client:
 

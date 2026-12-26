@@ -238,14 +238,16 @@ Pages are listed in `client/src/app/lazy-pages.ts`. Import a page from there, ne
 - [ ] Reminders by email, later
 
 ### Phase 7 · AI assistant in the app (added 2026-12-13)
-- [ ] A chat that answers from the student's own planner: "What is due this week?", "What should I do first?"
-- [ ] It can add, change and complete tasks and coursework through the same rules as the API. It shows the change and waits for a yes, and it never deletes
-- [ ] Off until the student turns it on; only the planner data a question needs goes to the AI provider, and the Privacy Policy says so
-- [ ] Start with Groq's free plan, behind one small module so the provider can be swapped. The key stays on the server, and a daily limit per student keeps within the free limits
-- [ ] Tests: a set of sample questions with known answers, no access to another student's data, and text inside tasks is never followed as an instruction
+- [x] A chat that answers from the student's own planner: "What is due this week?", "What should I do first?"
+- [x] It can add, change and complete tasks and coursework through the same rules as the API. It shows the change and waits for a yes, and it never deletes
+- [x] Off until the student turns it on; only the planner data a question needs goes to the AI provider, and the Privacy Policy says so
+- [x] Behind one small module so the provider can be swapped, set up for Groq's free plan. The key stays on the server, and each student has a daily limit
+- [ ] Put a Groq key in `server/.env`, try the sample questions against the real model, and set the daily limit to fit the plan
+- [x] Tests (with a stand-in for the AI): lookups with known answers, no access to another student's data, and text inside tasks is never followed as an instruction
 
-Free providers, checked on 2026-12-13 (check again before building):
-- Groq does not keep requests by default. Its page lists about 1,000 requests a day per model; confirm the free plan's limit in the account.
+Free providers, Groq checked on 2026-12-25 and Gemini on 2026-12-13:
+- Groq's limits page lists 10 requests a minute and 100 a day for `gpt-oss-120b`, shared by everyone using the key. It doesn't say clearly whether that is the free plan, so the account's limits page has the final number. An answer takes one to four requests, so 100 a day is about 30 to 50 questions for all students together.
+- Groq does not keep requests by default, but may for up to 30 days to look into errors or misuse; zero data retention can be switched on in its Data Controls. Its terms rule out training on them without permission.
 - Gemini's free tier is for testing with made-up data only: Google may use and read what is sent, and its terms rule out personal information.
 
 ### Phase 8 · Quality & launch

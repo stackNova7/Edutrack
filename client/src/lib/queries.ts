@@ -15,12 +15,15 @@ import type {
   AcademicItem,
   AcademicPage,
   Analytics,
+  AssistantAnswer,
+  AssistantState,
   Block,
   BlockInput,
   BlockScope,
   CalendarEntry,
   Category,
   CategoryRef,
+  ChatMessage,
   Dashboard,
   Goal,
   GoalInput,
@@ -301,6 +304,22 @@ export const useReminders = () =>
       (await api<{ notifications: Reminder[] }>('/notifications', { signal })).notifications,
     refetchInterval: 60_000,
   })
+
+/** Whether there is an assistant, and how many questions are left today. */
+export const useAssistantState = () =>
+  useQuery({
+    queryKey: ['assistant'],
+    queryFn: ({ signal }) => api<AssistantState>('/assistant', { signal }),
+  })
+
+export function useAskAssistant() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (messages: ChatMessage[]) =>
+      api<AssistantAnswer>('/assistant/messages', { method: 'POST', body: { messages } }),
+    onSettled: () => client.invalidateQueries({ queryKey: ['assistant'] }),
+  })
+}
 
 // --- Changing things ---
 

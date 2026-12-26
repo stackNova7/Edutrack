@@ -52,6 +52,7 @@ describe('POST /api/auth/signup', () => {
           blockReminders: true,
           blockMinutesBefore: 10,
         },
+        assistant: false,
       },
       onboarded: false,
       onboardedAt: null,

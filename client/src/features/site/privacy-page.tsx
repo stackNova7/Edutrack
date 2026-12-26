@@ -1,3 +1,4 @@
+import { AI_COMPANY } from '@/features/assistant/what-is-sent'
 import { ContactEmail, LegalPage } from './legal-page'
 import { OPERATOR } from './operator'
 
@@ -22,8 +23,12 @@ const SECTIONS = [
           was for.
         </li>
         <li>
-          <strong>Your settings:</strong> your time zone, study days, the first day of your week and
-          which reminders you want, and when.
+          <strong>Your settings:</strong> your time zone, study days, the first day of your week,
+          which reminders you want and when, and whether the assistant is on.
+        </li>
+        <li>
+          <strong>The assistant:</strong> how many questions you asked it on the last day you used
+          it. The questions and answers are not stored.
         </li>
         <li>
           <strong>Your reminders:</strong> what each one was about, when it came and when you read
@@ -57,6 +62,45 @@ const SECTIONS = [
     ),
   },
   {
+    id: 'assistant',
+    title: 'The assistant',
+    body: (
+      <>
+        <p>
+          The assistant is off until you turn it on, and you can turn it off again in Settings.
+          While it’s off, nothing goes to the company that runs the AI.
+        </p>
+        <p>
+          When you ask something, our server sends these to {AI_COMPANY}, a company in the United
+          States:
+        </p>
+        <ul>
+          <li>your question and the last few messages of the conversation,</li>
+          <li>the date and time where you are, and the names of your categories and subjects,</li>
+          <li>
+            for the tasks, coursework and time blocks it looks up to answer you: the title, date and
+            time, status, priority, category, subject and type.
+          </li>
+        </ul>
+        <p>
+          We don’t send your name, your email address, or the descriptions, notes and links in your
+          planner. Anything you type into a question is sent, so leave out what you want to keep
+          private.
+        </p>
+        <p>
+          {AI_COMPANY}’s terms don’t allow it to train AI on this without our permission, and we
+          don’t give it. It normally doesn’t keep requests, but it can keep some for up to 30 days
+          to look into faults or misuse.
+        </p>
+        <p>
+          The conversation stays in your browser until you clear it, or close or reload the page.
+          The assistant only suggests changes, and nothing in your planner changes until you accept
+          one.
+        </p>
+      </>
+    ),
+  },
+  {
     id: 'cookies',
     title: 'Cookies and browser storage',
     body: (
@@ -86,8 +130,9 @@ const SECTIONS = [
           to run and repair EduTrack, and looks at what is in it only when that is needed.
         </p>
         <p>
-          EduTrack runs on servers from {OPERATOR.hostingCompany}, which stores the data for us. We
-          pass data on to nobody else, unless the law makes us.
+          EduTrack runs on servers from {OPERATOR.hostingCompany}, which stores the data for us. If
+          you turn on the assistant, {AI_COMPANY} gets what is listed under “The assistant”. We pass
+          data on to nobody else, unless the law makes us.
         </p>
       </>
     ),
@@ -160,7 +205,7 @@ const SECTIONS = [
 export const PrivacyPage = () => (
   <LegalPage
     title="Privacy Policy"
-    updated="2026-12-21"
+    updated="2026-12-25"
     intro={
       <p>
         This page says what EduTrack keeps about you, why, and how to have it deleted. EduTrack is

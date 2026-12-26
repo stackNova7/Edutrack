@@ -19,6 +19,12 @@ const EnvSchema = z
     REDIS_URL: z.url({ protocol: /^rediss?$/ }).default('redis://localhost:6379'),
     CLIENT_ORIGIN: z.url().default('http://localhost:5173'),
     JWT_SECRET: z.string().min(32, 'JWT_SECRET must be at least 32 characters long.'),
+    // The AI service behind the assistant. Without a key there is no assistant.
+    AI_API_KEY: z.string().trim().optional(),
+    AI_BASE_URL: z.url({ protocol: /^https?$/ }).default('https://api.groq.com/openai/v1'),
+    AI_MODEL: z.string().min(1).default('openai/gpt-oss-120b'),
+    /** How many questions each person can ask a day. */
+    ASSISTANT_DAILY_QUESTIONS: z.coerce.number().int().min(1).max(1000).default(10),
     // Proxies between the internet and this server (0 locally, usually 1 behind a host's load
     // balancer). Rate limits read the client IP from X-Forwarded-For only through these hops.
     TRUST_PROXY: z.coerce.number().int().min(0).max(10).default(0),

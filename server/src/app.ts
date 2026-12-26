@@ -10,6 +10,8 @@ import { errorHandler, notFound } from './middleware/error-handler.js'
 import { originCheck } from './middleware/origin-check.js'
 import { createAcademicItemsRouter } from './modules/academics/academic-items.routes.js'
 import { createSubjectsRouter } from './modules/academics/subjects.routes.js'
+import { type AiService, aiServiceFromEnv } from './modules/assistant/ai-service.js'
+import { createAssistantRouter } from './modules/assistant/assistant.routes.js'
 import { createAuthRouter } from './modules/auth/auth.routes.js'
 import { createRateLimiters } from './modules/auth/rate-limits.js'
 import { createCalendarRouter } from './modules/calendar/calendar.routes.js'
@@ -33,10 +35,15 @@ const fullUrl = (req: IncomingMessage) => (req as Request).originalUrl ?? req.ur
 export interface AppOptions {
   /** On by default. Tests that sign up many accounts turn it off. */
   rateLimits?: boolean
+  /** The AI service behind the assistant; null for none. Tests pass a stand-in. */
+  ai?: AiService | null
 }
 
 /** Builds the Express app without listening, so tests can drive it directly. */
-export function createApp({ rateLimits = true }: AppOptions = {}): Express {
+export function createApp({
+  rateLimits = true,
+  ai = aiServiceFromEnv(),
+}: AppOptions = {}): Express {
   const app = express()
   app.set('trust proxy', env.TRUST_PROXY)
 
@@ -82,6 +89,7 @@ export function createApp({ rateLimits = true }: AppOptions = {}): Express {
   app.use('/api/analytics', createAnalyticsRouter())
   app.use('/api/reviews', createReviewsRouter())
   app.use('/api/notifications', createNotificationsRouter())
+  app.use('/api/assistant', createAssistantRouter(ai))
 
   app.use(notFound)
   app.use(errorHandler)
