@@ -134,27 +134,32 @@ export function FinderDialog({ open, onOpenChange, title, onClosed, children }: 
   )
 }
 
-interface ConfirmDialogProps {
+interface QuestionDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   title: string
   description: string
-  confirmLabel: string
-  cancelLabel: string
-  onConfirm: () => void
+  /** The answers, and anything to fill in first. */
+  children: ReactNode
 }
 
-/** Asks before something that can't be undone. Focus starts on the safe answer. */
-export function ConfirmDialog(props: ConfirmDialogProps) {
+/** A small box in the middle that needs an answer. A click outside doesn't close it. */
+export function QuestionDialog({ children, ...props }: QuestionDialogProps) {
   const focusReturn = useFocusReturn()
   return (
     <AlertDialog.Root open={props.open} onOpenChange={props.onOpenChange}>
       <AlertDialog.Portal>
         <AlertDialog.Overlay className={overlay} />
         <AlertDialog.Content
-          onOpenAutoFocus={focusReturn.remember}
+          onOpenAutoFocus={(event) => {
+            focusReturn.remember()
+            // Without a field to start in, Radix puts the focus on the safe answer.
+            if ((event.currentTarget as HTMLElement).querySelector('[data-autofocus]')) {
+              focusStart(event)
+            }
+          }}
           onCloseAutoFocus={(event) => focusReturn.restore(event)}
-          className={`fixed top-1/2 left-1/2 z-50 w-[calc(100%-2rem)] max-w-sm -translate-1/2 rounded-xl border bg-card p-6 shadow-lift ${fade}`}
+          className={`fixed top-1/2 left-1/2 z-50 max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-sm -translate-1/2 overflow-y-auto rounded-xl border bg-card p-6 shadow-lift ${fade}`}
         >
           <AlertDialog.Title className="text-lg leading-tight break-words">
             {props.title}
@@ -162,18 +167,38 @@ export function ConfirmDialog(props: ConfirmDialogProps) {
           <AlertDialog.Description className="mt-2 text-muted-foreground">
             {props.description}
           </AlertDialog.Description>
-          <div className="mt-6 flex flex-wrap justify-end gap-2">
-            <AlertDialog.Cancel asChild>
-              <Button variant="ghost">{props.cancelLabel}</Button>
-            </AlertDialog.Cancel>
-            <AlertDialog.Action asChild>
-              <Button variant="danger" onClick={props.onConfirm}>
-                {props.confirmLabel}
-              </Button>
-            </AlertDialog.Action>
-          </div>
+          {children}
         </AlertDialog.Content>
       </AlertDialog.Portal>
     </AlertDialog.Root>
+  )
+}
+
+interface ConfirmDialogProps extends Omit<QuestionDialogProps, 'children'> {
+  confirmLabel: string
+  cancelLabel: string
+  onConfirm: () => void
+}
+
+/** Asks before something that can't be undone. Focus starts on the safe answer. */
+export function ConfirmDialog({
+  confirmLabel,
+  cancelLabel,
+  onConfirm,
+  ...question
+}: ConfirmDialogProps) {
+  return (
+    <QuestionDialog {...question}>
+      <div className="mt-6 flex flex-wrap justify-end gap-2">
+        <AlertDialog.Cancel asChild>
+          <Button variant="ghost">{cancelLabel}</Button>
+        </AlertDialog.Cancel>
+        <AlertDialog.Action asChild>
+          <Button variant="danger" onClick={onConfirm}>
+            {confirmLabel}
+          </Button>
+        </AlertDialog.Action>
+      </div>
+    </QuestionDialog>
   )
 }

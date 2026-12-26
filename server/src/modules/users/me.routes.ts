@@ -5,11 +5,18 @@ import { rethrowAs } from '../../lib/prisma-errors.js'
 import { AppError } from '../../utils/app-error.js'
 import { bySubjectName } from '../academics/subjects.routes.js'
 import { emailTaken, unauthenticated, wrongCurrentPassword } from '../auth/errors.js'
+import { clearAuthCookies } from '../auth/cookies.js'
 import { hashPassword, verifyPassword } from '../auth/password.js'
 import type { RateLimiters } from '../auth/rate-limits.js'
 import { currentAuth, requireAuth } from '../auth/require-auth.js'
 import { revokeSessions } from '../auth/sessions.js'
-import { ChangePasswordSchema, OnboardingSchema, UpdateMeSchema } from './me.schemas.js'
+import { exportAccount } from './export.js'
+import {
+  ChangePasswordSchema,
+  DeleteAccountSchema,
+  OnboardingSchema,
+  UpdateMeSchema,
+} from './me.schemas.js'
 import { moveDateOnlyDueDates } from './move-due-dates.js'
 import { mergePreferences, readPreferences } from './preferences.js'
 import { publicUserSelect, toPublicUser } from './user.view.js'
@@ -105,6 +112,31 @@ export function createMeRouter(limits: RateLimiters): Router {
     // Every other device, including any signed in with the old password, is signed out.
     const otherSessionsEnded = await revokeSessions({ userId, id: { not: sessionId } })
     res.json({ otherSessionsEnded })
+  })
+
+  router.get('/export', async (req, res) => {
+    const data = await exportAccount(currentAuth(req).userId, new Date())
+    if (!data) throw unauthenticated()
+    res.json(data)
+  })
+
+  router.post('/delete', limits.passwordCheck, async (req, res) => {
+    const { userId } = currentAuth(req)
+    const input = DeleteAccountSchema.parse(req.body)
+
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { passwordHash: true },
+    })
+    if (!user) throw unauthenticated()
+    if (!(await verifyPassword(user.passwordHash, input.currentPassword))) {
+      throw wrongCurrentPassword()
+    }
+
+    // The database deletes everything else about them along with the account.
+    await prisma.user.deleteMany({ where: { id: userId } })
+    clearAuthCookies(res)
+    res.status(204).end()
   })
 
   router.post('/onboarding', async (req, res) => {
