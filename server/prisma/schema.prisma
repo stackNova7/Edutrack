@@ -43,6 +43,7 @@ model User {
   reviews        WeeklyReview[]
   notifications  Notification[]
   assistantUsage AssistantUsage?
+  passwordResets PasswordReset[]
 }
 
 /// One signed-in device. The refresh token is stored only as a SHA-256 hash and is
@@ -58,6 +59,18 @@ model Session {
   userAgent         String?
   createdAt         DateTime  @default(now())
   lastUsedAt        DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+/// A link emailed to someone who forgot their password. Works once, for an hour. Only a hash of
+/// the secret in it is stored.
+model PasswordReset {
+  tokenHash String   @id
+  userId    String   @db.Uuid
+  expiresAt DateTime
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 

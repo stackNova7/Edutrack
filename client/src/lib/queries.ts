@@ -91,6 +91,28 @@ export const useSignUp = () =>
     '/auth/signup',
   )
 
+/** Whether a forgotten password can be replaced by email. It can't without a mail server. */
+export const useCanResetPassword = () =>
+  useQuery({
+    queryKey: ['password-reset'],
+    queryFn: ({ signal }) => api<{ available: boolean }>('/auth/password-reset', { signal }),
+    staleTime: Infinity,
+    select: ({ available }) => available,
+  })
+
+export const useForgotPassword = () =>
+  useMutation({
+    mutationFn: (body: { email: string }) => api('/auth/forgot-password', { method: 'POST', body }),
+  })
+
+export const useResetPassword = () =>
+  useMutation({
+    mutationFn: (body: { token: string; password: string }) =>
+      api('/auth/reset-password', { method: 'POST', body }),
+    // Every device is signed out, this one included.
+    onSuccess: endLocalSession,
+  })
+
 export const useFinishSetup = () =>
   useAuthRequest<{
     timeZone: string

@@ -17,6 +17,7 @@ const routes: RouteObject[] = [
             children: [
               { path: '/signin', Component: pages.SignInPage },
               { path: '/signup', Component: pages.SignUpPage },
+              { path: '/forgot-password', Component: pages.ForgotPasswordPage },
             ],
           },
         ],
@@ -52,6 +53,11 @@ const routes: RouteObject[] = [
             ],
           },
         ],
+      },
+      {
+        // Outside the gates: the link has to work in a browser that is still signed in, too.
+        Component: pages.AuthLayout,
+        children: [{ path: '/reset-password', Component: pages.ResetPasswordPage }],
       },
       { path: '/terms', Component: pages.TermsPage },
       { path: '/privacy', Component: pages.PrivacyPage },

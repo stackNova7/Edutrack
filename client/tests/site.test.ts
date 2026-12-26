@@ -63,6 +63,7 @@ describe('the draft notice on the Terms and the Privacy Policy', () => {
     country: 'A country',
     minimumAge: '13',
     hostingCompany: 'A host',
+    emailCompany: 'Example Mail',
     logDays: '30',
   }
 

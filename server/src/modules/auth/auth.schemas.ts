@@ -54,6 +54,14 @@ export const SignInSchema = z.object({
   password: PasswordSchema,
 })
 
+export const ForgotPasswordSchema = z.object({ email: EmailSchema })
+
+export const ResetPasswordSchema = z.object({
+  /** The secret from the emailed link. */
+  token: z.string({ error: 'Open the link from the email again.' }).max(200),
+  password: NewPasswordSchema,
+})
+
 export const CurrentPasswordSchema = z
   .string({ error: 'Enter your current password.' })
   .min(1, 'Enter your current password.')

@@ -6,6 +6,7 @@ import type { IncomingMessage } from 'node:http'
 import { pinoHttp } from 'pino-http'
 import { env } from './config/env.js'
 import { logger } from './lib/logger.js'
+import { type Mailer, mailerFromEnv } from './lib/mailer.js'
 import { errorHandler, notFound } from './middleware/error-handler.js'
 import { originCheck } from './middleware/origin-check.js'
 import { createAcademicItemsRouter } from './modules/academics/academic-items.routes.js'
@@ -37,12 +38,15 @@ export interface AppOptions {
   rateLimits?: boolean
   /** The AI service behind the assistant; null for none. Tests pass a stand-in. */
   ai?: AiService | null
+  /** What sends emails; null for nothing. Tests pass a stand-in. */
+  mailer?: Mailer | null
 }
 
 /** Builds the Express app without listening, so tests can drive it directly. */
 export function createApp({
   rateLimits = true,
   ai = aiServiceFromEnv(),
+  mailer = mailerFromEnv(),
 }: AppOptions = {}): Express {
   const app = express()
   app.set('trust proxy', env.TRUST_PROXY)
@@ -73,7 +77,7 @@ export function createApp({
 
   const limits = createRateLimiters({ enabled: rateLimits })
   app.use('/api/health', healthRouter)
-  app.use('/api/auth', createAuthRouter(limits))
+  app.use('/api/auth', createAuthRouter(limits, mailer))
   app.use('/api/me', createMeRouter(limits))
   app.use('/api/categories', createCategoriesRouter())
   app.use('/api/tasks', createTasksRouter())

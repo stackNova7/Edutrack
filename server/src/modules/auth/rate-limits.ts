@@ -6,6 +6,11 @@ export interface RateLimiters {
   signUp: RequestHandler
   signInPerIp: RequestHandler
   signInPerEmail: RequestHandler
+  /** Emails with a link for a new password, so nobody's inbox can be flooded. */
+  resetPerIp: RequestHandler
+  resetPerEmail: RequestHandler
+  /** Lets someone sign in at once after they chose a new password. */
+  forgetFailedSignIns: (email: string) => void
   /** Guesses at the current password on the settings screens. */
   passwordCheck: RequestHandler
   /** Copies of everything in an account, which read every table. */
@@ -32,6 +37,12 @@ const bodyField = (req: Request, field: string): unknown =>
 
 const perPerson = (req: Request) => req.auth?.userId ?? ipKeyGenerator(req.ip ?? '')
 
+/** Counts by the address in the request; one without any is refused by its schema anyway. */
+const perEmail: Partial<Options> = {
+  skip: (req) => typeof bodyField(req, 'email') !== 'string',
+  keyGenerator: (req) => String(bodyField(req, 'email')).trim().toLowerCase(),
+}
+
 const shared: Partial<Options> = {
   standardHeaders: 'draft-8',
   legacyHeaders: false,
@@ -49,10 +60,23 @@ export function createRateLimiters({ enabled }: { enabled: boolean }): RateLimit
       signUp: pass,
       signInPerIp: pass,
       signInPerEmail: pass,
+      resetPerIp: pass,
+      resetPerEmail: pass,
+      forgetFailedSignIns: () => undefined,
       passwordCheck: pass,
       download: pass,
     }
   }
+
+  // Stops slow guessing at one account from many addresses.
+  const signInPerEmail = rateLimit({
+    ...shared,
+    ...perEmail,
+    identifier: 'sign-in-email',
+    windowMs: 15 * MINUTE,
+    limit: 10,
+    skipSuccessfulRequests: true,
+  })
 
   return {
     signUp: rateLimit({ ...shared, identifier: 'sign-up', windowMs: 60 * MINUTE, limit: 20 }),
@@ -65,15 +89,17 @@ export function createRateLimiters({ enabled }: { enabled: boolean }): RateLimit
       limit: 20,
       skipSuccessfulRequests: true,
     }),
-    // Stops slow guessing at one account from many addresses.
-    signInPerEmail: rateLimit({
+    signInPerEmail,
+    forgetFailedSignIns: (email) => void signInPerEmail.resetKey(email),
+
+    // An address without an account is counted as well, so the limit doesn't give it away.
+    resetPerIp: rateLimit({ ...shared, identifier: 'reset-ip', windowMs: 60 * MINUTE, limit: 20 }),
+    resetPerEmail: rateLimit({
       ...shared,
-      identifier: 'sign-in-email',
-      windowMs: 15 * MINUTE,
-      limit: 10,
-      skipSuccessfulRequests: true,
-      skip: (req) => typeof bodyField(req, 'email') !== 'string',
-      keyGenerator: (req) => String(bodyField(req, 'email')).trim().toLowerCase(),
+      ...perEmail,
+      identifier: 'reset-email',
+      windowMs: 60 * MINUTE,
+      limit: 3,
     }),
 
     passwordCheck: rateLimit({

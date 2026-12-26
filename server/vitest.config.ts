@@ -21,6 +21,8 @@ export default defineConfig({
       TRUST_PROXY: '0',
       // No test may reach a real AI service, whatever the local .env says.
       AI_API_KEY: '',
+      // Nor send a real email.
+      SMTP_URL: '',
       ASSISTANT_DAILY_QUESTIONS: '3',
     },
   },

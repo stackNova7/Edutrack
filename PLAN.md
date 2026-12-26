@@ -260,7 +260,8 @@ Free providers, Groq checked on 2026-12-25 and Gemini on 2026-12-13:
 - [ ] On the host: send the headers in `client/page-headers.ts` with every page, and compress what the API sends (a very full calendar month is 190 kB)
 - [ ] On the host: send `index.html` for every page address and never let browsers cache it, so people get the new version's files after an update; the files in `/assets` can be cached for a year
 - [x] Delete your account and download your data in Settings ✅ (2026-12-26, branch `phase-8/your-data`): the download is one JSON file with everything except the password; deleting asks for the password and removes everything at once
-- [ ] A way back in for people who forget their password
+- [x] A way back in for people who forget their password ✅ (2026-12-27, branch `phase-8/forgot-password`): a link by email, once, for an hour
+- [ ] Before launch: an account with an email service, its details in `SMTP_URL` and `EMAIL_FROM`, and a real email tried
 - [ ] Fill in `operator.ts` and have the Terms and the Privacy Policy checked by someone who knows the law
 - [ ] Update the Privacy Policy with whatever changed: the AI assistant, backups, the hosting company, message reminders
 - [ ] A picture and address for shared links (`og:image`, `og:url`) once there is a domain

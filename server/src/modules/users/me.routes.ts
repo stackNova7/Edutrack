@@ -83,6 +83,8 @@ export function createMeRouter(limits: RateLimiters): Router {
     const updated = await prisma
       .$transaction(async (tx) => {
         const row = await tx.user.update({ where: { id: userId }, data, select: publicUserSelect })
+        // Links went to the old address, which may be someone else's by now.
+        if (data.email !== undefined) await tx.passwordReset.deleteMany({ where: { userId } })
         if (input.timeZone !== undefined) {
           await moveDateOnlyDueDates(tx, userId, user.timeZone, input.timeZone)
         }
@@ -109,6 +111,8 @@ export function createMeRouter(limits: RateLimiters): Router {
       where: { id: userId },
       data: { passwordHash: await hashPassword(input.newPassword) },
     })
+    // A link emailed earlier could undo this change.
+    await prisma.passwordReset.deleteMany({ where: { userId } })
     // Every other device, including any signed in with the old password, is signed out.
     const otherSessionsEnded = await revokeSessions({ userId, id: { not: sessionId } })
     res.json({ otherSessionsEnded })

@@ -29,6 +29,14 @@ export const SignUpPage = lazyPage(
   async () => (await import('@/features/auth/sign-up-page')).SignUpPage,
   OpeningPage,
 )
+export const ForgotPasswordPage = lazyPage(
+  async () => (await import('@/features/auth/forgot-password-page')).ForgotPasswordPage,
+  OpeningPage,
+)
+export const ResetPasswordPage = lazyPage(
+  async () => (await import('@/features/auth/reset-password-page')).ResetPasswordPage,
+  OpeningPage,
+)
 export const SetupPage = lazyPage(
   async () => (await import('@/features/setup/setup-page')).SetupPage,
   OpeningScreen,

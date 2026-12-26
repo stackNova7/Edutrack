@@ -39,6 +39,8 @@ Reminders come from a separate program, the worker. The API runs without it and 
 
 The assistant needs a key for an AI service. Create a free one at https://console.groq.com and put it in `server/.env` as `AI_API_KEY`; without a key, EduTrack hides the assistant. `AI_BASE_URL` and `AI_MODEL` choose another service, and `ASSISTANT_DAILY_QUESTIONS` sets how many questions each person gets a day. If you change the service, change `AI_COMPANY` in [what-is-sent.tsx](client/src/features/assistant/what-is-sent.tsx) and check what the Privacy Policy says about it.
 
+To send "forgot password" emails, put your email provider's SMTP address in `server/.env` as `SMTP_URL` and the sender as `EMAIL_FROM`; `.env.example` shows the form. Some have a free plan, which is enough to start with. Name the company in [operator.ts](client/src/features/site/operator.ts) as well, because the Privacy Policy mentions it.
+
 The `JWT_SECRET` in `.env.example` is fine on your own computer. The server refuses to start with it in production; `.env.example` shows how to generate a real one.
 
 ## Scripts
@@ -113,6 +115,9 @@ All routes are under `/api` and take and return JSON.
 | `POST /auth/signin`                     | no        | `{ email, password }` → `{ user }`                                                               |
 | `POST /auth/refresh`                    | no        | Renews the cookies → `{ user }`; a 401 means sign in again                                       |
 | `POST /auth/signout`                    | no        | Ends this device's session → 204                                                                 |
+| `GET /auth/password-reset`              | no        | `{ available }`: whether a forgotten password can be replaced by email                           |
+| `POST /auth/forgot-password`            | no        | `{ email }` → 204 whether or not it has an account; emails a link if it does                     |
+| `POST /auth/reset-password`             | no        | `{ token, password }` → 204, signed out everywhere; 410 when the link has ended                  |
 | `GET /me`                               | yes       | `{ user }`                                                                                       |
 | `PATCH /me`                             | yes       | Any of `name`, `timeZone`, `preferences`, or `email` with `currentPassword`                      |
 | `POST /me/password`                     | yes       | `{ currentPassword, newPassword }`; signs out every other device                                 |
@@ -185,6 +190,13 @@ How sign-in works, for the client:
 - A session ends after 30 days without use, or 90 days in total.
 - `user.onboarded` stays false until `POST /me/onboarding` runs, so send new accounts there first.
 - Onboarding without `categories` creates the defaults: College, Personal, Coding, Exams, Health/Routine.
+
+How a forgotten password works:
+
+- The API emails a link through the mail server in `SMTP_URL`. Without one, the sign-in page leaves out "Forgot your password?" and the two routes don't exist. In development, the email is written to the API's log instead, so the link can be tried.
+- A link works once, for an hour. Using it ends every other link and every session. Changing the password or email in Settings ends open links too.
+- The answer is the same for addresses with and without an account, and it's sent before the API looks. One address gets three links an hour.
+- The secret is after the `#` in the link, so browsers don't send it to any server until the new password is saved. The database has only its hash.
 
 How downloading and deleting an account work:
 

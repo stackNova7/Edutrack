@@ -5,7 +5,7 @@ import { requireAuth } from '../src/modules/auth/require-auth.js'
 import { fillAccount } from './full-account.js'
 import { errorOf, resetDatabase, signUp } from './helpers.js'
 
-const app = createApp({ rateLimits: false })
+const app = createApp({ rateLimits: false, mailer: { send: () => Promise.resolve() } })
 
 beforeEach(resetDatabase)
 afterAll(async () => {
@@ -83,7 +83,16 @@ async function requestsFor(userId: string) {
 it('asks for a sign-in before anything but the health check and signing in', () => {
   const open = features.filter((layers) => layers[0]?.handle !== requireAuth)
   const paths = open.flat().map((layer) => layer.route?.path)
-  expect(paths).toEqual(['/', '/signup', '/signin', '/refresh', '/signout'])
+  expect(paths).toEqual([
+    '/',
+    '/signup',
+    '/signin',
+    '/refresh',
+    '/password-reset',
+    '/forgot-password',
+    '/reset-password',
+    '/signout',
+  ])
 })
 
 it('never opens, changes or deletes a record for anyone but its owner', async () => {
