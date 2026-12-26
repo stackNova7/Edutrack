@@ -95,6 +95,18 @@ describe('rate limits', () => {
     for (let i = 0; i < 10; i += 1) expect((await guess()).status).toBe(400)
     expect((await guess()).status).toBe(429)
   })
+
+  it('limits how often one person can download everything', async () => {
+    const app = createApp()
+    const { agent } = await signUp(app)
+    const other = await signUp(app)
+
+    for (let i = 0; i < 10; i += 1) {
+      expect((await agent.get('/api/me/export')).status).toBe(200)
+    }
+    expect((await agent.get('/api/me/export')).status).toBe(429)
+    expect((await other.agent.get('/api/me/export')).status).toBe(200)
+  })
 })
 
 describe('response headers', () => {

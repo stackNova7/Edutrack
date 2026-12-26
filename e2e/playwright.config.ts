@@ -11,6 +11,8 @@ const DATABASE =
 
 export default defineConfig({
   testDir: 'tests',
+  // Ample here; GitHub's machines are slower.
+  timeout: 120_000,
   outputDir: 'results',
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),

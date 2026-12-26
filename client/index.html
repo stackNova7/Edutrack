@@ -15,20 +15,7 @@
     />
     <meta property="og:type" content="website" />
     <title>EduTrack</title>
-    <script>
-      // Picks the theme before the first paint, so a dark screen never flashes white.
-      // src/lib/device-settings.ts owns this setting.
-      ;(function () {
-        var theme = 'system'
-        try {
-          theme = localStorage.getItem('edutrack-theme') || 'system'
-        } catch (error) {}
-        var dark =
-          theme === 'dark' ||
-          (theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)
-        document.documentElement.classList.toggle('dark', dark)
-      })()
-    </script>
+    <script src="/theme.js"></script>
   </head>
   <body>
     <div id="root"></div>

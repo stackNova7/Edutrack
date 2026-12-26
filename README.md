@@ -282,4 +282,5 @@ How weekly reviews work, for the client:
 - The local database listens on `127.0.0.1:5432` only, with development-only credentials.
 - Every query for someone's data filters by the user id from their session, never one sent in the request.
 - Passwords are hashed with Argon2id. Refresh tokens are stored only as SHA-256 hashes and replaced each time they are used.
-- Sign-up, sign-in and current-password checks are rate-limited. Requests that change data must come from `CLIENT_ORIGIN`.
+- The site's page may only load from the site itself: [page-headers.ts](client/page-headers.ts) has the security policy, `npm run preview` sends it, and the browser tests fail when something breaks it. The host has to send the same headers.
+- Sign-up, sign-in, current-password checks and account downloads are rate-limited. Requests that change data must come from `CLIENT_ORIGIN`.

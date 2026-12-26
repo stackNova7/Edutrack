@@ -2,6 +2,7 @@ import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
+import { PAGE_HEADERS } from './page-headers.ts'
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -13,6 +14,7 @@ export default defineConfig({
   css: {
     postcss: {},
   },
+  preview: { headers: PAGE_HEADERS },
   server: {
     port: 5173,
     strictPort: true,

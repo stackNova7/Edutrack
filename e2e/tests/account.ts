@@ -18,7 +18,26 @@ export const post = (page: Page, path: string, body: unknown) =>
     [path, body] as const,
   )
 
-export const test = base.extend<{ account: { name: string; email: string; password: string } }>({
+interface Fixtures {
+  account: { name: string; email: string; password: string }
+  cleanConsole: void
+}
+
+export const test = base.extend<Fixtures>({
+  /** Fails a test whose page threw an error or needed something its security policy refuses. */
+  cleanConsole: [
+    async ({ page }, use) => {
+      const problems: string[] = []
+      page.on('pageerror', (error) => problems.push(error.message))
+      page.on('console', (message) => {
+        if (/content security policy/i.test(message.text())) problems.push(message.text())
+      })
+      await use()
+      expect(problems).toEqual([])
+    },
+    { auto: true },
+  ],
+
   /** Details for a new account. Whatever is signed in at the end of the test is deleted. */
   account: async ({ page }, use) => {
     await use({

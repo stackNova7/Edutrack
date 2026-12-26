@@ -8,6 +8,8 @@ export interface RateLimiters {
   signInPerEmail: RequestHandler
   /** Guesses at the current password on the settings screens. */
   passwordCheck: RequestHandler
+  /** Copies of everything in an account, which read every table. */
+  download: RequestHandler
 }
 
 const MINUTE = 60_000
@@ -28,6 +30,8 @@ const tooManyAttempts: Options['handler'] = (req, _res, next, options) => {
 const bodyField = (req: Request, field: string): unknown =>
   (req.body as Record<string, unknown> | undefined)?.[field]
 
+const perPerson = (req: Request) => req.auth?.userId ?? ipKeyGenerator(req.ip ?? '')
+
 const shared: Partial<Options> = {
   standardHeaders: 'draft-8',
   legacyHeaders: false,
@@ -41,7 +45,13 @@ const shared: Partial<Options> = {
 export function createRateLimiters({ enabled }: { enabled: boolean }): RateLimiters {
   if (!enabled) {
     const pass: RequestHandler = (_req, _res, next) => next()
-    return { signUp: pass, signInPerIp: pass, signInPerEmail: pass, passwordCheck: pass }
+    return {
+      signUp: pass,
+      signInPerIp: pass,
+      signInPerEmail: pass,
+      passwordCheck: pass,
+      download: pass,
+    }
   }
 
   return {
@@ -73,7 +83,15 @@ export function createRateLimiters({ enabled }: { enabled: boolean }): RateLimit
       limit: 10,
       skipSuccessfulRequests: true,
       skip: (req) => bodyField(req, 'currentPassword') === undefined,
-      keyGenerator: (req) => req.auth?.userId ?? ipKeyGenerator(req.ip ?? ''),
+      keyGenerator: perPerson,
+    }),
+
+    download: rateLimit({
+      ...shared,
+      identifier: 'download',
+      windowMs: 15 * MINUTE,
+      limit: 10,
+      keyGenerator: perPerson,
     }),
   }
 }

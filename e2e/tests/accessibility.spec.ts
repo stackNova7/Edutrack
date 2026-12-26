@@ -6,7 +6,9 @@ import { expect, post, test } from './account.js'
 // names, wrong roles. It doesn't replace trying a page with a keyboard or a screen reader.
 
 const PUBLIC_PAGES = ['/', '/signin', '/signup', '/terms', '/privacy', '/no-such-page']
-const PLANNER_PAGES = [
+// In two groups, so that no test takes long on a slow machine. Each group signs up an account, and
+// the API allows 20 an hour from one address.
+const TODAY_PAGES = [
   '/',
   '/tasks',
   '/tasks?layout=board',
@@ -14,6 +16,8 @@ const PLANNER_PAGES = [
   '/calendar',
   '/calendar?view=week',
   '/calendar?view=day',
+]
+const OTHER_PAGES = [
   '/planner',
   '/habits',
   '/goals',
@@ -54,21 +58,26 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await check(page, PUBLIC_PAGES)
     })
 
-    test('the planner', async ({ page, account }) => {
-      test.slow()
+    test('setup, tasks and calendar', async ({ page, account }) => {
       await page.goto('/signup')
       await post(page, '/auth/signup', { ...account, timeZone: 'Asia/Kolkata' })
       await page.goto('/setup')
       await expect(page.getByRole('button', { name: 'Next: categories' })).toBeVisible()
       expect.soft(await problemsOn(page), 'setup').toEqual([])
+
       await fillPlanner(page)
-
-      await check(page, PLANNER_PAGES)
-
+      await check(page, TODAY_PAGES)
       await page.goto('/tasks')
       await page.getByRole('button', { name: 'Late essay', exact: true }).click()
       await expect(page.getByRole('dialog', { name: 'Edit task' })).toBeVisible()
       expect.soft(await problemsOn(page), 'a task that is open').toEqual([])
+    })
+
+    test('the other pages', async ({ page, account }) => {
+      await page.goto('/signup')
+      await post(page, '/auth/signup', { ...account, timeZone: 'Asia/Kolkata' })
+      await fillPlanner(page)
+      await check(page, OTHER_PAGES)
     })
   })
 }

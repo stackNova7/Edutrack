@@ -114,7 +114,7 @@ export function createMeRouter(limits: RateLimiters): Router {
     res.json({ otherSessionsEnded })
   })
 
-  router.get('/export', async (req, res) => {
+  router.get('/export', limits.download, async (req, res) => {
     const data = await exportAccount(currentAuth(req).userId, new Date())
     if (!data) throw unauthenticated()
     res.json(data)

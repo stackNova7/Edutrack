@@ -16,17 +16,26 @@ export interface Span {
   endedAt: Date | null
 }
 
-/**
- * The seconds of each span that fall on each day, in the person's time zone. Time that runs past
- * midnight counts on both days, and time outside the dates isn't counted.
- */
-export function secondsByDay(spans: Span[], dates: string[], zone: string, now: Date) {
-  const days = dates.map((date) => ({
+interface DayBounds {
+  date: string
+  start: number
+  end: number
+}
+
+/** When each day starts and ends in the person's time zone. Slow enough to work out only once. */
+export const boundsOf = (dates: string[], zone: string): DayBounds[] =>
+  dates.map((date) => ({
     date,
     start: startOfDay(zone, date).getTime(),
     end: startOfDay(zone, date, 1).getTime(),
   }))
-  const totals = new Map(dates.map((date) => [date, 0]))
+
+/**
+ * The seconds of each span that fall on each day. Time that runs past
+ * midnight counts on both days, and time outside the dates isn't counted.
+ */
+export function secondsByDay(spans: Span[], days: DayBounds[], now: Date) {
+  const totals = new Map(days.map(({ date }) => [date, 0]))
   for (const span of spans) {
     const start = span.startedAt.getTime()
     const end = (span.endedAt ?? now).getTime()

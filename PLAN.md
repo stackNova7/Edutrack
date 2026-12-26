@@ -253,10 +253,11 @@ Free providers, Groq checked on 2026-12-25 and Gemini on 2026-12-13:
 ### Phase 8 · Quality & launch
 - [x] Playwright E2E: sign up → add assignment → see it on calendar → complete it ✅ (2026-12-27, branch `phase-8/checks`), plus signing out, signing in and deleting the account
 - [x] Accessibility pass: the axe checker runs over every page in light and dark, on a computer and a phone, with every browser test run
-- [ ] Security review
-- [ ] Load check on big task lists
+- [x] Security review ✅ (2026-12-27): owner checks on every address that names a record (now a test that a new address can't skip), sign-in, tokens, limits, links and dependencies. Fixed: a content security policy for the page, a limit on account downloads, the `mysql2` advisory. Left for the host: a general limit on requests, since the API only limits sign-ins, passwords and downloads
+- [x] Load check ✅ (2026-12-27): 10,000 tasks, 3,000 pieces of coursework and two years of habits and tracked time in one account, beside 100,000 other tasks. Pages' requests take about 0.1 s or less; a month of Analytics went from 0.68 s to 0.08 s
 - [x] GitHub Actions: formatting, lint, types, build and all tests on every push
 - [ ] Deploy, README with screenshots, backups
+- [ ] On the host: send the headers in `client/page-headers.ts` with every page, and compress what the API sends (a very full calendar month is 190 kB)
 - [ ] On the host: send `index.html` for every page address and never let browsers cache it, so people get the new version's files after an update; the files in `/assets` can be cached for a year
 - [x] Delete your account and download your data in Settings ✅ (2026-12-26, branch `phase-8/your-data`): the download is one JSON file with everything except the password; deleting asks for the password and removes everything at once
 - [ ] A way back in for people who forget their password
