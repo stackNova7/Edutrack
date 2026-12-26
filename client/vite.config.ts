@@ -19,7 +19,7 @@ export default defineConfig({
     // In development the client calls /api/... and Vite forwards it to the Express API,
     // so the browser sees one origin and cookies work without extra CORS setup.
     proxy: {
-      '/api': 'http://localhost:4000',
+      '/api': process.env.API_URL ?? 'http://localhost:4000',
     },
   },
 })

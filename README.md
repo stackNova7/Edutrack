@@ -13,7 +13,7 @@ Status: **the first screens are in place.** People can create an account, set up
 | Database  | PostgreSQL 17 (Docker for local development), Prisma 7                               |
 | Worker    | BullMQ on Redis 7 (Docker for local development), for reminders                      |
 | Assistant | Any AI service with an OpenAI-style chat API; set up for Groq                        |
-| Quality   | ESLint (type-aware), Prettier, Vitest + Supertest                                    |
+| Quality   | ESLint (type-aware), Prettier, Vitest + Supertest, Playwright + axe, GitHub Actions  |
 
 ## Requirements
 
@@ -52,12 +52,17 @@ Run from the repository root.
 | `npm run db:down`    | Stops both (data is kept in the `db-data` volume)                                  |
 | `npm run db:migrate` | Applies new migrations to the local database                                       |
 | `npm test`           | Runs the API tests (on the separate `edutrack_test` database) and the client tests |
+| `npm run test:e2e`   | Builds the app and drives it in Chrome (on the separate `edutrack_e2e` database)   |
 | `npm run lint`       | Lints the client and the API                                                       |
 | `npm run typecheck`  | Type-checks the client and the API                                                 |
 | `npm run build`      | Builds both for production                                                         |
 | `npm run format`     | Formats the code with Prettier                                                     |
 
 Database commands (run with `-w server`): `db:generate` rebuilds the Prisma client, `db:migrate` creates a migration after a schema change and applies it, `db:studio` opens Prisma Studio. The tests apply migrations to the test database themselves.
+
+The browser tests need Google Chrome and Postgres running. One signs up, adds an assignment, finds it on the calendar and completes it; the others run the axe accessibility checker over every page, light and dark, on a computer and a phone. After a failure, `e2e/results` has a screenshot and a trace.
+
+GitHub runs all of these checks on every push ([checks.yml](.github/workflows/checks.yml)).
 
 ## Layout
 
@@ -91,6 +96,8 @@ server/
                      dashboard
     utils/
   tests/             API tests
+e2e/                 browser tests: the main journey and an accessibility scan
+.github/workflows/   the checks GitHub runs on every push
 docker/              Postgres init scripts (creates the test database)
 docker-compose.yml   local Postgres and Redis
 ```

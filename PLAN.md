@@ -251,9 +251,12 @@ Free providers, Groq checked on 2026-12-25 and Gemini on 2026-12-13:
 - Gemini's free tier is for testing with made-up data only: Google may use and read what is sent, and its terms rule out personal information.
 
 ### Phase 8 · Quality & launch
-- [ ] Playwright E2E: sign up → add assignment → see it on calendar → complete it
-- [ ] Security review, accessibility pass, load check on big task lists
-- [ ] GitHub Actions (lint + test on PR), deploy, README with screenshots, backups
+- [x] Playwright E2E: sign up → add assignment → see it on calendar → complete it ✅ (2026-12-27, branch `phase-8/checks`), plus signing out, signing in and deleting the account
+- [x] Accessibility pass: the axe checker runs over every page in light and dark, on a computer and a phone, with every browser test run
+- [ ] Security review
+- [ ] Load check on big task lists
+- [x] GitHub Actions: formatting, lint, types, build and all tests on every push
+- [ ] Deploy, README with screenshots, backups
 - [ ] On the host: send `index.html` for every page address and never let browsers cache it, so people get the new version's files after an update; the files in `/assets` can be cached for a year
 - [x] Delete your account and download your data in Settings ✅ (2026-12-26, branch `phase-8/your-data`): the download is one JSON file with everything except the password; deleting asks for the password and removes everything at once
 - [ ] A way back in for people who forget their password
