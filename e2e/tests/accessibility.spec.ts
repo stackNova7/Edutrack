@@ -5,7 +5,17 @@ import { expect, post, test } from './account.js'
 // Runs the axe checker over every page. It finds what a program can find: contrast, missing
 // names, wrong roles. It doesn't replace trying a page with a keyboard or a screen reader.
 
-const PUBLIC_PAGES = ['/', '/signin', '/signup', '/terms', '/privacy', '/no-such-page']
+const PUBLIC_PAGES = [
+  '/',
+  '/signin',
+  '/signup',
+  '/forgot-password',
+  '/reset-password',
+  '/reset-password#link',
+  '/terms',
+  '/privacy',
+  '/no-such-page',
+]
 // In two groups, so that no test takes long on a slow machine. Each group signs up an account, and
 // the API allows 20 an hour from one address.
 const TODAY_PAGES = [

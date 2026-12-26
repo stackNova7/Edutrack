@@ -1,4 +1,5 @@
-import { expect, test } from './account.js'
+import { expect, post, test } from './account.js'
+import { openMailbox } from './mailbox.js'
 
 test('sign up, add an assignment, see it on the calendar and complete it', async ({
   page,
@@ -70,4 +71,41 @@ test('sign out, sign in again and delete the account', async ({ page, account })
 
   await signIn()
   await expect(page.getByText('That email and password do not match an account.')).toBeVisible()
+})
+
+test('replace a forgotten password through the emailed link', async ({ page, account }) => {
+  const mailbox = await openMailbox()
+  const forgotten = 'the password they forgot'
+  await page.goto('/signup')
+  await post(page, '/auth/signup', { ...account, password: forgotten })
+  await post(page, '/auth/signout', {})
+
+  await page.goto('/signin')
+  await page.getByLabel('Email').fill(account.email)
+  await page.getByRole('link', { name: 'Forgot your password?' }).click()
+  await expect(page.getByLabel('Email')).toHaveValue(account.email)
+  await page.getByRole('button', { name: 'Email me a link' }).click()
+  await expect(page.getByRole('heading', { name: 'Check your email' })).toBeFocused()
+
+  await expect.poll(() => mailbox.emails.length).toBe(1)
+  await mailbox.close()
+  const email = mailbox.emails[0] ?? ''
+  expect(email).toContain(`To: ${account.email}`)
+  const link = /http\S+/.exec(email)?.[0] ?? ''
+
+  await page.goto(link)
+  await page.getByLabel('New password', { exact: true }).fill(account.password)
+  await page.getByRole('button', { name: 'Save new password' }).click()
+  await expect(page.getByText('Your password is changed')).toBeVisible()
+  await page.getByLabel('Email').fill(account.email)
+  await page.getByLabel('Password', { exact: true }).fill(account.password)
+  await page.getByRole('button', { name: 'Sign in' }).click()
+  await expect(page.getByRole('button', { name: 'Next: categories' })).toBeVisible()
+
+  // The link worked once.
+  await page.goto(link)
+  await page.getByLabel('New password', { exact: true }).fill('yet another password')
+  await page.getByRole('button', { name: 'Save new password' }).click()
+  await expect(page.getByText('This link has been used already')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Ask for a new link' })).toBeVisible()
 })

@@ -16,6 +16,13 @@ export const emailTaken = (
     email: [message],
   })
 
+export const resetLinkEnded = () =>
+  new AppError(
+    410,
+    'RESET_LINK_ENDED',
+    'This link has been used already or is more than an hour old. Ask for a new one.',
+  )
+
 /** A wrong current password, reported on the field so a form can show it in place. */
 export const wrongCurrentPassword = (message = 'That password is not correct.') =>
   invalidFields({ currentPassword: [message] })

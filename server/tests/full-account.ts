@@ -84,6 +84,9 @@ export async function fillAccount(userId: string) {
       academicItemId: item.id,
     },
   })
+  await prisma.passwordReset.create({
+    data: { userId, tokenHash: `hash-${userId}`, expiresAt: new Date('2027-03-10T12:00:00Z') },
+  })
   await prisma.assistantUsage.create({
     data: { userId, date: day('2027-03-09'), questions: 2 },
   })

@@ -25,6 +25,9 @@ const EnvSchema = z
     AI_MODEL: z.string().min(1).default('openai/gpt-oss-120b'),
     /** How many questions each person can ask a day. */
     ASSISTANT_DAILY_QUESTIONS: z.coerce.number().int().min(1).max(1000).default(10),
+    // The mail server for "forgot password" emails, and who they come from.
+    SMTP_URL: z.union([z.literal(''), z.url({ protocol: /^smtps?$/ })]).optional(),
+    EMAIL_FROM: z.string().trim().optional(),
     // Proxies between the internet and this server (0 locally, usually 1 behind a host's load
     // balancer). Rate limits read the client IP from X-Forwarded-For only through these hops.
     TRUST_PROXY: z.coerce.number().int().min(0).max(10).default(0),
@@ -32,6 +35,10 @@ const EnvSchema = z
   .refine((env) => env.NODE_ENV !== 'production' || env.JWT_SECRET !== EXAMPLE_JWT_SECRET, {
     path: ['JWT_SECRET'],
     message: 'JWT_SECRET is still the example value. Generate a new one before deploying.',
+  })
+  .refine((env) => !env.SMTP_URL || env.EMAIL_FROM, {
+    path: ['EMAIL_FROM'],
+    message: 'EMAIL_FROM is needed with SMTP_URL, such as EduTrack <hello@example.com>.',
   })
 
 const parsed = EnvSchema.safeParse(process.env)

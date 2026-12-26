@@ -10,6 +10,8 @@ export const OPERATOR = {
   country: '[COUNTRY]',
   minimumAge: '[AGE]',
   hostingCompany: '[HOSTING COMPANY]',
+  /** Whose mail server sends the "forgot password" emails (SMTP_URL). */
+  emailCompany: '[EMAIL COMPANY]',
   /** How many days the server's logs are kept. */
   logDays: '[NUMBER]',
 }

@@ -1,5 +1,6 @@
 import { defineConfig, devices } from '@playwright/test'
 import { randomBytes } from 'node:crypto'
+import { MAIL_PORT } from './tests/mailbox.js'
 
 // Drives the built app in a real browser. It has its own ports and its own database, so it can
 // run beside the development servers and never touches their data.
@@ -50,8 +51,10 @@ export default defineConfig({
         DATABASE_URL: DATABASE,
         JWT_SECRET: randomBytes(48).toString('base64url'),
         CLIENT_ORIGIN: WEB,
-        // No test may reach a real AI service, whatever the local .env says.
+        // No test may reach a real AI service or mail server, whatever the local .env says.
         AI_API_KEY: '',
+        SMTP_URL: `smtp://localhost:${MAIL_PORT}`,
+        EMAIL_FROM: 'EduTrack <edutrack@example.com>',
       },
     },
     {

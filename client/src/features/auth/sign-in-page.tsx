@@ -2,13 +2,14 @@ import { Link, useLocation } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { Field, FieldError } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
-import { useSignIn } from '@/lib/queries'
+import { useCanResetPassword, useSignIn } from '@/lib/queries'
 import { useForm } from '@/lib/use-form'
 import { PasswordInput } from './password-input'
 import { emailRule, passwordRule } from './rules'
 
 export function SignInPage() {
   const signIn = useSignIn()
+  const canReset = useCanResetPassword()
   const { state } = useLocation()
   const form = useForm({ email: '', password: '' }, { email: emailRule, password: passwordRule })
 
@@ -59,6 +60,13 @@ export function SignInPage() {
           Create an account
         </Link>
       </p>
+      {canReset.data && (
+        <p className="mt-2">
+          <Link to="/forgot-password" state={{ email: form.values.email }} className="text-link">
+            Forgot your password?
+          </Link>
+        </p>
+      )}
     </>
   )
 }

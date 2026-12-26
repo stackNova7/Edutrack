@@ -39,6 +39,10 @@ const SECTIONS = [
           itself as, when you signed in and when you last used EduTrack there.
         </li>
         <li>
+          <strong>A forgotten password:</strong> when you ask for a new one, a hash of the link we
+          email you and the time it runs out.
+        </li>
+        <li>
           <strong>Server logs:</strong> for each request to our server, the time, your IP address,
           your browser and the address that was asked for. When you search your planner, that
           address contains the words you searched for.
@@ -55,8 +59,10 @@ const SECTIONS = [
           We use it to show you your planner and its totals on the Analytics page, to remind you of
           what is due, late or about to start, to keep you signed in and to keep accounts safe. The
           logs help us find faults. To stop people from guessing passwords, the server also counts
-          sign-ups and failed sign-ins by IP address and email address, for an hour at most.
+          sign-ups, failed sign-ins and requests for a new password by IP address and email address,
+          for an hour at most.
         </p>
+        <p>We only email you when someone asks for a new password for your account.</p>
         <p>We don’t sell your data, show ads or build a profile of you.</p>
       </>
     ),
@@ -130,9 +136,11 @@ const SECTIONS = [
           to run and repair EduTrack, and looks at what is in it only when that is needed.
         </p>
         <p>
-          EduTrack runs on servers from {OPERATOR.hostingCompany}, which stores the data for us. If
-          you turn on the assistant, {AI_COMPANY} gets what is listed under “The assistant”. We pass
-          data on to nobody else, unless the law makes us.
+          EduTrack runs on servers from {OPERATOR.hostingCompany}, which stores the data for us.
+          {OPERATOR.emailCompany} delivers the email when you ask for a new password, and sees your
+          email address, your name and the link in it. If you turn on the assistant, {AI_COMPANY}{' '}
+          gets what is listed under “The assistant”. We pass data on to nobody else, unless the law
+          makes us.
         </p>
       </>
     ),
@@ -152,6 +160,10 @@ const SECTIONS = [
         </li>
         <li>
           The record of a signed-in device is deleted once it has run out and you sign in again.
+        </li>
+        <li>
+          The hash of a password link is deleted when the link is used, or once it has run out and
+          anyone asks for a new one.
         </li>
         <li>Reminders are deleted after 30 days, or with the work they are about.</li>
         <li>Server logs are deleted after {OPERATOR.logDays} days.</li>
@@ -208,7 +220,7 @@ const SECTIONS = [
 export const PrivacyPage = () => (
   <LegalPage
     title="Privacy Policy"
-    updated="2026-12-26"
+    updated="2026-12-27"
     intro={
       <p>
         This page says what EduTrack keeps about you, why, and how to have it deleted. EduTrack is
