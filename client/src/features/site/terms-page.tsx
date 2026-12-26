@@ -84,8 +84,8 @@ const SECTIONS = [
     body: (
       <>
         <p>
-          You can stop at any time. To have your account deleted, write to <ContactEmail /> from the
-          email address you signed up with.
+          You can stop at any time and delete your account under Your data in Settings. That can’t
+          be undone, so download a copy of your data there first if you want to keep it.
         </p>
         <p>
           We can close an account that breaks these terms. Unless it’s urgent, we write to you
@@ -111,7 +111,7 @@ const SECTIONS = [
     body: (
       <p>
         When these terms change, we change this page and the date at the top first. If you don’t
-        agree with the new terms, stop using EduTrack and ask us to delete your account.
+        agree with the new terms, stop using EduTrack and delete your account.
       </p>
     ),
   },
@@ -134,7 +134,7 @@ const SECTIONS = [
 export const TermsPage = () => (
   <LegalPage
     title="Terms of Service"
-    updated="2026-12-25"
+    updated="2026-12-26"
     intro={
       <p>
         These are the rules for using EduTrack, and you agree to them when you create an account.

@@ -110,6 +110,8 @@ All routes are under `/api` and take and return JSON.
 | `PATCH /me`                             | yes       | Any of `name`, `timeZone`, `preferences`, or `email` with `currentPassword`                      |
 | `POST /me/password`                     | yes       | `{ currentPassword, newPassword }`; signs out every other device                                 |
 | `POST /me/onboarding`                   | yes       | `{ timeZone, preferences?, categories?, subjects? }`, once                                       |
+| `GET /me/export`                        | yes       | Everything kept about the person, as one JSON document                                           |
+| `POST /me/delete`                       | yes       | `{ currentPassword }` → 204; deletes the account and everything in it                            |
 | `GET /categories`                       | yes       | Categories in order, each with its `openTaskCount`                                               |
 | `POST /categories`                      | yes       | `{ name, color }` → 201                                                                          |
 | `PATCH /categories/:id`                 | yes       | `name` and/or `color`                                                                            |
@@ -176,6 +178,11 @@ How sign-in works, for the client:
 - A session ends after 30 days without use, or 90 days in total.
 - `user.onboarded` stays false until `POST /me/onboarding` runs, so send new accounts there first.
 - Onboarding without `categories` creates the defaults: College, Personal, Coding, Exams, Health/Routine.
+
+How downloading and deleting an account work:
+
+- **The download** uses names instead of ids and leaves out the password's hash and the sign-in tokens. When you add a table, add it to `modules/users/export.ts`; `tests/your-data.test.ts` fails until every table is covered.
+- **Deleting** needs the current password. The database removes the rest with the account, so every table with personal data must lead back to `User` with `onDelete: Cascade`.
 
 How tasks work, for the client:
 

@@ -10,6 +10,7 @@ import { useCallback } from 'react'
 import { toast } from 'sonner'
 import { api, errorMessage, isSignedOut } from './api'
 import { endLocalSession, SESSION_KEY } from './query-client'
+import { saveFile } from './save-file'
 import type {
   AcademicInput,
   AcademicItem,
@@ -128,6 +129,27 @@ export const useChangePassword = () =>
   useMutation({
     mutationFn: (body: { currentPassword: string; newPassword: string }) =>
       api<{ otherSessionsEnded: number }>('/me/password', { method: 'POST', body }),
+  })
+
+/** Fetches everything kept about the person and saves it as a file. */
+export const useDownloadData = () =>
+  useMutation({
+    mutationFn: () => api<{ file: { madeOn: string } }>('/me/export'),
+    onSuccess: (data) =>
+      saveFile(
+        `edutrack-${data.file.madeOn}.json`,
+        JSON.stringify(data, null, 2),
+        'application/json',
+      ),
+  })
+
+export const useDeleteAccount = () =>
+  useMutation({
+    mutationFn: (body: { currentPassword: string }) => api('/me/delete', { method: 'POST', body }),
+    onSuccess: () => {
+      endLocalSession()
+      toast.success('Your account is deleted')
+    },
   })
 
 // --- Reading ---

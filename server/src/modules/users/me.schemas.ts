@@ -35,6 +35,9 @@ export const ChangePasswordSchema = z
     message: 'Choose a password different from your current one.',
   })
 
+/** The password shows it's the owner asking, not someone at a computer left signed in. */
+export const DeleteAccountSchema = z.object({ currentPassword: CurrentPasswordSchema })
+
 const hasUniqueNames = (items: { name: string }[]) =>
   new Set(items.map((item) => item.name.toLowerCase())).size === items.length
 

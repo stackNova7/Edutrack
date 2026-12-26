@@ -72,7 +72,8 @@ export const PAGES: AppPage[] = [
     to: '/settings',
     label: 'Settings',
     icon: GearSixIcon,
-    alsoKnownAs: 'profile account password email categories time zone semesters',
+    alsoKnownAs:
+      'profile account password email categories time zone semesters download data delete',
   },
 ]
 

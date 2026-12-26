@@ -146,7 +146,10 @@ const SECTIONS = [
           What you delete in EduTrack leaves the database straight away. Archived tasks stay until
           you delete them.
         </li>
-        <li>Your account and the rest of your planner stay until you ask us to delete them.</li>
+        <li>
+          Your account and the rest of your planner stay until you delete your account. Then all of
+          it leaves the database straight away, reminders and signed-in devices included.
+        </li>
         <li>
           The record of a signed-in device is deleted once it has run out and you sign in again.
         </li>
@@ -165,9 +168,9 @@ const SECTIONS = [
           and password in Settings.
         </p>
         <p>
-          To get a copy of your data, or to have your account and everything in it deleted, write to{' '}
-          <ContactEmail /> from the email address you signed up with. EduTrack has no button for
-          this yet.
+          Under Your data in Settings you can also download a copy of everything we keep about you,
+          and delete your account with everything in it. If you can’t sign in, write to{' '}
+          <ContactEmail /> from the email address you signed up with.
         </p>
         <p>
           If you think we handle your data wrongly, please tell us. Depending on where you live, you
@@ -205,7 +208,7 @@ const SECTIONS = [
 export const PrivacyPage = () => (
   <LegalPage
     title="Privacy Policy"
-    updated="2026-12-25"
+    updated="2026-12-26"
     intro={
       <p>
         This page says what EduTrack keeps about you, why, and how to have it deleted. EduTrack is

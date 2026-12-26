@@ -12,6 +12,7 @@ import { RemindersForm } from './reminders-form'
 import { Section } from './section'
 import { SemestersEditor } from './semesters-editor'
 import { WeekForm } from './week-form'
+import { YourData } from './your-data'
 
 const SECTIONS = {
   profile: 'Profile',
@@ -22,6 +23,7 @@ const SECTIONS = {
   categories: 'Categories',
   semesters: 'Semesters',
   device: 'On this device',
+  data: 'Your data',
 }
 
 export function SettingsPage() {
@@ -102,6 +104,9 @@ export function SettingsPage() {
             intro="These stay in this browser and change as you pick them."
           >
             <DeviceSettingsForm />
+          </Section>
+          <Section id="data" title={SECTIONS.data}>
+            <YourData />
           </Section>
           <p className="flex flex-wrap gap-x-6">
             <Link to="/terms" className="text-link py-2.5">
