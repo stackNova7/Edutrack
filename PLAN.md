@@ -130,7 +130,7 @@ Where it applies: a marketing landing page (taste skill fits here), and the same
 - [x] Asks before another page, the back button or a reload drops unsaved changes
 - [x] The same states, keyboard, theme, size and `ux-audit` checks; tests for the category colours and order
 
-Left for later: notification settings come with the reminders in Phase 6, because nothing sends any yet. Study days were only saved at first; the Daily Planner (Phase 4) is the first screen that uses them.
+Notification settings came with the reminders in Phase 6. Study days were only saved at first; the Daily Planner (Phase 4) is the first screen that uses them.
 
 ### Frontend 5 · Task board and archive ✅ (2026-12-13, branch `frontend/board`)
 - [x] My Tasks as a list or a board, with the same search and filters; each device remembers the last one used
@@ -151,7 +151,7 @@ Left for later: notification settings come with the reminders in Phase 6, becaus
 - [x] People who aren't signed in see a landing page at `/`; everyone else gets the dashboard as before
 - [x] It opens at once for new visitors, even while the API is slow or down
 - [x] One made-up planner runs through the page, drawn with the app's own parts and dated from today; the dashboard in it can be tried and saves nothing
-- [x] Says plainly what EduTrack doesn't do yet: no reminders, no import, no link to a college
+- [x] Says plainly what EduTrack doesn't do yet: reminders only inside the app, no import, no link to a college
 - [x] Terms of Service and Privacy Policy, written from what the code stores today and linked from sign-up, Settings and the landing page
 - [x] Both legal pages say they are drafts until the details in `client/src/features/site/operator.ts` are filled in
 - [x] Checked at 320 to 1440px, in both themes, by keyboard, with the API down, and signed out, in setup and signed in; tests for the example planner and the draft notice
@@ -227,14 +227,15 @@ Pages are listed in `client/src/app/lazy-pages.ts`. Import a page from there, ne
   - [x] The same states, keyboard, theme and size checks; tests for the API and the week maths
 
 ### Phase 6 · Automation
-- [ ] Redis + BullMQ worker container
+- [x] Redis container and a BullMQ worker, as a separate program next to the API. Hosting it comes with the launch (Phase 8)
 - [x] Recurring tasks ✅ (2026-12-20, branch `phase-6/recurring-tasks`)
   - [x] A task can repeat every week on chosen days or every month on a chosen day, with an optional last day
   - [x] Finishing it adds the next one, so one copy is open at a time and missed dates don't pile up. No worker is needed for this
   - [x] Never two next ones, even when it is finished twice at the same moment; Undo takes the next one back
   - [x] Set in the task sheet; lists and the board show Daily, Weekly or Monthly, and the message after finishing says when the next one is due
   - [x] Tests for the dates, the API and the form
-- [ ] Reminders: Notification model, in-app notification centre, email later; their choices go in Settings
+- [x] Reminders ✅ (2026-12-21, branch `phase-6/reminders`): before something is due, when it's late, a morning summary, and before planned blocks. A bell counts the new ones and opens the list; Settings has a switch for each, with the times
+- [ ] Reminders by email, later
 
 ### Phase 7 · AI assistant in the app (added 2026-12-13)
 - [ ] A chat that answers from the student's own planner: "What is due this week?", "What should I do first?"

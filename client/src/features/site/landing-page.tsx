@@ -206,8 +206,8 @@ const FACTS: { title: string; text: ReactNode }[] = [
     text: 'Use it on a phone, a tablet or a computer. There is no app to install.',
   },
   {
-    title: 'It doesn’t send reminders yet',
-    text: 'No emails and no notifications. You see what’s late when you open EduTrack.',
+    title: 'Reminders stay inside EduTrack',
+    text: 'They come before work is due and when something is late. You see them when EduTrack is open: there are no emails or phone notifications.',
   },
   {
     title: 'You type in the dates',

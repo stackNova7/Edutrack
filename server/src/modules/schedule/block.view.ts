@@ -22,7 +22,7 @@ export function toMinute(time: string): number {
 }
 
 /** 1440 reads as 00:00, the midnight that ends the day. */
-function toTime(minute: number): string {
+export function toTime(minute: number): string {
   const part = (value: number) => String(value).padStart(2, '0')
   return `${part(Math.floor(minute / 60) % 24)}:${part(minute % 60)}`
 }

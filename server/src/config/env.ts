@@ -15,6 +15,8 @@ const EnvSchema = z
       .enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])
       .default('info'),
     DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
+    /** Only the reminder worker connects to it. */
+    REDIS_URL: z.url({ protocol: /^rediss?$/ }).default('redis://localhost:6379'),
     CLIENT_ORIGIN: z.url().default('http://localhost:5173'),
     JWT_SECRET: z.string().min(32, 'JWT_SECRET must be at least 32 characters long.'),
     // Proxies between the internet and this server (0 locally, usually 1 behind a host's load

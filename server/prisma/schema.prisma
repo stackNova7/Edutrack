@@ -41,6 +41,7 @@ model User {
   goals         Goal[]
   timeEntries   TimeEntry[]
   reviews       WeeklyReview[]
+  notifications Notification[]
 }
 
 /// One signed-in device. The refresh token is stored only as a SHA-256 hash and is
@@ -152,13 +153,14 @@ model Task {
   createdAt      DateTime     @default(now())
   updatedAt      DateTime     @updatedAt
 
-  user         User            @relation(fields: [userId], references: [id], onDelete: Cascade)
-  category     Category?       @relation(fields: [categoryId], references: [id], onDelete: SetNull)
-  repeatedFrom Task?           @relation("TaskRepeat", fields: [repeatedFromId], references: [id], onDelete: SetNull)
-  repeatedAs   Task?           @relation("TaskRepeat")
-  subtasks     Subtask[]
-  blocks       ScheduleBlock[]
-  times        TimeEntry[]
+  user          User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category      Category?       @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  repeatedFrom  Task?           @relation("TaskRepeat", fields: [repeatedFromId], references: [id], onDelete: SetNull)
+  repeatedAs    Task?           @relation("TaskRepeat")
+  subtasks      Subtask[]
+  blocks        ScheduleBlock[]
+  times         TimeEntry[]
+  notifications Notification[]
 
   @@index([userId, dueAt])
   @@index([userId, status])
@@ -218,9 +220,10 @@ model AcademicItem {
   createdAt    DateTime         @default(now())
   updatedAt    DateTime         @updatedAt
 
-  user    User           @relation(fields: [userId], references: [id], onDelete: Cascade)
-  subject Subject?       @relation(fields: [subjectId], references: [id], onDelete: SetNull)
-  links   AcademicLink[]
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subject       Subject?       @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+  links         AcademicLink[]
+  notifications Notification[]
 
   @@index([userId, dueAt])
   @@index([userId, status])
@@ -275,10 +278,11 @@ model ScheduleBlock {
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
 
-  user     User               @relation(fields: [userId], references: [id], onDelete: Cascade)
-  category Category?          @relation(fields: [categoryId], references: [id], onDelete: SetNull)
-  task     Task?              @relation(fields: [taskId], references: [id], onDelete: SetNull)
-  days     ScheduleBlockDay[]
+  user          User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category      Category?          @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  task          Task?              @relation(fields: [taskId], references: [id], onDelete: SetNull)
+  days          ScheduleBlockDay[]
+  notifications Notification[]
 
   @@index([userId, startsOn])
   @@index([categoryId])
@@ -438,4 +442,52 @@ model WeeklyReview {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, weekOf])
+}
+
+// ─── Phase 6: reminders ─────────────────────────────────────────────────────
+
+enum NotificationKind {
+  /// Work is due soon.
+  due
+  /// A deadline passed and the work is still open.
+  late
+  /// The day's summary.
+  summary
+  /// A planned block is about to start.
+  block
+}
+
+/// A reminder the worker made. It names what it is about and never copies its title, so it
+/// always shows the current one, and it goes when that is deleted.
+model Notification {
+  id             String           @id @default(uuid(7)) @db.Uuid
+  userId         String           @db.Uuid
+  kind           NotificationKind
+  /// What it says, down to the due moment. Unique per person, so checking again never repeats a
+  /// reminder, and a new due date gets its own.
+  key            String
+  /// When it was meant to come, which is earlier than createdAt if the worker was behind.
+  scheduledAt    DateTime
+  readAt         DateTime?
+  taskId         String?          @db.Uuid
+  academicItemId String?          @db.Uuid
+  blockId        String?          @db.Uuid
+  /// For a block: the day it is about.
+  date           DateTime?        @db.Date
+  /// For a summary: how much was due that day, and how much was late.
+  dueCount       Int?
+  lateCount      Int?
+  createdAt      DateTime         @default(now())
+
+  user         User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  task         Task?          @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  academicItem AcademicItem?  @relation(fields: [academicItemId], references: [id], onDelete: Cascade)
+  block        ScheduleBlock? @relation(fields: [blockId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, key])
+  @@index([userId, scheduledAt])
+  @@index([createdAt])
+  @@index([taskId])
+  @@index([academicItemId])
+  @@index([blockId])
 }

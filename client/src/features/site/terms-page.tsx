@@ -39,9 +39,9 @@ const SECTIONS = [
     title: 'Check your dates',
     body: (
       <p>
-        EduTrack shows the dates you typed in. It isn’t connected to your college, and it doesn’t
-        send reminders. Your college has the last word on deadlines and exam times, so check them
-        there.
+        EduTrack shows the dates you typed in, and it isn’t connected to your college. Its reminders
+        use those dates too. They show only inside EduTrack, and one can come late or not at all.
+        Your college has the last word on deadlines and exam times, so check them there.
       </p>
     ),
   },
@@ -122,7 +122,7 @@ const SECTIONS = [
 export const TermsPage = () => (
   <LegalPage
     title="Terms of Service"
-    updated="2026-12-13"
+    updated="2026-12-21"
     intro={
       <p>
         These are the rules for using EduTrack, and you agree to them when you create an account.

@@ -6,6 +6,7 @@ import { CategoriesEditor } from './categories-editor'
 import { DeviceSettingsForm } from './device-settings-form'
 import { PasswordForm } from './password-form'
 import { ProfileForm } from './profile-form'
+import { RemindersForm } from './reminders-form'
 import { Section } from './section'
 import { SemestersEditor } from './semesters-editor'
 import { WeekForm } from './week-form'
@@ -14,6 +15,7 @@ const SECTIONS = {
   profile: 'Profile',
   password: 'Password',
   week: 'Your week',
+  reminders: 'Reminders',
   categories: 'Categories',
   semesters: 'Semesters',
   device: 'On this device',
@@ -22,6 +24,7 @@ const SECTIONS = {
 export function SettingsPage() {
   const [isProfileDirty, setIsProfileDirty] = useState(false)
   const [isWeekDirty, setIsWeekDirty] = useState(false)
+  const [areRemindersDirty, setAreRemindersDirty] = useState(false)
   useOpenSection()
 
   return (
@@ -59,6 +62,13 @@ export function SettingsPage() {
             <WeekForm onDirtyChange={setIsWeekDirty} />
           </Section>
           <Section
+            id="reminders"
+            title={SECTIONS.reminders}
+            intro="They show under the bell in EduTrack. It doesn’t send emails."
+          >
+            <RemindersForm onDirtyChange={setAreRemindersDirty} />
+          </Section>
+          <Section
             id="categories"
             title={SECTIONS.categories}
             intro="The groups you sort tasks into. Menus list them in this order."
@@ -89,7 +99,7 @@ export function SettingsPage() {
           </p>
         </div>
       </div>
-      <UnsavedChanges isDirty={isProfileDirty || isWeekDirty} />
+      <UnsavedChanges isDirty={isProfileDirty || isWeekDirty || areRemindersDirty} />
     </>
   )
 }

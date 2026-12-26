@@ -23,5 +23,20 @@ services:
       timeout: 3s
       retries: 10
 
+  # Holds the reminder worker's job queue. Nothing here is worth keeping: reminders themselves
+  # are saved in Postgres, and the worker sets its schedule up again when it starts.
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    # BullMQ needs every key to stay until it removes it.
+    command: ['redis-server', '--maxmemory-policy', 'noeviction', '--save', '']
+    ports:
+      - '127.0.0.1:6379:6379'
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
 volumes:
   db-data:

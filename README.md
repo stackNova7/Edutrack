@@ -11,6 +11,7 @@ Status: **the first screens are in place.** People can create an account, set up
 | Client   | React 19, TypeScript, Vite, Tailwind CSS 4, Radix UI, React Router 8, TanStack Query |
 | API      | Node.js, Express 5, TypeScript, Zod, Pino                                            |
 | Database | PostgreSQL 17 (Docker for local development), Prisma 7                               |
+| Worker   | BullMQ on Redis 7 (Docker for local development), for reminders                      |
 | Quality  | ESLint (type-aware), Prettier, Vitest + Supertest                                    |
 
 ## Requirements
@@ -33,6 +34,8 @@ npm run dev
 
 In development the client calls `/api/...` and Vite forwards those requests to the API.
 
+Reminders come from a separate program, the worker. The API runs without it and without Redis; reminders then wait until it's back. To run it alone, use `npm run dev:worker -w server`, or `npm run start:worker -w server` after a build.
+
 The `JWT_SECRET` in `.env.example` is fine on your own computer. The server refuses to start with it in production; `.env.example` shows how to generate a real one.
 
 ## Scripts
@@ -41,9 +44,9 @@ Run from the repository root.
 
 | Command              | What it does                                                                       |
 | -------------------- | ---------------------------------------------------------------------------------- |
-| `npm run dev`        | Starts the API and the client together, reloading on changes                       |
-| `npm run db:up`      | Starts Postgres in Docker and waits until it is ready                              |
-| `npm run db:down`    | Stops Postgres (data is kept in the `db-data` volume)                              |
+| `npm run dev`        | Starts the API, the reminder worker and the client, reloading on changes           |
+| `npm run db:up`      | Starts Postgres and Redis in Docker and waits until they are ready                 |
+| `npm run db:down`    | Stops both (data is kept in the `db-data` volume)                                  |
 | `npm run db:migrate` | Applies new migrations to the local database                                       |
 | `npm test`           | Runs the API tests (on the separate `edutrack_test` database) and the client tests |
 | `npm run lint`       | Lints the client and the API                                                       |
@@ -63,7 +66,8 @@ client/
     components/      shared parts, such as the list page and the side sheet with a form;
                      ui/ holds the buttons, fields, dialogs and menus
     features/        one folder per area: auth, setup, dashboard, tasks,
-                     academics, calendar, planner, habits, goals, settings, site
+                     academics, calendar, planner, habits, goals, reminders,
+                     settings, site
                      (landing page, Terms and Privacy)
     lib/             API client, queries, dates, forms
     index.css        colours, type and shape for both themes
@@ -71,6 +75,8 @@ client/
 server/
   prisma/            schema.prisma and migrations
   src/
+    server.ts        starts the API
+    worker.ts        starts the reminder worker and its schedule
     config/          environment variables, validated at startup
     lib/             logger and database client
     middleware/      error handling, cross-site request check
@@ -78,11 +84,11 @@ server/
                      academics (subjects and coursework), calendar, schedule
                      (time blocks), habits, goals (with semesters), time (tracked
                      time and the focus timer), analytics, reviews
-                     (weekly reviews), dashboard
+                     (weekly reviews), notifications (reminders), dashboard
     utils/
   tests/             API tests
 docker/              Postgres init scripts (creates the test database)
-docker-compose.yml   local Postgres
+docker-compose.yml   local Postgres and Redis
 ```
 
 ## API
@@ -153,6 +159,8 @@ All routes are under `/api` and take and return JSON.
 | `GET /reviews`                          | yes       | `{ reviews }`: every week with notes, newest first                                               |
 | `GET /reviews/:weekOf`                  | yes       | `{ weekOf, review, slipped: { tasks, academicItems } }` for a week that has started              |
 | `PUT /reviews/:weekOf`                  | yes       | `wentWell`, `toChange`, `nextFocus` → `{ review }`; all empty removes it                         |
+| `GET /notifications`                    | yes       | `{ notifications }`: the reminders that still hold, newest first, up to 50                       |
+| `POST /notifications/read`              | yes       | `{ ids }`: marks up to 200 of the person's own as read → 204                                     |
 | `GET /dashboard`                        | yes       | Today's tasks, next deadlines, overdue counts and the week's progress                            |
 
 How sign-in works, for the client:
@@ -172,6 +180,14 @@ How tasks work, for the client:
 - **`GET /tasks` filters:** `view` (`today`, `upcoming` with `days`, `overdue`), `status`, `priority`, `categoryId` (or `none`), `dueFrom`, `dueTo`, `q`, `archived`. Separate several values with commas: `?status=todo,in_progress`.
 - **Sorting and paging:** `sort` (`due`, `priority`, `created`, `updated`), `order`, `limit` (up to 100) and `offset`.
 - **Limits:** 50 categories per person and 50 subtasks per task.
+
+How reminders work:
+
+- **The worker** checks every minute what each signed-in person should have been reminded of by now, and adds what is missing. Nothing is planned ahead, so a changed due date needs no upkeep, and a worker that was down catches up on what still matters.
+- **No reminder comes twice.** Each has a `key` that says what it is about, down to the due moment, and the database allows one per person and key. That also holds with several workers.
+- **Kinds:** `due` (before tasks, coursework and exams), `late` (once, when the due time passes; not for exams), `summary` (each morning, unless nothing is due or late) and `block` (before a planned time block).
+- **Settings** are in `preferences.notifications`: `taskReminders` with `reminderMinutesBefore` (up to 7 days), `lateReminders`, `dailySummary`, `summaryTime`, and `blockReminders` with `blockMinutesBefore` (up to 60). Work due on a day without a time is announced at `summaryTime` that day, or that many whole days before.
+- **`GET /notifications`** leaves out a reminder once its work is finished or moved, or its block is over. They are deleted after 30 days.
 
 How coursework, the calendar and the dashboard work, for the client:
 

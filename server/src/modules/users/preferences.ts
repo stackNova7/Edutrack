@@ -1,15 +1,23 @@
 import { z } from 'zod'
 import { WEEKDAYS } from '../../lib/time-zones.js'
+import { TimeSchema } from '../../utils/due.js'
 
 const NotificationsSchema = z.object({
-  /** Remind before a task is due. */
+  /** Remind before tasks, coursework and exams are due. */
   taskReminders: z.boolean(),
   reminderMinutesBefore: z
     .int()
     .min(0)
     .max(7 * 24 * 60, 'Reminders can be at most 7 days before.'),
-  /** A morning summary of the day's tasks and classes. */
+  /** Once a day: what is due today and what is late. */
   dailySummary: z.boolean(),
+  /** When the summary comes, and when work due on a day without a time is announced. */
+  summaryTime: TimeSchema,
+  /** Say so when a deadline passes and the work is still open. */
+  lateReminders: z.boolean(),
+  /** Remind before a planned time block starts. */
+  blockReminders: z.boolean(),
+  blockMinutesBefore: z.int().min(0).max(60, 'Reminders can be at most an hour before a block.'),
 })
 
 export const PreferencesSchema = z.object({
@@ -31,7 +39,15 @@ export type PreferencesPatch = z.infer<typeof PreferencesPatchSchema>
 export const DEFAULT_PREFERENCES: Preferences = {
   studyDays: ['mon', 'tue', 'wed', 'thu', 'fri'],
   weekStartsOn: 'mon',
-  notifications: { taskReminders: true, reminderMinutesBefore: 60, dailySummary: false },
+  notifications: {
+    taskReminders: true,
+    reminderMinutesBefore: 60,
+    dailySummary: true,
+    summaryTime: '08:00',
+    lateReminders: true,
+    blockReminders: true,
+    blockMinutesBefore: 10,
+  },
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>

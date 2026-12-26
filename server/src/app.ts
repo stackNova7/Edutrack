@@ -20,6 +20,7 @@ import { createReviewsRouter } from './modules/reviews/reviews.routes.js'
 import { createGoalsRouter } from './modules/goals/goals.routes.js'
 import { createSemestersRouter } from './modules/goals/semesters.routes.js'
 import { createHabitsRouter } from './modules/habits/habits.routes.js'
+import { createNotificationsRouter } from './modules/notifications/notifications.routes.js'
 import { createTimeRouter } from './modules/time/time.routes.js'
 import { healthRouter } from './modules/health/health.routes.js'
 import { createScheduleRouter } from './modules/schedule/schedule.routes.js'
@@ -80,6 +81,7 @@ export function createApp({ rateLimits = true }: AppOptions = {}): Express {
   app.use('/api/dashboard', createDashboardRouter())
   app.use('/api/analytics', createAnalyticsRouter())
   app.use('/api/reviews', createReviewsRouter())
+  app.use('/api/notifications', createNotificationsRouter())
 
   app.use(notFound)
   app.use(errorHandler)
