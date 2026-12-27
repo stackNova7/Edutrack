@@ -60,8 +60,15 @@ jobs:
       - run: npm test -w server
 
   package:
-    name: Live setup starts
-    runs-on: ubuntu-latest
+    name: Live setup starts (${{ matrix.server }})
+    # The free server that docs/launch-oracle.md describes is ARM.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { server: x86, runner: ubuntu-latest }
+          - { server: ARM, runner: ubuntu-24.04-arm }
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 15
     defaults:
       run:

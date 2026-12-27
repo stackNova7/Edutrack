@@ -260,7 +260,8 @@ Free providers, Groq checked on 2026-12-25 and Gemini on 2026-12-13:
 - [x] The API serves the site: security headers, compression, pages checked for a new version each time, `/assets` cached for a year, and a general limit of 1,000 requests a minute per address
 - [x] Backups every day, kept 14 days, with a restore script that has been tried
 - [x] README with screenshots
-- [ ] Choose a server and an address, and put it online
+- [x] Choose a server: Oracle Cloud's free ARM server, with its steps in `docs/launch-oracle.md`
+- [ ] Make the server, choose an address, and put it online
 - [ ] Once online: copy the backups off the server as well
 - [x] Delete your account and download your data in Settings ✅ (2026-12-26, branch `phase-8/your-data`): the download is one JSON file with everything except the password; deleting asks for the password and removes everything at once
 - [x] A way back in for people who forget their password ✅ (2026-12-27, branch `phase-8/forgot-password`): a link by email, once, for an hour

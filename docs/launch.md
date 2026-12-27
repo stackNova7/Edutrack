@@ -4,7 +4,7 @@ Everything runs on one Linux server with Docker: the site, the reminder worker, 
 
 ## Before you start
 
-- **A server** with Ubuntu or Debian, 2 GB of memory or more, and ports 80 and 443 open to the internet. Both ordinary (x86) and ARM servers work.
+- **A server** with Ubuntu or Debian, 2 GB of memory or more, and ports 80 and 443 open to the internet. Both ordinary (x86) and ARM servers work. For Oracle's free server, start with [launch-oracle.md](launch-oracle.md).
 - **An address.** A domain, or a free name from a service such as DuckDNS. Add an `A` record that points to the server's IP address.
 - **An email service** with SMTP, for "Forgot your password?". The site runs without one, but then nobody who forgets their password gets back in by themselves.
 - **The legal pages.** Fill in [operator.ts](../client/src/features/site/operator.ts) and have the Terms and the Privacy Policy checked. Until then both say that they are drafts.
@@ -17,11 +17,12 @@ On the server, [install Docker](https://docs.docker.com/engine/install/), then:
 git clone https://github.com/stackNova7/Edutrack.git
 cd Edutrack/deploy
 cp .env.example .env
+sed -i "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=$(openssl rand -hex 32)/; s/^JWT_SECRET=.*/JWT_SECRET=$(openssl rand -hex 32)/" .env
 nano .env
 docker compose up -d --build --wait
 ```
 
-[.env.example](../deploy/.env.example) explains each value. The first start takes a few minutes. Then open the site and check that you can sign up, add a task and get a "Forgot your password?" email.
+The `sed` line fills in the two passwords. Run it only this once: a new database password would lock the site out of its database. In `nano`, set `SITE_ADDRESS` and anything else you have, then save with Ctrl+O, Enter and Ctrl+X. [.env.example](../deploy/.env.example) explains each value. The first start takes a few minutes. Then open the site and check that you can sign up, add a task and get a "Forgot your password?" email.
 
 The logs go to the system's journal. To delete them after 14 days, put `MaxRetentionSec=14day` in `/etc/systemd/journald.conf`, run `sudo systemctl restart systemd-journald`, and set `logDays` in `operator.ts` to `14`.
 
@@ -43,10 +44,10 @@ The database is saved to `deploy/backups` when the setup starts and every day af
 **Copy them off the server too**, or you lose them together with it. From your own computer, for example:
 
 ```sh
-scp "you@your-server:Edutrack/deploy/backups/*.dump" .
+sftp -s "sudo /usr/lib/openssh/sftp-server" "ubuntu@your-server:Edutrack/deploy/backups/*.dump" .
 ```
 
-The files hold everyone's data and only `root` can read them, so copy as `root` or with `sudo`, and keep the copies somewhere private.
+Only `root` can read the backups, which is why the command asks for `sudo`. It works where `sudo` needs no password, as on most cloud servers. The files hold everyone's data, so keep the copies somewhere private, and delete old ones: the Privacy Policy says how long deleted data can stay in backups.
 
 To go back to a backup:
 
